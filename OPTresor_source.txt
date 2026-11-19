@@ -1,0 +1,2577 @@
+﻿
+
+========== \manage.py ==========
+
+#!/usr/bin/env python
+"""Django's command-line utility for administrative tasks."""
+import os
+import sys
+
+
+def main():
+    """Run administrative tasks."""
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
+
+
+if __name__ == '__main__':
+    main()
+
+
+
+========== \models_temp.py ==========
+
+# This is an auto-generated Django model module.
+# You'll have to do the following manually to clean this up:
+#   * Rearrange models' order
+#   * Make sure each model has one field with primary_key=True
+#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
+#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
+# Feel free to rename the models, but don't rename db_table values or field names.
+from django.db import models
+
+
+class Affectation(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField('Courrier', models.DO_NOTHING)
+    agent = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    affecte_par = models.ForeignKey('Utilisateur', models.DO_NOTHING, related_name='affectation_affecte_par_set')
+    date_affectation = models.DateTimeField()
+    date_fin = models.DateTimeField(blank=True, null=True)
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'affectation'
+
+
+class Archive(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField('Courrier', models.DO_NOTHING)
+    reference_archive = models.CharField(unique=True, max_length=100, blank=True, null=True)
+    emplacement = models.CharField(max_length=255)
+    date_archivage = models.DateField()
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'archive'
+
+
+class Courrier(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    reference = models.CharField(unique=True, max_length=30)
+    type = models.CharField(max_length=15)
+    objet = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    date_courrier = models.DateField(blank=True, null=True)
+    date_enregistrement = models.DateTimeField()
+    date_reception = models.DateField(blank=True, null=True)
+    date_expedition = models.DateField(blank=True, null=True)
+    priorite = models.CharField(max_length=15)
+    statut = models.CharField(max_length=30)
+    expediteur_externe = models.CharField(max_length=255, blank=True, null=True)
+    destinataire_externe = models.CharField(max_length=255, blank=True, null=True)
+    mode_expedition = models.CharField(max_length=100, blank=True, null=True)
+    service = models.ForeignKey('Service', models.DO_NOTHING, blank=True, null=True)
+    enregistre_par = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    emplacement_actuel = models.CharField(max_length=255, blank=True, null=True)
+    date_modification = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'courrier'
+
+
+class DemandeCloture(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField(Courrier, models.DO_NOTHING)
+    demandeur = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    valideur = models.ForeignKey('Utilisateur', models.DO_NOTHING, related_name='demandecloture_valideur_set', blank=True, null=True)
+    decision = models.CharField(max_length=20)
+    date_demande = models.DateTimeField()
+    date_decision = models.DateTimeField(blank=True, null=True)
+    motif = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'demande_cloture'
+
+
+class Historique(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.ForeignKey(Courrier, models.DO_NOTHING)
+    utilisateur = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    action = models.CharField(max_length=100)
+    ancienne_valeur = models.TextField(blank=True, null=True)
+    nouvelle_valeur = models.TextField(blank=True, null=True)
+    date_action = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'historique'
+
+
+class Notification(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    utilisateur = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    courrier = models.ForeignKey(Courrier, models.DO_NOTHING, blank=True, null=True)
+    message = models.TextField()
+    type = models.CharField(max_length=50, blank=True, null=True)
+    lue = models.BooleanField()
+    date_creation = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'notification'
+
+
+class NumeroSequence(models.Model):
+    annee = models.IntegerField(primary_key=True)
+    dernier_numero = models.BigIntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'numero_sequence'
+
+
+class Service(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    nom = models.CharField(unique=True, max_length=150)
+    description = models.TextField(blank=True, null=True)
+    actif = models.BooleanField()
+
+    class Meta:
+        managed = False
+        db_table = 'service'
+
+
+class Transmission(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.ForeignKey(Courrier, models.DO_NOTHING)
+    expediteur = models.ForeignKey('Utilisateur', models.DO_NOTHING)
+    destinataire = models.ForeignKey('Utilisateur', models.DO_NOTHING, related_name='transmission_destinataire_set')
+    date_transmission = models.DateTimeField()
+    date_reception = models.DateTimeField(blank=True, null=True)
+    statut = models.CharField(max_length=20)
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'transmission'
+
+
+class Utilisateur(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    service = models.ForeignKey(Service, models.DO_NOTHING, blank=True, null=True)
+    username = models.CharField(unique=True, max_length=50)
+    nom = models.CharField(max_length=100)
+    prenom = models.CharField(max_length=100, blank=True, null=True)
+    email = models.CharField(unique=True, max_length=150, blank=True, null=True)
+    password = models.CharField(max_length=255)
+    role = models.CharField(max_length=20)
+    actif = models.BooleanField()
+    date_creation = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'utilisateur'
+
+
+
+========== \config\asgi.py ==========
+
+"""
+ASGI config for config project.
+
+It exposes the ASGI callable as a module-level variable named ``application``.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
+"""
+
+import os
+
+from django.core.asgi import get_asgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+
+application = get_asgi_application()
+
+
+
+========== \config\settings.py ==========
+
+"""
+Django settings for config project.
+
+Generated by 'django-admin startproject' using Django 5.2.19.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/5.2/topics/settings/
+
+For the full list of settings and their values, see
+https://docs.djangoproject.com/en/5.2/ref/settings/
+"""
+
+from pathlib import Path
+import os
+
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = 'django-insecure-4z$k+!7^#%6j3*06nd85$(f6c9u&z46v=(=c%l#&+r#-2f-)^1'
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
+
+ALLOWED_HOSTS = []
+
+
+# Application definition
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'dashboard',
+    'core',
+    'courriers',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'config.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'config.wsgi.application'
+
+
+# =========================================================
+# DATABASE - PostgreSQL
+# =========================================================
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'optresor_db',
+        'USER': 'postgres',
+        'PASSWORD':'natacha2026!',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}
+# Password validation
+# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+    },
+    {
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+    },
+]
+
+
+# Internationalization
+# https://docs.djangoproject.com/en/5.2/topics/i18n/
+
+LANGUAGE_CODE = 'fr-fr'
+
+TIME_ZONE = 'Indian/Antananarivo'
+
+USE_I18N = True
+
+USE_TZ = True
+
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
+
+STATIC_URL = 'static/'
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+
+========== \config\urls.py ==========
+
+"""
+URL configuration for config project.
+
+The `urlpatterns` list routes URLs to views. For more information please see:
+    https://docs.djangoproject.com/en/5.2/topics/http/urls/
+Examples:
+Function views
+    1. Add an import:  from my_app import views
+    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+Class-based views
+    1. Add an import:  from other_app.views import Home
+    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
+Including another URLconf
+    1. Import the include() function: from django.urls import include, path
+    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+"""
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    
+    path("", include("dashboard.urls")),
+    path("courriers/", include("courriers.urls")),
+]
+
+
+
+========== \config\wsgi.py ==========
+
+"""
+WSGI config for config project.
+
+It exposes the WSGI callable as a module-level variable named ``application``.
+
+For more information on this file, see
+https://docs.djangoproject.com/en/5.2/howto/deployment/wsgi/
+"""
+
+import os
+
+from django.core.wsgi import get_wsgi_application
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+
+application = get_wsgi_application()
+
+
+
+========== \config\__init__.py ==========
+
+
+
+========== \core\admin.py ==========
+
+from django.contrib import admin
+
+# Register your models here.
+
+
+
+========== \core\apps.py ==========
+
+from django.apps import AppConfig
+
+
+class CoreConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'core'
+
+
+
+========== \core\models.py ==========
+
+from django.db import models
+
+
+# ==========================================================
+# SERVICES
+# ==========================================================
+
+class Service(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    nom = models.CharField(unique=True, max_length=150)
+    description = models.TextField(blank=True, null=True)
+    actif = models.BooleanField()
+
+    class Meta:
+        managed = False
+        db_table = 'service'
+
+    def __str__(self):
+        return self.nom
+
+
+# ==========================================================
+# UTILISATEURS
+# ==========================================================
+
+class Utilisateur(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    service = models.ForeignKey(
+        Service,
+        models.DO_NOTHING,
+        blank=True,
+        null=True
+    )
+    username = models.CharField(unique=True, max_length=50)
+    nom = models.CharField(max_length=100)
+    prenom = models.CharField(blank=True, null=True, max_length=100)
+    email = models.CharField(
+        unique=True,
+        max_length=150,
+        blank=True,
+        null=True
+    )
+    password = models.CharField(max_length=255)
+    role = models.CharField(max_length=20)
+    actif = models.BooleanField()
+    date_creation = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'utilisateur'
+
+    def __str__(self):
+        return f"{self.prenom or ''} {self.nom}".strip()
+
+
+# ==========================================================
+# COURRIERS
+# ==========================================================
+
+class Courrier(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    reference = models.CharField(unique=True, max_length=30)
+    type = models.CharField(max_length=15)
+    objet = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    date_courrier = models.DateField(blank=True, null=True)
+    date_enregistrement = models.DateTimeField()
+    date_reception = models.DateField(blank=True, null=True)
+    date_expedition = models.DateField(blank=True, null=True)
+    priorite = models.CharField(max_length=15)
+    statut = models.CharField(max_length=30)
+    expediteur_externe = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    destinataire_externe = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    mode_expedition = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+    service = models.ForeignKey(
+        Service,
+        models.DO_NOTHING,
+        blank=True,
+        null=True
+    )
+    enregistre_par = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    emplacement_actuel = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True
+    )
+    date_modification = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'courrier'
+
+    def __str__(self):
+        return f"{self.reference} - {self.objet}"
+
+
+# ==========================================================
+# AFFECTATIONS
+# ==========================================================
+
+class Affectation(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField(
+        Courrier,
+        models.DO_NOTHING
+    )
+    agent = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    affecte_par = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING,
+        related_name='affectation_affecte_par_set'
+    )
+    date_affectation = models.DateTimeField()
+    date_fin = models.DateTimeField(blank=True, null=True)
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'affectation'
+
+    def __str__(self):
+        return f"Affectation du courrier {self.courrier_id}"
+
+
+# ==========================================================
+# TRANSMISSIONS
+# ==========================================================
+
+class Transmission(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.ForeignKey(
+        Courrier,
+        models.DO_NOTHING
+    )
+    expediteur = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    destinataire = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING,
+        related_name='transmission_destinataire_set'
+    )
+    date_transmission = models.DateTimeField()
+    date_reception = models.DateTimeField(blank=True, null=True)
+    statut = models.CharField(max_length=20)
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'transmission'
+
+
+# ==========================================================
+# ARCHIVES
+# ==========================================================
+
+class Archive(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField(
+        Courrier,
+        models.DO_NOTHING
+    )
+    reference_archive = models.CharField(
+        unique=True,
+        max_length=100,
+        blank=True,
+        null=True
+    )
+    emplacement = models.CharField(max_length=255)
+    date_archivage = models.DateField()
+    observation = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'archive'
+
+
+# ==========================================================
+# DEMANDES DE CLÃ”TURE
+# ==========================================================
+
+class DemandeCloture(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.OneToOneField(
+        Courrier,
+        models.DO_NOTHING
+    )
+    demandeur = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    valideur = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING,
+        related_name='demandecloture_valideur_set',
+        blank=True,
+        null=True
+    )
+    decision = models.CharField(max_length=20)
+    date_demande = models.DateTimeField()
+    date_decision = models.DateTimeField(blank=True, null=True)
+    motif = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'demande_cloture'
+
+
+# ==========================================================
+# HISTORIQUE
+# ==========================================================
+
+class Historique(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    courrier = models.ForeignKey(
+        Courrier,
+        models.DO_NOTHING
+    )
+    utilisateur = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    action = models.CharField(max_length=100)
+    ancienne_valeur = models.TextField(blank=True, null=True)
+    nouvelle_valeur = models.TextField(blank=True, null=True)
+    date_action = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'historique'
+
+
+# ==========================================================
+# NOTIFICATIONS
+# ==========================================================
+
+class Notification(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    utilisateur = models.ForeignKey(
+        Utilisateur,
+        models.DO_NOTHING
+    )
+    courrier = models.ForeignKey(
+        Courrier,
+        models.DO_NOTHING,
+        blank=True,
+        null=True
+    )
+    message = models.TextField()
+    type = models.CharField(max_length=50, blank=True, null=True)
+    lue = models.BooleanField()
+    date_creation = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'notification'
+
+
+# ==========================================================
+# NUMÃ‰ROTATION
+# ==========================================================
+
+class NumeroSequence(models.Model):
+    annee = models.IntegerField(primary_key=True)
+    dernier_numero = models.BigIntegerField()
+
+    class Meta:
+        managed = False
+        db_table = 'numero_sequence'
+
+    def __str__(self):
+        return f"{self.annee} : {self.dernier_numero}"
+
+
+
+========== \core\tests.py ==========
+
+from django.test import TestCase
+
+# Create your tests here.
+
+
+
+========== \core\views.py ==========
+
+from django.shortcuts import render
+
+# Create your views here.
+
+
+
+========== \core\__init__.py ==========
+
+
+
+========== \core\migrations\__init__.py ==========
+
+
+
+========== \courriers\admin.py ==========
+
+from django.contrib import admin
+
+# Register your models here.
+
+
+
+========== \courriers\apps.py ==========
+
+from django.apps import AppConfig
+
+
+class CourriersConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'courriers'
+
+
+
+========== \courriers\models.py ==========
+
+from django.db import models
+
+# Create your models here.
+
+
+
+========== \courriers\tests.py ==========
+
+from django.test import TestCase
+
+# Create your tests here.
+
+
+
+========== \courriers\urls.py ==========
+
+from django.urls import path
+from . import views
+
+app_name = "courriers"
+
+urlpatterns = [
+    path("", views.liste_courriers, name="liste"),
+]
+
+
+
+========== \courriers\views.py ==========
+
+from django.shortcuts import render
+from django.db.models import Q
+
+from core.models import Courrier
+
+
+def liste_courriers(request):
+    courriers = Courrier.objects.all().select_related("service")
+
+    # Recherche
+    recherche = request.GET.get("q", "").strip()
+
+    if recherche:
+        courriers = courriers.filter(
+            Q(reference__icontains=recherche)
+            | Q(objet__icontains=recherche)
+            | Q(expediteur_externe__icontains=recherche)
+            | Q(destinataire_externe__icontains=recherche)
+        )
+
+    # Filtres
+    type_courrier = request.GET.get("type", "").strip()
+    priorite = request.GET.get("priorite", "").strip()
+    statut = request.GET.get("statut", "").strip()
+
+    if type_courrier:
+        courriers = courriers.filter(type=type_courrier)
+
+    if priorite:
+        courriers = courriers.filter(priorite=priorite)
+
+    if statut:
+        courriers = courriers.filter(statut=statut)
+
+    courriers = courriers.order_by("-date_enregistrement")
+
+    # Valeurs existantes dans la base pour les filtres
+    types_disponibles = (
+        Courrier.objects
+        .values_list("type", flat=True)
+        .distinct()
+        .order_by("type")
+    )
+
+    priorites_disponibles = (
+        Courrier.objects
+        .values_list("priorite", flat=True)
+        .distinct()
+        .order_by("priorite")
+    )
+
+    statuts_disponibles = (
+        Courrier.objects
+        .values_list("statut", flat=True)
+        .distinct()
+        .order_by("statut")
+    )
+
+    context = {
+        "courriers": courriers,
+        "recherche": recherche,
+        "type_selectionne": type_courrier,
+        "priorite_selectionnee": priorite,
+        "statut_selectionne": statut,
+        "types_disponibles": types_disponibles,
+        "priorites_disponibles": priorites_disponibles,
+        "statuts_disponibles": statuts_disponibles,
+        "total_courriers": Courrier.objects.count(),
+    }
+
+    return render(request, "courriers/liste.html", context)
+
+
+
+========== \courriers\__init__.py ==========
+
+
+
+========== \courriers\migrations\__init__.py ==========
+
+
+
+========== \courriers\templates\courriers\liste.html ==========
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTresor | Gestion des courriers</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: #F4F7F5;
+            color: #25352C;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 245px;
+            height: 100vh;
+            background: #143C2B;
+            color: white;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            padding: 10px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            color: #AFCBB9;
+            margin-top: 5px;
+        }
+
+        .menu-label {
+            color: #8FAF9B;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 12px;
+        }
+
+        .menu-item {
+            padding: 13px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: #D2E0D6;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,.08);
+        }
+
+        .menu-item.active {
+            background: #23764D;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #E7ECE8;
+            display: flex;
+            align-items: center;
+            padding: 0 35px;
+            color: #829087;
+            font-size: 12px;
+        }
+
+        .topbar strong {
+            color: #26382F;
+        }
+
+        .content {
+            padding: 32px;
+            max-width: 1550px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #87938B;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: #176B45;
+            color: white;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #104C32;
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid #E7ECE8;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card span {
+            color: #879189;
+            font-size: 12px;
+        }
+
+        .stats-card h2 {
+            font-size: 26px;
+            margin-top: 10px;
+        }
+
+        .filters {
+            background: white;
+            border: 1px solid #E7ECE8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #657168;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select {
+            height: 40px;
+            width: 100%;
+            padding: 0 11px;
+            border: 1px solid #E1E8E2;
+            border-radius: 7px;
+            background: white;
+            outline: none;
+            font-size: 12px;
+            color: #344238;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #176B45;
+        }
+
+        .btn-filter {
+            height: 40px;
+            padding: 0 17px;
+            border: none;
+            border-radius: 7px;
+            background: #176B45;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            height: 40px;
+            padding: 0 15px;
+            border: 1px solid #E1E8E2;
+            border-radius: 7px;
+            background: white;
+            color: #657168;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .table-panel {
+            background: white;
+            border: 1px solid #E7ECE8;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #E7ECE8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 14px;
+        }
+
+        .table-header span {
+            font-size: 11px;
+            color: #87938B;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 10px;
+            color: #879189;
+            background: #F8FAF8;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #F0F3F0;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #FAFCFA;
+        }
+
+        .reference {
+            color: #176B45;
+            font-weight: 700;
+        }
+
+        .objet {
+            font-weight: 600;
+            max-width: 230px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            background: #F0F3F0;
+            color: #5E6B61;
+        }
+
+        .badge-urgent {
+            background: #FDECEC;
+            color: #C64C4C;
+        }
+
+        .badge-normal {
+            background: #E8F4EC;
+            color: #23744A;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #87938B;
+        }
+
+        .empty-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .empty h3 {
+            font-size: 14px;
+            color: #536057;
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            font-size: 12px;
+        }
+
+        .footer {
+            padding: 25px;
+            text-align: center;
+            color: #9AA39C;
+            font-size: 10px;
+        }
+
+        @media(max-width: 1100px) {
+            .filter-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 7px;
+            }
+
+            .brand {
+                font-size: 15px;
+                text-align: center;
+                padding: 10px 0;
+            }
+
+            .brand small,
+            .menu-label,
+            .menu-text {
+                display: none;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                margin-left: 65px;
+            }
+
+            .content {
+                padding: 20px 12px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        OPTRESOR
+        <small>GESTION ADMINISTRATIVE</small>
+    </div>
+
+    <div class="menu-label">MENU PRINCIPAL</div>
+
+    <a href="/" class="menu-item">
+        <span>â–¦</span>
+        <span class="menu-text">Tableau de bord</span>
+    </a>
+
+    <a href="/courriers/" class="menu-item active">
+        <span>âœ‰</span>
+        <span class="menu-text">Gestion des courriers</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>â™™</span>
+        <span class="menu-text">Affectations</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>â‡„</span>
+        <span class="menu-text">Transmissions</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>â–£</span>
+        <span class="menu-text">Archives</span>
+    </a>
+
+    <div class="menu-label">SUIVI</div>
+
+    <a href="#" class="menu-item">
+        <span>â™§</span>
+        <span class="menu-text">Notifications</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>â—·</span>
+        <span class="menu-text">Historique</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>âš™</span>
+        <span class="menu-text">ParamÃ¨tres</span>
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        OPTresor / <strong>&nbsp;Gestion des courriers</strong>
+    </header>
+
+    <section class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Gestion des courriers</h1>
+                <p class="subtitle">
+                    Enregistrement, recherche et suivi des courriers administratifs.
+                </p>
+            </div>
+
+            <a href="#" class="btn-primary">
+                + Nouveau courrier
+            </a>
+        </div>
+
+        <div class="stats-card">
+            <span>Nombre total de courriers enregistrÃ©s</span>
+            <h2>{{ total_courriers }}</h2>
+        </div>
+
+        <!-- FILTRES -->
+        <section class="filters">
+
+            <form method="GET" class="filter-form">
+
+                <div class="field">
+                    <label>Recherche</label>
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="RÃ©fÃ©rence, objet, expÃ©diteur..."
+                        value="{{ recherche }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Type de courrier</label>
+                    <select name="type">
+                        <option value="">Tous les types</option>
+                        {% for type_item in types_disponibles %}
+                        <option value="{{ type_item }}"
+                            {% if type_selectionne == type_item %}selected{% endif %}>
+                            {{ type_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>PrioritÃ©</label>
+                    <select name="priorite">
+                        <option value="">Toutes les prioritÃ©s</option>
+                        {% for priorite_item in priorites_disponibles %}
+                        <option value="{{ priorite_item }}"
+                            {% if priorite_selectionnee == priorite_item %}selected{% endif %}>
+                            {{ priorite_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Statut</label>
+                    <select name="statut">
+                        <option value="">Tous les statuts</option>
+                        {% for statut_item in statuts_disponibles %}
+                        <option value="{{ statut_item }}"
+                            {% if statut_selectionne == statut_item %}selected{% endif %}>
+                            {{ statut_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-filter">
+                    Filtrer
+                </button>
+
+                <a href="/courriers/" class="btn-reset">
+                    RÃ©initialiser
+                </a>
+
+            </form>
+
+        </section>
+
+        <!-- TABLEAU -->
+        <section class="table-panel">
+
+            <div class="table-header">
+                <h3>Liste des courriers</h3>
+                <span>{{ courriers|length }} rÃ©sultat(s)</span>
+            </div>
+
+            <div class="table-scroll">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>RÃ‰FÃ‰RENCE</th>
+                            <th>OBJET</th>
+                            <th>TYPE</th>
+                            <th>SERVICE</th>
+                            <th>DATE D'ENREGISTREMENT</th>
+                            <th>PRIORITÃ‰</th>
+                            <th>STATUT</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for courrier in courriers %}
+
+                        <tr>
+                            <td class="reference">
+                                {{ courrier.reference }}
+                            </td>
+
+                            <td class="objet" title="{{ courrier.objet }}">
+                                {{ courrier.objet }}
+                            </td>
+
+                            <td>
+                                <span class="badge">
+                                    {{ courrier.type }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if courrier.service %}
+                                    {{ courrier.service.nom }}
+                                {% else %}
+                                    â€”
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ courrier.date_enregistrement|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {% if "urgent" in courrier.priorite|lower %}
+                                    <span class="badge badge-urgent">
+                                        {{ courrier.priorite }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-normal">
+                                        {{ courrier.priorite }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="badge">
+                                    {{ courrier.statut }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty">
+                                    <div class="empty-icon">âœ‰</div>
+                                    <h3>Aucun courrier trouvÃ©</h3>
+                                    <p>
+                                        Aucun courrier ne correspond Ã  votre recherche.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            OPTresor â€” Gestion et suivi du courrier administratif
+        </footer>
+
+    </section>
+</main>
+
+</body>
+</html>
+
+
+
+========== \dashboard\admin.py ==========
+
+from django.contrib import admin
+
+# Register your models here.
+
+
+
+========== \dashboard\apps.py ==========
+
+from django.apps import AppConfig
+
+
+class DashboardConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'dashboard'
+
+
+
+========== \dashboard\models.py ==========
+
+from django.db import models
+
+# Create your models here.
+
+
+
+========== \dashboard\tests.py ==========
+
+from django.test import TestCase
+
+# Create your tests here.
+
+
+
+========== \dashboard\urls.py ==========
+
+from django.urls import path
+from . import views
+
+app_name = "dashboard"
+
+urlpatterns = [
+    path("", views.dashboard_view, name="index"),
+]
+
+
+========== \dashboard\views.py ==========
+
+from django.shortcuts import render
+
+from core.models import Courrier, Archive, Historique
+
+
+def dashboard_view(request):
+
+    # --------------------------------------------------
+    # STATISTIQUES
+    # --------------------------------------------------
+
+    total_courriers = Courrier.objects.count()
+
+    courriers_en_attente = Courrier.objects.filter(
+        statut__icontains="attente"
+    ).count()
+
+    courriers_urgents = Courrier.objects.filter(
+        priorite__icontains="urgent"
+    ).count()
+
+    courriers_archives = Archive.objects.count()
+
+    # --------------------------------------------------
+    # COURRIERS RECENTS
+    # --------------------------------------------------
+
+    courriers_recents = Courrier.objects.order_by(
+        "-date_enregistrement"
+    )[:8]
+
+    # --------------------------------------------------
+    # ACTIVITES RECENTES
+    # --------------------------------------------------
+
+    historiques_recents = (
+        Historique.objects
+        .select_related("utilisateur")
+        .order_by("-date_action")[:5]
+    )
+
+    activites = []
+
+    for historique in historiques_recents:
+
+        utilisateur = historique.utilisateur
+
+        nom_utilisateur = (
+            f"{utilisateur.prenom or ''} {utilisateur.nom}"
+        ).strip()
+
+        activites.append({
+            "utilisateur": nom_utilisateur,
+            "action": historique.action,
+            "date_action": historique.date_action,
+        })
+
+    # --------------------------------------------------
+    # CONTEXTE
+    # --------------------------------------------------
+
+    context = {
+        "total_courriers": total_courriers,
+        "courriers_en_attente": courriers_en_attente,
+        "courriers_urgents": courriers_urgents,
+        "courriers_archives": courriers_archives,
+        "courriers_recents": courriers_recents,
+        "activites": activites,
+    }
+
+    return render(
+        request,
+        "dashboard/dashboard.html",
+        context
+    )
+
+
+
+========== \dashboard\__init__.py ==========
+
+
+
+========== \dashboard\migrations\__init__.py ==========
+
+
+
+========== \dashboard\templates\dashboard\dashboard.html ==========
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTresor | Tableau de bord</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #176B45;
+            --primary-dark: #104C32;
+            --primary-light: #E8F4EC;
+            --background: #F4F7F5;
+            --white: #FFFFFF;
+            --text: #25352C;
+            --muted: #87938B;
+            --border: #E7ECE8;
+            --sidebar-width: 255px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input {
+            font-family: inherit;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #143C2B;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 25px 16px;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 30px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: #B9D2C2;
+            margin-top: 4px;
+        }
+
+        .menu-label {
+            font-size: 10px;
+            color: #8FAF9B;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 12px 12px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: #D1E0D6;
+            border-radius: 9px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,.08);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: #23764D;
+            color: white;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,.12);
+            padding-top: 18px;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #DCECE2;
+            color: #1A6844;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-role {
+            color: #A8C3B1;
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .breadcrumb strong {
+            color: var(--text);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .search-box {
+            width: 230px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: #F8FAF8;
+            border-radius: 8px;
+            padding: 0 12px 0 35px;
+            outline: none;
+            font-size: 12px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: #829087;
+        }
+
+        .notification {
+            width: 38px;
+            height: 38px;
+            background: #F6F8F6;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            position: relative;
+        }
+
+        .notification-dot {
+            width: 7px;
+            height: 7px;
+            background: #E45F55;
+            border-radius: 50%;
+            position: absolute;
+            right: 8px;
+            top: 8px;
+        }
+
+        /* PAGE */
+        .content {
+            padding: 32px 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 27px;
+            gap: 20px;
+        }
+
+        .page-heading h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .page-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .date-badge {
+            padding: 11px 15px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 12px;
+            color: #526157;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 18px rgba(25, 60, 40, .05);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            color: #748078;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .icon-green {
+            background: #E8F4EC;
+            color: #21754B;
+        }
+
+        .icon-orange {
+            background: #FFF2E4;
+            color: #C87A28;
+        }
+
+        .icon-blue {
+            background: #EAF1FB;
+            color: #4776B9;
+        }
+
+        .icon-purple {
+            background: #F0EAF9;
+            color: #8760B1;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            margin-top: 17px;
+        }
+
+        .stat-footer {
+            font-size: 11px;
+            color: #8A958D;
+            margin-top: 8px;
+        }
+
+        /* CONTENT GRID */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 1fr);
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .view-all {
+            font-size: 11px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* TABLE */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #F8FAF8;
+            color: #879189;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: left;
+            padding: 13px 18px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 18px;
+            font-size: 11px;
+            border-bottom: 1px solid #F0F3F0;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #FBFCFB;
+        }
+
+        .reference {
+            font-weight: 700;
+            color: #216A46;
+        }
+
+        .subject {
+            font-weight: 600;
+            color: #334238;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: #B87825;
+            background: #FFF3E1;
+        }
+
+        .status-progress {
+            color: #4275B7;
+            background: #EAF2FC;
+        }
+
+        .status-completed {
+            color: #23744A;
+            background: #E8F4EC;
+        }
+
+        .empty-state {
+            padding: 35px 20px;
+            text-align: center;
+            color: #95A097;
+            font-size: 12px;
+        }
+
+        /* ACTIVITY */
+        .activity-list {
+            padding: 5px 20px 15px;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #F0F3F0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-text {
+            font-size: 11px;
+            line-height: 1.6;
+            color: #59655D;
+        }
+
+        .activity-text strong {
+            color: #334238;
+        }
+
+        .activity-time {
+            font-size: 10px;
+            color: #9AA39C;
+            margin-top: 4px;
+        }
+
+        /* QUICK ACTIONS */
+        .quick-actions {
+            margin-top: 20px;
+        }
+
+        .quick-action-list {
+            padding: 15px 20px 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .quick-action {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 13px 10px;
+            text-align: center;
+            font-size: 11px;
+            color: #546158;
+            transition: .2s;
+        }
+
+        .quick-action:hover {
+            border-color: #B9D9C5;
+            background: #F5FAF6;
+            color: var(--primary);
+        }
+
+        .quick-action span {
+            display: block;
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        /* FOOTER */
+        .footer {
+            padding: 25px 0 5px;
+            text-align: center;
+            color: #9AA39C;
+            font-size: 10px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --sidebar-width: 70px;
+            }
+
+            .sidebar {
+                padding: 20px 9px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0 0 25px;
+            }
+
+            .brand-text,
+            .menu-label,
+            .menu-item .menu-text,
+            .user-info {
+                display: none;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .menu-icon {
+                font-size: 20px;
+            }
+
+            .user-card {
+                justify-content: center;
+                padding: 5px;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .search-box {
+                width: 160px;
+            }
+
+            .content {
+                padding: 22px 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 20px;
+            }
+
+            .date-badge {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                width: 130px;
+            }
+
+            .page-heading h1 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">O</div>
+        <div class="brand-text">
+            <div class="brand-name">OPTRESOR</div>
+            <div class="brand-subtitle">GESTION ADMINISTRATIVE</div>
+        </div>
+    </div>
+
+    <div class="menu-label">MENU PRINCIPAL</div>
+
+    <nav class="menu">
+        <a href="/" class="menu-item active">
+            <span class="menu-icon">â–¦</span>
+            <span class="menu-text">Tableau de bord</span>
+        </a>
+
+        <a href=" " class="menu-item">
+            <span class="menu-icon">âœ‰</span>
+            <span class="menu-text">Gestion des courriers</span>
+        </a>
+
+        <a href="#" class="menu-item">
+            <span class="menu-icon">â™™</span>
+            <span class="menu-text">Affectations</span>
+        </a>
+
+        <a href="#" class="menu-item">
+            <span class="menu-icon">â‡„</span>
+            <span class="menu-text">Transmissions</span>
+        </a>
+
+        <a href="#" class="menu-item">
+            <span class="menu-icon">â–£</span>
+            <span class="menu-text">Archives</span>
+        </a>
+    </nav>
+
+    <div class="menu-label">SUIVI & ADMINISTRATION</div>
+
+    <nav class="menu">
+        <a href="#" class="menu-item">
+            <span class="menu-icon">â™§</span>
+            <span class="menu-text">Notifications</span>
+        </a>
+
+        <a href="#" class="menu-item">
+            <span class="menu-icon">â—·</span>
+            <span class="menu-text">Historique</span>
+        </a>
+
+        <a href="#" class="menu-item">
+            <span class="menu-icon">âš™</span>
+            <span class="menu-text">ParamÃ¨tres</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="user-card">
+            <div class="avatar">AD</div>
+            <div class="user-info">
+                <div class="user-name">Administrateur</div>
+                <div class="user-role">Administration</div>
+            </div>
+        </div>
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- HEADER -->
+    <header class="topbar">
+        <div class="breadcrumb">
+            OPTresor / <strong>Tableau de bord</strong>
+        </div>
+
+        <div class="topbar-right">
+
+            <div class="search-box">
+                <span class="search-icon">âŒ•</span>
+                <input type="text" placeholder="Rechercher...">
+            </div>
+
+            <div class="notification">
+                â™§
+                <span class="notification-dot"></span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <section class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Tableau de bord</h1>
+                <p>Bienvenue sur OPTresor, votre espace de gestion administrative.</p>
+            </div>
+
+            <div class="date-badge">
+                â–£ &nbsp; Vue d'ensemble
+            </div>
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Total des courriers</div>
+                    <div class="stat-icon icon-green">âœ‰</div>
+                </div>
+                <div class="stat-number">{{ total_courriers }}</div>
+                <div class="stat-footer">Courriers enregistrÃ©s</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">En attente</div>
+                    <div class="stat-icon icon-orange">â—·</div>
+                </div>
+                <div class="stat-number">{{ courriers_en_attente }}</div>
+                <div class="stat-footer">Ã€ traiter</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Courriers urgents</div>
+                    <div class="stat-icon icon-blue">âš‘</div>
+                </div>
+                <div class="stat-number">{{ courriers_urgents }}</div>
+                <div class="stat-footer">PrioritÃ© Ã©levÃ©e</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-label">Courriers archivÃ©s</div>
+                    <div class="stat-icon icon-purple">â–£</div>
+                </div>
+                <div class="stat-number">{{ courriers_archives }}</div>
+                <div class="stat-footer">Courriers conservÃ©s</div>
+            </div>
+
+        </div>
+
+        <!-- DASHBOARD GRID -->
+        <div class="dashboard-grid">
+
+            <!-- RECENT MAILS -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Courriers rÃ©cents</div>
+                        <div class="panel-subtitle">Derniers courriers enregistrÃ©s dans le systÃ¨me</div>
+                    </div>
+
+                    <a href="#" class="view-all">Voir tout â†’</a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RÃ‰FÃ‰RENCE</th>
+                                <th>OBJET</th>
+                                <th>TYPE</th>
+                                <th>PRIORITÃ‰</th>
+                                <th>STATUT</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for courrier in courriers_recents %}
+                            <tr>
+                                <td class="reference">{{ courrier.reference }}</td>
+                                <td class="subject">{{ courrier.objet }}</td>
+                                <td>{{ courrier.type }}</td>
+                                <td>{{ courrier.priorite }}</td>
+                                <td>
+                                    <span class="status status-pending">
+                                        {{ courrier.statut }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        Aucun courrier enregistrÃ© pour le moment.
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN -->
+            <div>
+
+                <!-- ACTIVITY -->
+                <section class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">ActivitÃ© rÃ©cente</div>
+                            <div class="panel-subtitle">Suivi des derniÃ¨res opÃ©rations</div>
+                        </div>
+                    </div>
+
+                    <div class="activity-list">
+
+                        {% for activite in activites %}
+                        <div class="activity-item">
+                            <div class="activity-icon">â†»</div>
+                            <div>
+                                <div class="activity-text">
+                                    <strong>{{ activite.utilisateur }}</strong>
+                                    {{ activite.action }}
+                                </div>
+                                <div class="activity-time">
+                                    {{ activite.date_action|date:"d/m/Y H:i" }}
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state">
+                            Aucune activitÃ© rÃ©cente.
+                        </div>
+                        {% endfor %}
+
+                    </div>
+                </section>
+
+                <!-- QUICK ACTIONS -->
+                <section class="panel quick-actions">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Actions rapides</div>
+                            <div class="panel-subtitle">AccÃ¨s aux fonctions principales</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-action-list">
+                        <a href="#" class="quick-action">
+                            <span>ï¼‹</span>
+                            Nouveau courrier
+                        </a>
+
+                        <a href="#" class="quick-action">
+                            <span>â‡„</span>
+                            Transmettre
+                        </a>
+
+                        <a href="#" class="quick-action">
+                            <span>â™™</span>
+                            Affecter
+                        </a>
+
+                        <a href="#" class="quick-action">
+                            <span>â–£</span>
+                            Archiver
+                        </a>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+
+        <footer class="footer">
+            OPTresor â€” SystÃ¨me de gestion et de suivi du courrier administratif
+        </footer>
+
+    </section>
+</main>
+
+</body>
+</html>
+

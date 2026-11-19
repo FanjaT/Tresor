@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTresor | Gestion des courriers</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: #F4F7F5;
+            color: #25352C;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 245px;
+            height: 100vh;
+            background: #143C2B;
+            color: white;
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            padding: 10px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 10px;
+            font-weight: 400;
+            color: #AFCBB9;
+            margin-top: 5px;
+        }
+
+        .menu-label {
+            color: #8FAF9B;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 12px;
+        }
+
+        .menu-item {
+            padding: 13px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            color: #D2E0D6;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,.08);
+        }
+
+        .menu-item.active {
+            background: #23764D;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #E7ECE8;
+            display: flex;
+            align-items: center;
+            padding: 0 35px;
+            color: #829087;
+            font-size: 12px;
+        }
+
+        .topbar strong {
+            color: #26382F;
+        }
+
+        .content {
+            padding: 32px;
+            max-width: 1550px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #87938B;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: #176B45;
+            color: white;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #104C32;
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid #E7ECE8;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stats-card span {
+            color: #879189;
+            font-size: 12px;
+        }
+
+        .stats-card h2 {
+            font-size: 26px;
+            margin-top: 10px;
+        }
+
+        .filters {
+            background: white;
+            border: 1px solid #E7ECE8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #657168;
+            margin-bottom: 8px;
+        }
+
+        .field input,
+        .field select {
+            height: 40px;
+            width: 100%;
+            padding: 0 11px;
+            border: 1px solid #E1E8E2;
+            border-radius: 7px;
+            background: white;
+            outline: none;
+            font-size: 12px;
+            color: #344238;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #176B45;
+        }
+
+        .btn-filter {
+            height: 40px;
+            padding: 0 17px;
+            border: none;
+            border-radius: 7px;
+            background: #176B45;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            height: 40px;
+            padding: 0 15px;
+            border: 1px solid #E1E8E2;
+            border-radius: 7px;
+            background: white;
+            color: #657168;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .table-panel {
+            background: white;
+            border: 1px solid #E7ECE8;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px;
+            border-bottom: 1px solid #E7ECE8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 14px;
+        }
+
+        .table-header span {
+            font-size: 11px;
+            color: #87938B;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            font-size: 10px;
+            color: #879189;
+            background: #F8FAF8;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 16px;
+            border-bottom: 1px solid #F0F3F0;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #FAFCFA;
+        }
+
+        .reference {
+            color: #176B45;
+            font-weight: 700;
+        }
+
+        .objet {
+            font-weight: 600;
+            max-width: 230px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            background: #F0F3F0;
+            color: #5E6B61;
+        }
+
+        .badge-urgent {
+            background: #FDECEC;
+            color: #C64C4C;
+        }
+
+        .badge-normal {
+            background: #E8F4EC;
+            color: #23744A;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #87938B;
+        }
+
+        .empty-icon {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .empty h3 {
+            font-size: 14px;
+            color: #536057;
+            margin-bottom: 8px;
+        }
+
+        .empty p {
+            font-size: 12px;
+        }
+
+        .footer {
+            padding: 25px;
+            text-align: center;
+            color: #9AA39C;
+            font-size: 10px;
+        }
+
+        @media(max-width: 1100px) {
+            .filter-form {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 7px;
+            }
+
+            .brand {
+                font-size: 15px;
+                text-align: center;
+                padding: 10px 0;
+            }
+
+            .brand small,
+            .menu-label,
+            .menu-text {
+                display: none;
+            }
+
+            .menu-item {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                margin-left: 65px;
+            }
+
+            .content {
+                padding: 20px 12px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        OPTRESOR
+        <small>GESTION ADMINISTRATIVE</small>
+    </div>
+
+    <div class="menu-label">MENU PRINCIPAL</div>
+
+    <a href="/" class="menu-item">
+        <span>▦</span>
+        <span class="menu-text">Tableau de bord</span>
+    </a>
+
+    <a href="/courriers/" class="menu-item active">
+        <span>✉</span>
+        <span class="menu-text">Gestion des courriers</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>♙</span>
+        <span class="menu-text">Affectations</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>⇄</span>
+        <span class="menu-text">Transmissions</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>▣</span>
+        <span class="menu-text">Archives</span>
+    </a>
+
+    <div class="menu-label">SUIVI</div>
+
+    <a href="#" class="menu-item">
+        <span>♧</span>
+        <span class="menu-text">Notifications</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>◷</span>
+        <span class="menu-text">Historique</span>
+    </a>
+
+    <a href="#" class="menu-item">
+        <span>⚙</span>
+        <span class="menu-text">Paramètres</span>
+    </a>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        OPTresor / <strong>&nbsp;Gestion des courriers</strong>
+    </header>
+
+    <section class="content">
+
+        <div class="page-heading">
+            <div>
+                <h1>Gestion des courriers</h1>
+                <p class="subtitle">
+                    Enregistrement, recherche et suivi des courriers administratifs.
+                </p>
+            </div>
+
+            <a href="#" class="btn-primary">
+                + Nouveau courrier
+            </a>
+        </div>
+
+        <div class="stats-card">
+            <span>Nombre total de courriers enregistrés</span>
+            <h2>{{ total_courriers }}</h2>
+        </div>
+
+        <!-- FILTRES -->
+        <section class="filters">
+
+            <form method="GET" class="filter-form">
+
+                <div class="field">
+                    <label>Recherche</label>
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="Référence, objet, expéditeur..."
+                        value="{{ recherche }}"
+                    >
+                </div>
+
+                <div class="field">
+                    <label>Type de courrier</label>
+                    <select name="type">
+                        <option value="">Tous les types</option>
+                        {% for type_item in types_disponibles %}
+                        <option value="{{ type_item }}"
+                            {% if type_selectionne == type_item %}selected{% endif %}>
+                            {{ type_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Priorité</label>
+                    <select name="priorite">
+                        <option value="">Toutes les priorités</option>
+                        {% for priorite_item in priorites_disponibles %}
+                        <option value="{{ priorite_item }}"
+                            {% if priorite_selectionnee == priorite_item %}selected{% endif %}>
+                            {{ priorite_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Statut</label>
+                    <select name="statut">
+                        <option value="">Tous les statuts</option>
+                        {% for statut_item in statuts_disponibles %}
+                        <option value="{{ statut_item }}"
+                            {% if statut_selectionne == statut_item %}selected{% endif %}>
+                            {{ statut_item }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-filter">
+                    Filtrer
+                </button>
+
+                <a href="/courriers/" class="btn-reset">
+                    Réinitialiser
+                </a>
+
+            </form>
+
+        </section>
+
+        <!-- TABLEAU -->
+        <section class="table-panel">
+
+            <div class="table-header">
+                <h3>Liste des courriers</h3>
+                <span>{{ courriers|length }} résultat(s)</span>
+            </div>
+
+            <div class="table-scroll">
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>RÉFÉRENCE</th>
+                            <th>OBJET</th>
+                            <th>TYPE</th>
+                            <th>SERVICE</th>
+                            <th>DATE D'ENREGISTREMENT</th>
+                            <th>PRIORITÉ</th>
+                            <th>STATUT</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for courrier in courriers %}
+
+                        <tr>
+                            <td class="reference">
+                                {{ courrier.reference }}
+                            </td>
+
+                            <td class="objet" title="{{ courrier.objet }}">
+                                {{ courrier.objet }}
+                            </td>
+
+                            <td>
+                                <span class="badge">
+                                    {{ courrier.type }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if courrier.service %}
+                                    {{ courrier.service.nom }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ courrier.date_enregistrement|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+                                {% if "urgent" in courrier.priorite|lower %}
+                                    <span class="badge badge-urgent">
+                                        {{ courrier.priorite }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-normal">
+                                        {{ courrier.priorite }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="badge">
+                                    {{ courrier.statut }}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty">
+                                    <div class="empty-icon">✉</div>
+                                    <h3>Aucun courrier trouvé</h3>
+                                    <p>
+                                        Aucun courrier ne correspond à votre recherche.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            OPTresor — Gestion et suivi du courrier administratif
+        </footer>
+
+    </section>
+</main>
+
+</body>
+</html>
