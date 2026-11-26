@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Transmissions{% endblock %}
+{% block breadcrumb %}Gestion des transmissions{% endblock %}
+
+{% block extra_css %}
+<style>
+.module-page { padding: 10px; }
+.module-header {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:15px; margin-bottom:25px;
+}
+.module-header h1 {
+    font-size:25px; color:#183c2b; font-weight:700; margin:0;
+}
+.module-header p { color:#7b8a81; margin-top:5px; }
+.module-btn {
+    background:#176b45; color:white; padding:11px 18px;
+    border-radius:8px; text-decoration:none; border:0; font-weight:600;
+}
+.module-btn:hover { background:#104c32; color:white; }
+.module-stats {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px; margin-bottom:20px;
+}
+.stat-box {
+    background:white; border:1px solid #e4ebe6; border-radius:12px; padding:20px;
+}
+.stat-box span { color:#7b8a81; font-size:13px; }
+.stat-box h2 { margin-top:10px; color:#176b45; font-size:28px; }
+.module-card {
+    background:white; border:1px solid #e4ebe6; border-radius:12px;
+    padding:20px; margin-bottom:20px;
+}
+.module-card h3 { color:#183c2b; font-size:17px; margin-bottom:15px; }
+.module-filter {
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;
+}
+.module-filter input, .module-filter select {
+    padding:10px; border:1px solid #dce5df; border-radius:8px;
+}
+.module-table { width:100%; border-collapse:collapse; }
+.module-table th {
+    background:#f2f7f4; color:#365545; padding:13px; text-align:left;
+}
+.module-table td { padding:13px; border-bottom:1px solid #edf1ee; font-size:14px; }
+.module-table tr:hover { background:#f9fbfa; }
+.badge-module {
+    background:#e8f4ec; color:#176b45; padding:5px 10px;
+    border-radius:20px; font-size:12px; font-weight:600;
+}
+.table-responsive { overflow-x:auto; }
+.empty-row { text-align:center; color:#8b9890; padding:35px !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-page">
+
+    <div class="module-header">
+        <div>
+            <h1>Gestion des transmissions</h1>
+            <p>Suivi des courriers transmis et de leur destination</p>
+        </div>
+
+        <a href="#" class="module-btn">+ Nouvelle transmission</a>
+    </div>
+
+    <div class="module-stats">
+        <div class="stat-box">
+            <span>Total des transmissions</span>
+            <h2>{{ total_transmissions|default:0 }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>Transmissions aujourd'hui</span>
+            <h2>{{ transmissions_jour|default:0 }}</h2>
+        </div>
+
+        <div class="stat-box">
+            <span>En attente</span>
+            <h2>{{ transmissions_en_attente|default:0 }}</h2>
+        </div>
+    </div>
+
+    <div class="module-card">
+        <h3>Liste des transmissions</h3>
+
+        <form method="GET" class="module-filter">
+            <input type="text" name="q"
+                   placeholder="Référence ou objet..."
+                   value="{{ request.GET.q }}">
+
+            <select name="statut">
+                <option value="">Tous les statuts</option>
+                <option value="En attente">En attente</option>
+                <option value="Transmis">Transmis</option>
+                <option value="Reçu">Reçu</option>
+            </select>
+
+            <button type="submit" class="module-btn">Rechercher</button>
+        </form>
+
+        <div class="table-responsive">
+            <table class="module-table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Objet</th>
+                        <th>Service d'origine</th>
+                        <th>Service destinataire</th>
+                        <th>Date de transmission</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transmission in transmissions %}
+                    <tr>
+                        <td>{{ transmission.courrier.reference }}</td>
+                        <td>{{ transmission.courrier.objet }}</td>
+                        <td>{{ transmission.service_origine }}</td>
+                        <td>{{ transmission.service_destinataire }}</td>
+                        <td>{{ transmission.date_transmission|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge-module">
+                                {{ transmission.statut|default:"Transmis" }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-row">
+                            Aucune transmission enregistrée.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

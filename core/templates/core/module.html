@@ -1,22 +1,555 @@
 
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}{{ information.titre }} | OPTresor{% endblock %}
+{% block title %}OPTresor | Affectations{% endblock %}
+{% block breadcrumb %}Affectations{% endblock %}
+
+{% block extra_css %}
+<style>
+/* PAGE AFFECTATIONS */
+.affectations-page {
+    padding: 0;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #183C2B;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #87938B;
+    margin-top: 8px;
+}
+
+/* BOUTONS */
+.btn-primary {
+    background: #176B45;
+    color: white;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.btn-primary:hover {
+    background: #104C32;
+    color: white;
+}
+
+/* STATISTIQUES */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stats-card {
+    background: white;
+    border: 1px solid #E7ECE8;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.stats-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stats-card span {
+    color: #879189;
+    font-size: 12px;
+}
+
+.stats-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.icon-green {
+    background: #E8F4EC;
+    color: #176B45;
+}
+
+.icon-orange {
+    background: #FFF2E4;
+    color: #C87A28;
+}
+
+.icon-blue {
+    background: #EAF1FB;
+    color: #4776B9;
+}
+
+.icon-purple {
+    background: #F0EAF9;
+    color: #8760B1;
+}
+
+.stats-card h2 {
+    font-size: 26px;
+    margin-top: 14px;
+    color: #25352C;
+}
+
+.stats-footer {
+    color: #98A198;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+/* FILTRES */
+.filters {
+    background: white;
+    border: 1px solid #E7ECE8;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #657168;
+    margin-bottom: 8px;
+}
+
+.field input,
+.field select {
+    height: 40px;
+    width: 100%;
+    padding: 0 11px;
+    border: 1px solid #E1E8E2;
+    border-radius: 7px;
+    background: white;
+    outline: none;
+    font-size: 12px;
+    color: #344238;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #176B45;
+}
+
+.btn-filter {
+    height: 40px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 7px;
+    background: #176B45;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.btn-filter:hover {
+    background: #104C32;
+}
+
+.btn-reset {
+    height: 40px;
+    padding: 0 15px;
+    border: 1px solid #E1E8E2;
+    border-radius: 7px;
+    background: white;
+    color: #657168;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.btn-reset:hover {
+    background: #F4F7F5;
+    color: #176B45;
+}
+
+/* TABLEAU */
+.table-panel {
+    background: white;
+    border: 1px solid #E7ECE8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.table-header {
+    padding: 20px;
+    border-bottom: 1px solid #E7ECE8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-header h3 {
+    font-size: 14px;
+    color: #26382F;
+}
+
+.table-header span {
+    font-size: 11px;
+    color: #87938B;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.affectations-page table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+.affectations-page th {
+    text-align: left;
+    padding: 14px 16px;
+    font-size: 10px;
+    color: #879189;
+    background: #F8FAF8;
+    white-space: nowrap;
+}
+
+.affectations-page td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #F0F3F0;
+    font-size: 11px;
+    white-space: nowrap;
+    color: #344238;
+}
+
+.affectations-page tbody tr:hover {
+    background: #FAFCFA;
+}
+
+.reference {
+    color: #176B45;
+    font-weight: 700;
+}
+
+/* BADGES */
+.badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    background: #F0F3F0;
+    color: #5E6B61;
+}
+
+.badge-pending {
+    background: #FFF3E1;
+    color: #B87825;
+}
+
+.badge-done {
+    background: #E8F4EC;
+    color: #23744A;
+}
+
+.badge-progress {
+    background: #EAF2FC;
+    color: #4275B7;
+}
+
+/* ÉTAT VIDE */
+.empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #87938B;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.empty h3 {
+    font-size: 14px;
+    color: #536057;
+    margin-bottom: 8px;
+}
+
+.empty p {
+    font-size: 12px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 1200px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filter-form {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-heading h1 {
+        font-size: 19px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 420px) {
+    .table-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
 
 {% block content %}
+<div class="affectations-page">
 
-<div class="page-header">
-    <h2>{{ information.titre }}</h2>
-    <p class="text-muted">{{ information.description }}</p>
+    <!-- EN-TÊTE -->
+    <div class="page-heading">
+        <div>
+            <h1>Affectations</h1>
+            <p class="subtitle">
+                Consultation et suivi des courriers affectés aux différents services.
+            </p>
+        </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+
+        <div class="stats-card">
+            <div class="stats-top">
+                <span>Total des affectations</span>
+                <div class="stats-icon icon-green">♙</div>
+            </div>
+            <h2>{{ total_affectations|default:0 }}</h2>
+            <div class="stats-footer">Affectations enregistrées</div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-top">
+                <span>En attente</span>
+                <div class="stats-icon icon-orange">◷</div>
+            </div>
+            <h2>{{ affectations_en_attente|default:0 }}</h2>
+            <div class="stats-footer">À prendre en charge</div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-top">
+                <span>En cours</span>
+                <div class="stats-icon icon-blue">⇄</div>
+            </div>
+            <h2>{{ affectations_en_cours|default:0 }}</h2>
+            <div class="stats-footer">Affectations en traitement</div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stats-top">
+                <span>Terminées</span>
+                <div class="stats-icon icon-purple">✓</div>
+            </div>
+            <h2>{{ affectations_terminees|default:0 }}</h2>
+            <div class="stats-footer">Affectations clôturées</div>
+        </div>
+
+    </div>
+
+    <!-- FILTRES -->
+    <section class="filters">
+
+        <form method="GET" class="filter-form">
+
+            <div class="field">
+                <label for="q">Recherche</label>
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    placeholder="Référence, objet, service..."
+                    value="{{ request.GET.q|default:'' }}"
+                >
+            </div>
+
+            <div class="field">
+                <label for="service">Service</label>
+                <select id="service" name="service">
+                    <option value="">Tous les services</option>
+
+                    {% for service in services %}
+                    <option value="{{ service.id }}"
+                        {% if request.GET.service == service.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                        {{ service.nom }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="statut">Statut</label>
+                <select id="statut" name="statut">
+                    <option value="">Tous les statuts</option>
+
+                    <option value="En attente"
+                        {% if request.GET.statut == "En attente" %}selected{% endif %}>
+                        En attente
+                    </option>
+
+                    <option value="En cours"
+                        {% if request.GET.statut == "En cours" %}selected{% endif %}>
+                        En cours
+                    </option>
+
+                    <option value="Terminée"
+                        {% if request.GET.statut == "Terminée" %}selected{% endif %}>
+                        Terminée
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filter">
+                Filtrer
+            </button>
+
+            <a href="{% url 'core:module' 'affectations' %}" class="btn-reset">
+                Réinitialiser
+            </a>
+
+        </form>
+
+    </section>
+
+    <!-- TABLEAU -->
+    <section class="table-panel">
+
+        <div class="table-header">
+            <h3>Liste des affectations</h3>
+            <span>{{ affectations|length }} résultat(s)</span>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>RÉFÉRENCE</th>
+                        <th>OBJET DU COURRIER</th>
+                        <th>SERVICE</th>
+                        <th>RESPONSABLE</th>
+                        <th>DATE D'AFFECTATION</th>
+                        <th>STATUT</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for affectation in affectations %}
+                    <tr>
+                        <td class="reference">
+                            {{ affectation.courrier.reference|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ affectation.courrier.objet|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ affectation.service.nom|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ affectation.responsable|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ affectation.date_affectation|date:"d/m/Y"|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if affectation.statut == "En attente" %}
+                                <span class="badge badge-pending">
+                                    En attente
+                                </span>
+                            {% elif affectation.statut == "En cours" %}
+                                <span class="badge badge-progress">
+                                    En cours
+                                </span>
+                            {% elif affectation.statut == "Terminée" %}
+                                <span class="badge badge-done">
+                                    Terminée
+                                </span>
+                            {% else %}
+                                <span class="badge">
+                                    {{ affectation.statut|default:"Non défini" }}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty">
+                                <div class="empty-icon">♙</div>
+                                <h3>Aucune affectation à afficher</h3>
+                                <p>
+                                    Les affectations enregistrées apparaîtront ici.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
 </div>
-
-<div class="card p-4">
-    <h5>Module en cours de développement</h5>
-
-    <p class="mb-0">
-        Cette section est intégrée à OPTresor.
-        Les fonctionnalités de gestion seront développées dans cette section.
-    </p>
-</div>
-
 {% endblock %}

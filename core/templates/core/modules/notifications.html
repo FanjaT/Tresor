@@ -1,0 +1,217 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications | OPTresor{% endblock %}
+
+{% block breadcrumb %}Notifications{% endblock %}
+
+{% block extra_css %}
+<style>
+.module-page {
+    padding: 25px;
+    color: #263a2e;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.module-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.module-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #143C2B;
+    margin-bottom: 8px;
+}
+
+.module-header p {
+    color: #6B7280;
+    margin: 0;
+}
+
+.notification-count {
+    background: #E8F5ED;
+    color: #168653;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.notification-card {
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: .2s;
+}
+
+.notification-card:hover {
+    border-color: #168653;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.notification-card.unread {
+    background: #F0F9F3;
+    border-left: 4px solid #168653;
+}
+
+.notification-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    border-radius: 12px;
+    background: #E8F5ED;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-content p {
+    margin: 0 0 7px;
+    color: #263a2e;
+    font-size: 14px;
+}
+
+.notification-content small {
+    color: #829087;
+}
+
+.notification-status {
+    font-size: 11px;
+    font-weight: 600;
+    color: #168653;
+}
+
+.notification-action {
+    text-decoration: none;
+    color: #168653;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.module-empty {
+    text-align: center;
+    padding: 55px 20px;
+    background: white;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+}
+
+.module-empty .icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.module-empty h3 {
+    color: #143C2B;
+}
+
+.module-empty p {
+    color: #6B7280;
+}
+
+@media(max-width:600px) {
+    .module-page {
+        padding: 12px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="module-page">
+
+    <div class="module-header">
+        <div>
+            <h1>Notifications</h1>
+            <p>Suivi des activités et opérations de OPTresor.</p>
+        </div>
+
+        <div class="notification-count">
+            🔔 {{ nombre_non_lues }} non lue(s)
+        </div>
+    </div>
+
+    {% if notifications %}
+
+        {% for notification in notifications %}
+
+        <div class="notification-card {% if not notification.lue %}unread{% endif %}">
+
+            <div class="notification-icon">
+                {% if notification.type == "AFFECTATION" %}
+                    📌
+                {% elif notification.type == "TRANSMISSION" %}
+                    📤
+                {% elif notification.type == "ENTRANT" %}
+                    📥
+                {% elif notification.type == "SORTANT" %}
+                    📩
+                {% else %}
+                    🔔
+                {% endif %}
+            </div>
+
+            <div class="notification-content">
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+                    {{ notification.date_creation|date:"d/m/Y à H:i" }}
+                    {% if notification.courrier %}
+                        · Courrier : {{ notification.courrier.reference }}
+                    {% endif %}
+                </small>
+
+            </div>
+
+            <div>
+                {% if not notification.lue %}
+    <form method="POST"
+          action="{% url 'core:marquer_notification_lue' notification.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="notification-action">
+            Marquer comme lue
+        </button>
+    </form>
+{% else %}
+    <span class="notification-status">Lue</span>
+{% endif %}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="module-empty">
+            <div class="icon">🔔</div>
+            <h3>Aucune notification</h3>
+            <p>
+                Les notifications apparaîtront automatiquement
+                lors des nouvelles opérations.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

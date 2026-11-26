@@ -1,0 +1,204 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | OPTresor</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f2f6f3;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border: 1px solid #e1e9e3;
+            border-radius: 18px;
+            padding: 38px 32px;
+            box-shadow: 0 12px 40px rgba(24, 58, 39, 0.08);
+        }
+
+        .logo {
+            width: 62px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            border-radius: 16px;
+            background: #e8f4ec;
+            color: #187247;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            color: #20392b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #849087;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 650;
+            color: #445349;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #dfe7e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        input:focus {
+            border-color: #218252;
+            box-shadow: 0 0 0 3px rgba(33, 130, 82, .10);
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 9px;
+            background: #168653;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .login-btn:hover {
+            background: #116b41;
+        }
+
+        .error-message {
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            background: #fdeaea;
+            color: #a83e3e;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #9aa39c;
+            margin-top: 24px;
+        }
+
+        @media(max-width: 480px) {
+            .login-card {
+                padding: 28px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+    <div class="login-card">
+
+        <div class="logo">T</div>
+
+        <h1>OPTresor</h1>
+
+        <p class="subtitle">
+            Système de gestion administrative
+        </p>
+
+        {% if form.errors %}
+            <div class="error-message">
+                Identifiant ou mot de passe incorrect.
+            </div>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    placeholder="Votre nom d'utilisateur"
+                    required
+                    autofocus
+                    autocomplete="username"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Votre mot de passe"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" class="login-btn">
+                Se connecter
+            </button>
+        </form>
+
+    </div>
+
+    <div class="footer">
+        OPTresor — Trésorerie Générale
+    </div>
+</div>
+
+</body>
+</html>

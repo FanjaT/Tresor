@@ -1,4 +1,4 @@
-from django.db import models
+﻿from django.db import models
 
 
 # ==========================================================
@@ -195,7 +195,7 @@ class Archive(models.Model):
 
 
 # ==========================================================
-# DEMANDES DE CLÔTURE
+# DEMANDES DE CL├öTURE
 # ==========================================================
 
 class DemandeCloture(models.Model):
@@ -276,7 +276,7 @@ class Notification(models.Model):
 
 
 # ==========================================================
-# NUMÉROTATION
+# NUM├ëROTATION
 # ==========================================================
 
 class NumeroSequence(models.Model):

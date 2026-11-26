@@ -1,0 +1,188 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Créer un compte | OPTresor{% endblock %}
+{% block breadcrumb %}Créer un compte utilisateur{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <!-- EN-TÊTE -->
+    <div class="mb-4">
+        <a href="{% url 'accounts:users_list' %}"
+           class="text-decoration-none text-success fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i>
+            Retour à la liste
+        </a>
+
+        <h2 class="fw-bold mt-3 mb-1">Créer un compte utilisateur</h2>
+
+        <p class="text-muted mb-0">
+            Enregistrer un nouvel utilisateur et définir ses accès à OPTresor.
+        </p>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-person-plus text-success me-2"></i>
+                Informations du compte
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- INFORMATIONS PERSONNELLES -->
+                <h6 class="text-success fw-bold mb-3">
+                    <i class="bi bi-person me-2"></i>
+                    Informations personnelles
+                </h6>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">
+                            Nom <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.last_name }}
+
+                        {% for error in form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">
+                            Prénom
+                        </label>
+
+                        {{ form.first_name }}
+
+                        {% for error in form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                            Identifiant de connexion <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.username }}
+
+                        <div class="form-text">
+                            Cet identifiant sera utilisé pour se connecter à OPTresor.
+                        </div>
+
+                        {% for error in form.username.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- ROLE -->
+                <h6 class="text-success fw-bold mb-3">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Attribution du rôle
+                </h6>
+
+                <div class="mb-4">
+                    <label for="{{ form.role.id_for_label }}" class="form-label fw-semibold">
+                        Rôle <span class="text-danger">*</span>
+                    </label>
+
+                    {{ form.role }}
+
+                    <div class="form-text">
+                        Le rôle détermine les accès et les fonctionnalités disponibles.
+                    </div>
+
+                    {% for error in form.role.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4">
+
+                <!-- MOT DE PASSE -->
+                <h6 class="text-success fw-bold mb-3">
+                    <i class="bi bi-key me-2"></i>
+                    Sécurité du compte
+                </h6>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+                        <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+                            Mot de passe <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.password }}
+
+                        {% for error in form.password.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.confirm_password.id_for_label }}" class="form-label fw-semibold">
+                            Confirmer le mot de passe <span class="text-danger">*</span>
+                        </label>
+
+                        {{ form.confirm_password }}
+
+                        {% for error in form.confirm_password.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="alert alert-light border">
+                    <i class="bi bi-info-circle text-success me-2"></i>
+                    Le mot de passe doit respecter les règles de sécurité définies dans Django.
+                </div>
+
+                <hr class="my-4">
+
+                <!-- ACTIONS -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{% url 'accounts:users_list' %}"
+                       class="btn btn-outline-secondary px-4">
+                        Annuler
+                    </a>
+
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-person-check me-2"></i>
+                        Créer le compte
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

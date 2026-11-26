@@ -1,0 +1,93 @@
+
+{% load static %}
+
+<aside class="sidebar">
+
+    <div class="brand">
+        OPTRESOR
+        <small>GESTION ADMINISTRATIVE</small>
+    </div>
+
+    <div class="menu-label">MENU PRINCIPAL</div>
+
+    <nav class="menu">
+
+        <a href="{% url 'dashboard:index' %}"
+           class="menu-item {% if request.path == '/' %}active{% endif %}">
+            <span class="menu-icon">▦</span>
+            <span class="menu-text">Tableau de bord</span>
+        </a>
+
+        <a href="{% url 'courriers:liste' %}"
+           class="menu-item {% if '/courriers/' in request.path %}active{% endif %}">
+            <span class="menu-icon">✉</span>
+            <span class="menu-text">Gestion des courriers</span>
+        </a>
+
+        <a href="{% url 'core:module' 'affectations' %}"
+           class="menu-item {% if 'affectations' in request.path %}active{% endif %}">
+            <span class="menu-icon">♙</span>
+            <span class="menu-text">Affectations</span>
+        </a>
+
+        <a href="{% url 'core:module' 'transmissions' %}"
+           class="menu-item {% if 'transmissions' in request.path %}active{% endif %}">
+            <span class="menu-icon">⇄</span>
+            <span class="menu-text">Transmissions</span>
+        </a>
+
+        <a href="{% url 'core:module' 'archives' %}"
+           class="menu-item {% if 'archives' in request.path %}active{% endif %}">
+            <span class="menu-icon">▣</span>
+            <span class="menu-text">Archives</span>
+        </a>
+
+    </nav>
+
+    <div class="menu-label">SUIVI</div>
+
+    <nav class="menu">
+
+        <a href="{% url 'core:module' 'notifications' %}"
+           class="menu-item {% if 'notifications' in request.path %}active{% endif %}">
+            <span class="menu-icon">♧</span>
+            <span class="menu-text">Notifications</span>
+        </a>
+
+        <a href="{% url 'core:module' 'historique' %}"
+           class="menu-item {% if 'historique' in request.path %}active{% endif %}">
+            <span class="menu-icon">◷</span>
+            <span class="menu-text">Historique</span>
+        </a>
+
+    </nav>
+
+    <div class="menu-label">ADMINISTRATION</div>
+
+    <nav class="menu">
+
+        <a href="{% url 'core:module' 'administration' %}"
+           class="menu-item {% if 'administration' in request.path %}active{% endif %}">
+            <span class="menu-icon">♙</span>
+            <span class="menu-text">Administration</span>
+        </a>
+
+        <a href="{% url 'core:module' 'parametres' %}"
+           class="menu-item {% if 'parametres' in request.path %}active{% endif %}">
+            <span class="menu-icon">⚙</span>
+            <span class="menu-text">Paramètres</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="user-card">
+            <div class="avatar">AD</div>
+            <div class="user-info">
+                <div class="user-name">Administrateur</div>
+                <div class="user-role">Administration</div>
+            </div>
+        </div>
+    </div>
+
+</aside>

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Historique{% endblock %}
+{% block breadcrumb %}Historique des opérations{% endblock %}
+
+{% block extra_css %}
+<style>
+.module-page { padding: 10px; }
+
+.module-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.module-header h1 {
+    font-size:25px;
+    color:#183c2b;
+    font-weight:700;
+    margin:0;
+}
+
+.module-header p {
+    color:#7b8a81;
+    margin-top:5px;
+}
+
+.module-card {
+    background:white;
+    border:1px solid #e4ebe6;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.module-card h3 {
+    color:#183c2b;
+    font-size:17px;
+    margin-bottom:15px;
+}
+
+.module-filter {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.module-filter input,
+.module-filter select {
+    padding:10px;
+    border:1px solid #dce5df;
+    border-radius:8px;
+}
+
+.module-btn {
+    background:#176b45;
+    color:white;
+    padding:10px 18px;
+    border-radius:8px;
+    border:0;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.module-btn:hover {
+    background:#104c32;
+    color:white;
+}
+
+.module-table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+.module-table th {
+    background:#f2f7f4;
+    color:#365545;
+    padding:13px;
+    text-align:left;
+}
+
+.module-table td {
+    padding:13px;
+    border-bottom:1px solid #edf1ee;
+    font-size:14px;
+}
+
+.module-table tr:hover {
+    background:#f9fbfa;
+}
+
+.table-responsive {
+    overflow-x:auto;
+}
+
+.empty-row {
+    text-align:center;
+    color:#8b9890;
+    padding:35px !important;
+}
+
+.operation-badge {
+    background:#e8f4ec;
+    color:#176b45;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-page">
+
+    <div class="module-header">
+        <div>
+            <h1>Historique des opérations</h1>
+            <p>Consulter les actions effectuées dans OPTresor</p>
+        </div>
+    </div>
+
+    <div class="module-card">
+        <h3>Journal des activités</h3>
+
+        <form method="GET" class="module-filter">
+
+            <input type="text"
+                   name="q"
+                   placeholder="Rechercher une opération..."
+                   value="{{ request.GET.q }}">
+
+            <select name="type">
+                <option value="">Toutes les opérations</option>
+                <option value="Création">Création</option>
+                <option value="Modification">Modification</option>
+                <option value="Affectation">Affectation</option>
+                <option value="Transmission">Transmission</option>
+                <option value="Archivage">Archivage</option>
+            </select>
+
+            <button type="submit" class="module-btn">
+                Rechercher
+            </button>
+
+            <a href="{% url 'core:module' 'historique' %}"
+               class="module-btn"
+               style="background:#e8f4ec;color:#176b45;">
+                Réinitialiser
+            </a>
+        </form>
+
+        <div class="table-responsive">
+            <table class="module-table">
+                <thead>
+                    <tr>
+                        <th>Date et heure</th>
+                        <th>Utilisateur</th>
+                        <th>Opération</th>
+                        <th>Élément concerné</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for operation in historiques %}
+                    <tr>
+                        <td>
+                            {{ operation.date_operation|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ operation.utilisateur|default:"Utilisateur" }}
+                        </td>
+
+                        <td>
+                            <span class="operation-badge">
+                                {{ operation.type_operation }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ operation.element_concerne|default:"-" }}
+                        </td>
+
+                        <td>
+                            {{ operation.description|default:"-" }}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-row">
+                            Aucun historique disponible.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
