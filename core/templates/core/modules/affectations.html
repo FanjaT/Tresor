@@ -1,937 +1,1140 @@
 
 {% extends 'base.html' %}
 
-{% block title %}OPTresor | Gestion des affectations{% endblock %}
-{% block breadcrumb %}Gestion des affectations{% endblock %}
+{% block title %}OPTresor | Suivi des affectations{% endblock %}
+{% block breadcrumb %}Suivi des affectations{% endblock %}
 
 {% block extra_css %}
 <style>
 /* ==========================================
-   GESTION DES AFFECTATIONS - OPTRESOR
+   AFFECTATIONS - OPTRESOR
 ========================================== */
 
 .module-page {
-    --primary: #176b45;
-    --primary-dark: #105336;
-    --primary-light: #eaf5ee;
-    --text: #263a30;
-    --muted: #78877e;
-    --border: #e5ebe7;
-    --background: #f5f8f6;
-
-    color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 13px;
-    padding-bottom: 30px;
+    width: 100%;
+    color: #293b31;
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 25px;
 }
 
 /* EN-TÊTE */
 
 .module-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 25px;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
 }
 
-.module-header h1 {
-    font-size: 25px;
+.module-title h1 {
+    font-size: 23px;
     font-weight: 750;
-    color: #183c2b;
+    color: #20392b;
     margin: 0 0 7px;
-    letter-spacing: -.5px;
 }
 
-.module-header p {
-    color: var(--muted);
-    font-size: 13px;
+.module-title p {
+    font-size: 12px;
+    color: #87938b;
     margin: 0;
+    line-height: 1.6;
 }
-
-/* BOUTONS */
 
 .module-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 10px 17px;
-    border: 1px solid var(--primary);
-    border-radius: 7px;
-    background: var(--primary);
-    color: white;
-    font-size: 12px;
+    gap: 8px;
+    min-height: 38px;
+    padding: 9px 15px;
+    background: #176B45;
+    color: #fff;
+    border: 1px solid #176B45;
+    border-radius: 8px;
+    font-size: 11px;
     font-weight: 650;
     text-decoration: none;
     cursor: pointer;
-    transition: .2s ease;
+    transition: .2s;
+    white-space: nowrap;
 }
 
 .module-btn:hover {
-    background: var(--primary-dark);
-    border-color: var(--primary-dark);
+    background: #104C32;
     color: white;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(23,107,69,.15);
+    border-color: #104C32;
 }
 
 .module-btn-light {
     background: white;
-    color: #52645a;
-    border-color: var(--border);
+    color: #53645a;
+    border-color: #E7ECE8;
 }
 
 .module-btn-light:hover {
-    background: var(--background);
-    color: var(--primary);
-    border-color: #b8d7c3;
+    background: #F1F8F3;
+    color: #176B45;
+    border-color: #BBD9C4;
 }
 
-/* STATISTIQUES */
+/* MESSAGES */
 
-.module-stats {
+.module-page .alert {
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 17px;
+}
+
+/* ==========================================
+   STATISTIQUES
+========================================== */
+
+.stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
-    margin-bottom: 24px;
+    gap: 16px;
+    margin-bottom: 23px;
 }
 
-.stat-box {
-    position: relative;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px 22px;
-    overflow: hidden;
-    transition: .2s ease;
+.stat-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #E7ECE8;
+    border-radius: 12px;
+    transition: .2s;
+    min-width: 0;
 }
 
-.stat-box:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 7px 20px rgba(25,65,43,.07);
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(20,60,38,.05);
 }
 
-.stat-box::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: var(--primary);
+.stat-info {
+    min-width: 0;
 }
 
-.stat-box span {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
+.stat-label {
+    font-size: 11px;
     font-weight: 600;
-    margin-bottom: 11px;
+    color: #87938b;
+    margin-bottom: 10px;
 }
 
-.stat-box h2 {
-    color: #1b4932;
-    font-size: 29px;
-    font-weight: 750;
+.stat-value {
+    font-size: 27px;
+    font-weight: 800;
+    color: #263b2e;
+    line-height: 1.2;
+}
+
+.stat-description {
+    margin-top: 6px;
+    color: #9AA49D;
+    font-size: 10px;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.icon-green {
+    background: #EAF5ED;
+    color: #28794B;
+}
+
+.icon-blue {
+    background: #EDF3FC;
+    color: #527BB9;
+}
+
+.icon-orange {
+    background: #FFF3E5;
+    color: #C98230;
+}
+
+/* ==========================================
+   PANNEAU PRINCIPAL
+========================================== */
+
+.module-panel {
+    background: #fff;
+    border: 1px solid #E7ECE8;
+    border-radius: 12px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 19px 21px;
+    border-bottom: 1px solid #E7ECE8;
+}
+
+.panel-title h3 {
     margin: 0;
-}
-
-/* CARTE PRINCIPALE */
-
-.module-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 22px;
-    box-shadow: 0 3px 12px rgba(30,60,43,.025);
-}
-
-.module-card h3 {
-    color: #244432;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 750;
-    margin: 0 0 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #edf1ee;
+    color: #304337;
 }
 
-/* FILTRES */
+.panel-title p {
+    margin: 5px 0 0;
+    color: #929D95;
+    font-size: 11px;
+}
 
-.module-filter {
+/* ==========================================
+   FILTRES
+========================================== */
+
+.filter-area {
+    padding: 17px 20px;
+    background: #FCFDFC;
+    border-bottom: 1px solid #E7ECE8;
+}
+
+.filter-form {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
 }
 
-.module-filter input,
-.module-filter select {
-    height: 39px;
-    padding: 0 12px;
-    border: 1px solid #dfe7e1;
-    border-radius: 6px;
-    background: white;
-    color: #34483b;
-    font-size: 12px;
-    outline: none;
-    transition: .2s;
-}
-
-.module-filter input {
+.filter-search {
+    position: relative;
     flex: 1;
     min-width: 220px;
 }
 
-.module-filter select {
-    min-width: 180px;
+.filter-search i {
+    position: absolute;
+    left: 13px;
+    top: 12px;
+    color: #929D95;
+    font-size: 12px;
 }
 
-.module-filter input:focus,
-.module-filter select:focus {
-    border-color: #5b9c75;
-    box-shadow: 0 0 0 3px rgba(23,107,69,.08);
+.filter-form input,
+.filter-form select {
+    height: 39px;
+    padding: 0 12px;
+    border: 1px solid #E2E9E4;
+    border-radius: 8px;
+    background: #fff;
+    color: #35473B;
+    font-size: 11px;
+    outline: none;
+    width: 100%;
 }
 
-.module-filter input::placeholder {
-    color: #a0aaa3;
+.filter-form input {
+    padding-left: 36px;
 }
 
-/* TABLEAU */
+.filter-form select {
+    width: 190px;
+}
 
-.table-responsive {
+.filter-form input:focus,
+.filter-form select:focus {
+    border-color: #A7CDB3;
+    box-shadow: 0 0 0 3px rgba(23,107,69,.06);
+}
+
+/* ==========================================
+   TABLEAU
+========================================== */
+
+.table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #e8eee9;
-    border-radius: 8px;
 }
 
 .module-table {
     width: 100%;
     min-width: 850px;
     border-collapse: collapse;
-    background: white;
 }
 
 .module-table thead {
-    background: #f1f6f2;
+    background: #F7FAF8;
 }
 
 .module-table th {
-    padding: 14px 13px;
-    color: #345541;
-    font-size: 11px;
+    padding: 14px 15px;
+    color: #829087;
+    font-size: 9px;
     font-weight: 750;
-    text-transform: uppercase;
-    letter-spacing: .35px;
     text-align: left;
     white-space: nowrap;
-    border-bottom: 1px solid #e1eae3;
+    letter-spacing: .5px;
+    border-bottom: 1px solid #E8EEE9;
 }
 
 .module-table td {
-    padding: 14px 13px;
-    color: #526158;
-    font-size: 12px;
-    border-bottom: 1px solid #edf1ee;
+    padding: 14px 15px;
+    color: #657269;
+    font-size: 11px;
+    border-bottom: 1px solid #F0F3F0;
     vertical-align: middle;
 }
 
 .module-table tbody tr {
-    transition: background .15s;
+    transition: background .2s;
 }
 
 .module-table tbody tr:hover {
-    background: #f8fbf9;
+    background: #FAFCFA;
 }
 
 .module-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-.module-table td strong {
-    color: #22613e;
+.reference {
+    color: #247449 !important;
     font-weight: 750;
 }
 
-/* BADGE STATUT */
+.subject {
+    color: #35473B !important;
+    font-weight: 600;
+    max-width: 230px;
+}
 
-.badge-module {
-    display: inline-block;
-    padding: 5px 10px;
+/* INFORMATIONS */
+
+.agent-name {
+    color: #35473B;
+    font-weight: 650;
+}
+
+.muted {
+    color: #A0AAA2;
+}
+
+/* BADGES */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
     border-radius: 20px;
-    background: #eaf4ed;
-    color: #267246;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 650;
     white-space: nowrap;
 }
 
-/* TABLEAU VIDE */
-
-.empty-row {
-    height: 100px;
-    text-align: center !important;
-    color: #929d95 !important;
-    font-size: 12px !important;
+.status-active {
+    background: #FFF3DF;
+    color: #AE7727;
 }
 
-/* ALERTES */
+.status-finished {
+    background: #EDF1F3;
+    color: #64717A;
+}
 
-.module-page .alert {
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* BOUTON DETAIL */
+
+.btn-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 10px;
+    background: #F1F8F3;
+    color: #176B45;
+    border: 1px solid #DCEBE0;
     border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.btn-detail:hover {
+    background: #176B45;
+    border-color: #176B45;
+    color: #fff;
+}
+
+/* AUCUN RESULTAT */
+
+.empty-state {
+    padding: 45px 15px !important;
+    text-align: center;
+    color: #929D95 !important;
+}
+
+.empty-state i {
+    display: block;
+    font-size: 27px;
+    color: #B5C5BA;
+    margin-bottom: 12px;
+}
+
+.empty-state strong {
+    display: block;
+    color: #657269;
     font-size: 12px;
-    margin-bottom: 17px;
+    margin-bottom: 5px;
+}
+
+.empty-state span {
+    font-size: 10px;
 }
 
 /* ==========================================
-   MODAL NOUVELLE AFFECTATION
+   PAGINATION
 ========================================== */
 
-.modal-affectation-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(12,31,21,.55);
-    backdrop-filter: blur(3px);
-}
-
-.modal-affectation-overlay.active {
-    display: flex;
-}
-
-.modal-affectation {
-    width: 100%;
-    max-width: 590px;
-    max-height: 92vh;
-    display: flex;
-    flex-direction: column;
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 20px 65px rgba(0,0,0,.2);
-    animation: modalAppear .22s ease;
-}
-
-@keyframes modalAppear {
-    from {
-        opacity: 0;
-        transform: translateY(15px) scale(.98);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-/* EN-TÊTE MODAL */
-
-.modal-affectation-header {
+.pagination-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 23px;
-    background: #f5f9f6;
-    border-bottom: 1px solid #e6eee8;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 20px;
+    border-top: 1px solid #EDF1EE;
 }
 
-.modal-affectation-title {
+.pagination-info {
+    color: #87938B;
+    font-size: 10px;
+}
+
+.pagination-links {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 5px;
 }
 
-.modal-affectation-icon {
-    display: flex;
+.pagination-links a,
+.pagination-links span {
+    min-width: 31px;
+    height: 31px;
+    padding: 0 8px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 43px;
-    height: 43px;
-    background: #e2f1e7;
-    color: var(--primary);
-    border-radius: 9px;
-    font-size: 23px;
-    font-weight: bold;
+    border: 1px solid #E4EAE5;
+    border-radius: 7px;
+    color: #53665A;
+    font-size: 10px;
+    text-decoration: none;
 }
 
-.modal-affectation-title h2 {
-    margin: 0 0 5px;
-    font-size: 17px;
-    color: #234631;
+.pagination-links a:hover {
+    background: #F1F8F3;
+    color: #176B45;
+    border-color: #BBD9C4;
+}
+
+.pagination-links .current {
+    background: #176B45;
+    color: white;
+    border-color: #176B45;
     font-weight: 750;
 }
 
-.modal-affectation-title p {
-    margin: 0;
-    font-size: 11px;
-    color: #839087;
-}
+/* ==========================================
+   MESSAGE D'ACCES
+========================================== */
 
-.modal-affectation-close {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #7e8c82;
-    font-size: 24px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.modal-affectation-close:hover {
-    background: #e8efea;
-    color: #bd3e3e;
-}
-
-/* CORPS MODAL */
-
-.modal-affectation-body {
-    padding: 24px;
-    overflow-y: auto;
-}
-
-.affectation-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 19px;
-}
-
-.affectation-field {
+.access-message {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 21px;
+    border: 1px solid #DCEBE0;
+    border-radius: 11px;
+    background: #F7FBF8;
 }
 
-.affectation-field.full-width {
-    grid-column: 1 / -1;
-}
-
-.affectation-field label {
-    color: #354c3c;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.affectation-required {
-    color: #d44b4b;
-    margin-left: 3px;
-}
-
-.affectation-field input,
-.affectation-field select,
-.affectation-field textarea {
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid #dce6de;
-    border-radius: 7px;
-    padding: 11px 12px;
-    color: #35483b;
-    background: white;
-    font-family: inherit;
-    font-size: 12px;
-    outline: none;
-    transition: .2s;
-}
-
-.affectation-field input,
-.affectation-field select {
+.access-icon {
+    width: 42px;
     height: 42px;
-}
-
-.affectation-field textarea {
-    min-height: 95px;
-    resize: vertical;
-}
-
-.affectation-field input:focus,
-.affectation-field select:focus,
-.affectation-field textarea:focus {
-    border-color: #559b70;
-    box-shadow: 0 0 0 3px rgba(23,107,69,.08);
-}
-
-.affectation-field input[readonly] {
-    background: #f4f8f5;
-    color: #50705b;
-    cursor: default;
-}
-
-.affectation-field small {
-    font-size: 10px;
-    color: #8a968e;
-}
-
-/* PIED MODAL */
-
-.modal-affectation-footer {
+    flex-shrink: 0;
     display: flex;
-    justify-content: flex-end;
     align-items: center;
-    gap: 10px;
-    padding: 16px 23px;
-    background: #fafcfb;
-    border-top: 1px solid #e9efeb;
+    justify-content: center;
+    border-radius: 11px;
+    background: #E8F4EC;
+    color: #176B45;
+    font-size: 18px;
 }
 
-.affectation-btn-cancel,
-.affectation-btn-save {
-    height: 39px;
-    padding: 0 17px;
-    border-radius: 6px;
+.access-content strong {
+    display: block;
+    color: #304337;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.access-content p {
+    color: #829087;
     font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .2s;
+    line-height: 1.7;
+    margin: 0;
 }
 
-.affectation-btn-cancel {
-    background: white;
-    border: 1px solid #dce5de;
-    color: #617066;
+.access-content .module-btn {
+    margin-top: 13px;
 }
 
-.affectation-btn-cancel:hover {
-    background: #f0f4f1;
-}
+/* ==========================================
+   RESPONSIVE
+========================================== */
 
-.affectation-btn-save {
-    background: var(--primary);
-    border: 1px solid var(--primary);
-    color: white;
-}
-
-.affectation-btn-save:hover:not(:disabled) {
-    background: var(--primary-dark);
-}
-
-.affectation-btn-save:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-    .module-stats {
-        gap: 12px;
-    }
-
-    .stat-box {
-        padding: 17px;
-    }
-
-    .stat-box h2 {
-        font-size: 25px;
+@media(max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 650px) {
+@media(max-width: 650px) {
     .module-header {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .module-header h1 {
-        font-size: 21px;
+    .module-header .module-btn {
+        width: 100%;
     }
 
-    .module-stats {
+    .stats-grid {
         grid-template-columns: 1fr;
+        gap: 11px;
     }
 
-    .module-card {
-        padding: 15px;
+    .stat-card {
+        padding: 16px;
     }
 
-    .module-filter {
+    .panel-header {
+        padding: 16px;
+    }
+
+    .filter-area {
+        padding: 14px;
+    }
+
+    .filter-form {
+        flex-direction: column;
         align-items: stretch;
+    }
+
+    .filter-search,
+    .filter-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .filter-form .module-btn {
+        width: 100%;
+    }
+
+    .pagination-container {
+        align-items: flex-start;
         flex-direction: column;
     }
+}
 
-    .module-filter input,
-    .module-filter select {
-        width: 100%;
-        box-sizing: border-box;
+@media(max-width: 380px) {
+    .module-title h1 {
+        font-size: 20px;
     }
 
-    .module-filter .module-btn {
-        width: 100%;
-    }
-
-    .modal-affectation-overlay {
-        padding: 10px;
-    }
-
-    .modal-affectation {
-        max-height: 95vh;
-    }
-
-    .modal-affectation-header,
-    .modal-affectation-body {
-        padding: 17px;
-    }
-
-    .affectation-form-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .affectation-field.full-width {
-        grid-column: auto;
-    }
-
-    .modal-affectation-footer {
-        padding: 13px 17px;
+    .stat-value {
+        font-size: 24px;
     }
 }
 </style>
 {% endblock %}
 
+
 {% block content %}
 
 <div class="module-page">
 
-    <!-- EN-TÊTE -->
+    <!-- ==================================
+         EN-TÊTE
+    =================================== -->
+
     <div class="module-header">
-        <div>
-            <h1>Gestion des affectations</h1>
-            <p>
+
+        <div class="module-title">
+
+            <h1>
                 {% if role_utilisateur == "AGENT" %}
-                    Consultation de vos courriers affectés
-                {% elif role_utilisateur == "ACCUEIL" %}
-                    Consultation du suivi des affectations
+                    Mes affectations
+                {% elif role_utilisateur == "TRESORIER" %}
+                    Suivi des affectations
                 {% else %}
-                    Gestion et attribution des courriers réceptionnés
+                    Affectations
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if role_utilisateur == "TRESORIER" %}
+                    Suivez les courriers attribués aux agents de la Trésorerie.
+                {% elif role_utilisateur == "AGENT" %}
+                    Consultez les courriers qui vous ont été attribués.
+                {% else %}
+                    Consultez les informations relatives aux affectations.
                 {% endif %}
             </p>
+
         </div>
 
-        {% if peut_affecter %}
-        <button type="button" class="module-btn"
-                onclick="ouvrirModalAffectation()">
-            ＋ Nouvelle affectation
-        </button>
+        {% if role_utilisateur == "AGENT" or role_utilisateur == "TRESORIER" %}
+
+            <a href="{% url 'courriers:liste' %}"
+               class="module-btn {% if role_utilisateur == 'AGENT' %}module-btn-light{% endif %}">
+
+                <i class="fa-solid fa-envelope"></i>
+                {% if role_utilisateur == "AGENT" %}
+                    Mes courriers
+                {% else %}
+                    Aller aux courriers
+                {% endif %}
+
+            </a>
+
         {% endif %}
+
     </div>
 
-    <!-- MESSAGES -->
+
+    <!-- ==================================
+         MESSAGES DJANGO
+    =================================== -->
+
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                 role="alert">
+
                 {{ message }}
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Fermer"></button>
+
             </div>
         {% endfor %}
     {% endif %}
 
-    <!-- STATISTIQUES -->
-    <div class="module-stats">
 
-        <div class="stat-box">
-            <span>Total des affectations</span>
-            <h2>{{ total_affectations|default:0 }}</h2>
+    <!-- ==================================
+         ACCUEIL
+    =================================== -->
+
+    {% if role_utilisateur == "ACCUEIL" %}
+
+        <div class="access-message">
+
+            <div class="access-icon">
+                <i class="fa-solid fa-circle-info"></i>
+            </div>
+
+            <div class="access-content">
+
+                <strong>Consultation des courriers</strong>
+
+                <p>
+                    Votre rôle est principalement consacré à l'enregistrement
+                    et à la consultation des courriers. Le suivi des affectations
+                    est réservé au Trésorier et aux agents concernés.
+                </p>
+
+                <a href="{% url 'courriers:liste' %}" class="module-btn">
+                    <i class="fa-solid fa-envelope"></i>
+                    Consulter les courriers
+                </a>
+
+            </div>
+
         </div>
 
-        <div class="stat-box">
-            <span>Affectations du jour</span>
-            <h2>{{ affectations_jour|default:0 }}</h2>
-        </div>
 
-        <div class="stat-box">
-            <span>En attente de traitement</span>
-            <h2>{{ affectations_en_attente|default:0 }}</h2>
-        </div>
+    <!-- ==================================
+         TRESORIER ET AGENT
+    =================================== -->
 
-    </div>
+    {% elif role_utilisateur == "TRESORIER" or role_utilisateur == "AGENT" %}
 
-    <!-- LISTE DES AFFECTATIONS -->
-    <div class="module-card">
 
-        <h3>
-            {% if role_utilisateur == "AGENT" %}
-                Mes courriers affectés
-            {% else %}
-                Liste des affectations
-            {% endif %}
-        </h3>
+        <!-- STATISTIQUES -->
 
-        <!-- FILTRES -->
-        <form method="GET" class="module-filter">
+        <div class="stats-grid">
 
-            <input type="text" name="q"
-                   placeholder="Rechercher une référence, un objet ou un agent..."
-                   value="{{ request.GET.q|default:'' }}">
+            <div class="stat-card">
 
-            {% if peut_affecter %}
-            <select name="service">
-                <option value="">Tous les services</option>
+                <div class="stat-info">
 
-                {% for service in services %}
-                    <option value="{{ service.id }}"
-                        {% if request.GET.service == service.id|stringformat:"s" %}
-                            selected
-                        {% endif %}>
-                        {{ service.nom }}
-                    </option>
-                {% endfor %}
-            </select>
-            {% endif %}
+                    <div class="stat-label">
+                        {% if role_utilisateur == "AGENT" %}
+                            Mes affectations
+                        {% else %}
+                            Total des affectations
+                        {% endif %}
+                    </div>
 
-            <button type="submit" class="module-btn">
-                ⌕ Rechercher
-            </button>
+                    <div class="stat-value">
+                        {{ total_affectations|default:0 }}
+                    </div>
 
-            <a href="{% url 'core:module' 'affectations' %}"
-               class="module-btn module-btn-light">
-                Réinitialiser
-            </a>
+                    <div class="stat-description">
+                        Affectations enregistrées
+                    </div>
 
-        </form>
+                </div>
 
-        <!-- TABLEAU -->
-        <div class="table-responsive">
-            <table class="module-table">
-
-                <thead>
-                    <tr>
-                        <th>Référence</th>
-                        <th>Objet du courrier</th>
-                        <th>Service destinataire</th>
-                        <th>Agent responsable</th>
-                        <th>Date d'affectation</th>
-                        <th>État du courrier</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for affectation in affectations %}
-                    <tr>
-
-                        <td>
-                            <strong>{{ affectation.courrier.reference }}</strong>
-                        </td>
-
-                        <td>{{ affectation.courrier.objet }}</td>
-
-                        <td>
-                            {% if affectation.agent.service %}
-                                {{ affectation.agent.service.nom }}
-                            {% else %}
-                                <span class="text-muted">Aucun service associé</span>
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {{ affectation.agent.prenom|default:"" }}
-                            {{ affectation.agent.nom }}
-                        </td>
-
-                        <td>
-                            {{ affectation.date_affectation|date:"d/m/Y H:i" }}
-                        </td>
-
-                        <td>
-                            <span class="badge-module">
-                                {{ affectation.courrier.statut|default:"Non renseigné" }}
-                            </span>
-                        </td>
-
-                    </tr>
-
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="empty-row">
-                            {% if role_utilisateur == "AGENT" %}
-                                Aucun courrier ne vous a été affecté.
-                            {% elif role_utilisateur == "ACCUEIL" %}
-                                Aucune affectation disponible pour le moment.
-                            {% else %}
-                                Aucune affectation disponible.
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-
-            </table>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL -->
-{% if peut_affecter %}
-
-<div class="modal-affectation-overlay" id="modalAffectation">
-
-    <div class="modal-affectation">
-
-        <div class="modal-affectation-header">
-
-            <div class="modal-affectation-title">
-
-                <div class="modal-affectation-icon">⇄</div>
-
-                <div>
-                    <h2>Nouvelle affectation</h2>
-                    <p>Attribuer un courrier réceptionné à un agent</p>
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-folder-open"></i>
                 </div>
 
             </div>
 
-            <button type="button" class="modal-affectation-close"
-                    onclick="fermerModalAffectation()">×</button>
 
-        </div>
+            <div class="stat-card">
 
-        <div class="modal-affectation-body">
+                <div class="stat-info">
 
-            <form method="POST"
-                  action="{% url 'core:module' 'affectations' %}"
-                  id="formNouvelleAffectation">
-
-                {% csrf_token %}
-
-                <div class="affectation-form-grid">
-
-                    <div class="affectation-field full-width">
-                        <label>
-                            Courrier réceptionné
-                            <span class="affectation-required">*</span>
-                        </label>
-
-                        <select name="courrier" required>
-                            <option value="">Sélectionner un courrier</option>
-
-                            {% for courrier in courriers_disponibles %}
-                                <option value="{{ courrier.id }}">
-                                    {{ courrier.reference }} -
-                                    {{ courrier.objet|truncatechars:65 }}
-                                </option>
-                            {% endfor %}
-                        </select>
-
-                        {% if not courriers_disponibles %}
-                            <small>Aucun courrier réceptionné disponible pour affectation.</small>
-                        {% endif %}
+                    <div class="stat-label">
+                        Affectations du jour
                     </div>
 
-                    <div class="affectation-field full-width">
-                        <label>
-                            Agent responsable
-                            <span class="affectation-required">*</span>
-                        </label>
-
-                        <select name="agent" id="selectAgent" required>
-                            <option value="">Sélectionner un agent</option>
-
-                            {% for agent in agents %}
-                                <option value="{{ agent.id }}"
-                                        data-service="{% if agent.service %}{{ agent.service.nom }}{% endif %}">
-                                    {{ agent.prenom|default:"" }}
-                                    {{ agent.nom }}
-                                </option>
-                            {% endfor %}
-                        </select>
-
-                        {% if not agents %}
-                            <small>Aucun agent actif disponible.</small>
-                        {% endif %}
+                    <div class="stat-value">
+                        {{ affectations_jour|default:0 }}
                     </div>
 
-                    <div class="affectation-field full-width">
-                        <label>Service destinataire</label>
-
-                        <input type="text" id="serviceAgent"
-                               placeholder="Le service sera automatiquement affiché"
-                               readonly>
-
-                        <small>Le service correspond au service de l'agent sélectionné.</small>
-                    </div>
-
-                    <div class="affectation-field full-width">
-                        <label>Observation</label>
-
-                        <textarea name="observation" rows="4"
-                                  placeholder="Ajouter une observation concernant cette affectation..."></textarea>
+                    <div class="stat-description">
+                        Affectations enregistrées aujourd'hui
                     </div>
 
                 </div>
-            </form>
+
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-calendar-day"></i>
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-info">
+
+                    <div class="stat-label">
+                        Affectations en cours
+                    </div>
+
+                    <div class="stat-value">
+                        {{ affectations_en_attente|default:0 }}
+                    </div>
+
+                    <div class="stat-description">
+                        Affectations non terminées
+                    </div>
+
+                </div>
+
+                <div class="stat-icon icon-orange">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="modal-affectation-footer">
 
-            <button type="button" class="affectation-btn-cancel"
-                    onclick="fermerModalAffectation()">
-                Annuler
-            </button>
+        <!-- ==================================
+             LISTE DES AFFECTATIONS
+        =================================== -->
 
-            <button type="submit" form="formNouvelleAffectation"
-                    class="affectation-btn-save"
-                    {% if not agents or not courriers_disponibles %}disabled{% endif %}>
-                Enregistrer l'affectation
-            </button>
+        <section class="module-panel">
+
+            <div class="panel-header">
+
+                <div class="panel-title">
+
+                    <h3>
+                        {% if role_utilisateur == "AGENT" %}
+                            Mes courriers affectés
+                        {% else %}
+                            Liste des affectations
+                        {% endif %}
+                    </h3>
+
+                    <p>
+                        {% if role_utilisateur == "AGENT" %}
+                            Retrouvez les courriers qui vous sont attribués.
+                        {% else %}
+                            Consultez les affectations effectuées aux agents.
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FILTRES -->
+
+            <div class="filter-area">
+
+                <form method="GET" class="filter-form">
+
+                    <div class="filter-search">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input
+                            type="text"
+                            name="q"
+                            placeholder="Rechercher par référence ou objet..."
+                            value="{{ request.GET.q|default:'' }}"
+                        >
+
+                    </div>
+
+
+                    {% if role_utilisateur == "TRESORIER" %}
+
+                        <select name="service">
+
+                            <option value="">Tous les services</option>
+
+                            {% for service in services %}
+
+                                <option value="{{ service.id }}"
+                                    {% if request.GET.service == service.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+
+                                    {{ service.nom }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    {% endif %}
+
+
+                    <button type="submit" class="module-btn">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        Rechercher
+
+                    </button>
+
+
+                    <a href="{% url 'core:module' 'affectations' %}"
+                       class="module-btn module-btn-light">
+
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Réinitialiser
+
+                    </a>
+
+                </form>
+
+            </div>
+
+
+            <!-- TABLEAU -->
+
+            <div class="table-wrapper">
+
+                <table class="module-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Référence</th>
+                            <th>Objet du courrier</th>
+
+                            {% if role_utilisateur == "TRESORIER" %}
+                                <th>Service</th>
+                                <th>Agent responsable</th>
+                                <th>Affecté par</th>
+                            {% endif %}
+
+                            <th>Date d'affectation</th>
+                            <th>État</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for affectation in affectations %}
+
+                            <tr>
+
+                                <td class="reference">
+                                    {{ affectation.courrier.reference }}
+                                </td>
+
+
+                                <td class="subject">
+                                    {{ affectation.courrier.objet|truncatechars:65 }}
+                                </td>
+
+
+                                {% if role_utilisateur == "TRESORIER" %}
+
+                                    <td>
+
+                                        {% if affectation.agent.service %}
+                                            {{ affectation.agent.service.nom }}
+                                        {% else %}
+                                            <span class="muted">Non renseigné</span>
+                                        {% endif %}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="agent-name">
+                                            {{ affectation.agent.prenom|default:"" }}
+                                            {{ affectation.agent.nom }}
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {% if affectation.affecte_par %}
+
+                                            {{ affectation.affecte_par.prenom }}
+                                            {{ affectation.affecte_par.nom }}
+
+                                        {% else %}
+
+                                            <span class="muted">—</span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                {% endif %}
+
+
+                                <td>
+                                    {{ affectation.date_affectation|date:"d/m/Y H:i" }}
+                                </td>
+
+
+                                <td>
+
+                                    {% if affectation.date_fin %}
+
+                                        <span class="status-badge status-finished">
+                                            <span class="status-dot"></span>
+                                            Terminée
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-active">
+                                            <span class="status-dot"></span>
+                                            En cours
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <a href="{% url 'courriers:detail' affectation.courrier.pk %}"
+                                       class="btn-detail"
+                                       title="Consulter le courrier">
+
+                                        <i class="fa-regular fa-eye"></i>
+                                        Voir
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="{% if role_utilisateur == 'TRESORIER' %}8{% else %}5{% endif %}"
+                                    class="empty-state">
+
+                                    <i class="fa-regular fa-folder-open"></i>
+
+                                    <strong>
+                                        Aucune affectation trouvée
+                                    </strong>
+
+                                    <span>
+                                        {% if request.GET.q or request.GET.service %}
+                                            Essayez de modifier vos critères de recherche.
+                                        {% elif role_utilisateur == "AGENT" %}
+                                            Aucun courrier ne vous a été affecté pour le moment.
+                                        {% else %}
+                                            Aucune affectation n'est enregistrée pour le moment.
+                                        {% endif %}
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- ==================================
+                 PAGINATION
+            =================================== -->
+
+            {% if affectations.has_other_pages %}
+
+                <div class="pagination-container">
+
+                    <div class="pagination-info">
+
+                        Page {{ affectations.number }}
+                        sur {{ affectations.paginator.num_pages }}
+
+                        — {{ affectations.paginator.count }} affectation(s)
+
+                    </div>
+
+
+                    <div class="pagination-links">
+
+                        {% if affectations.has_previous %}
+
+                            <a href="?page=1&q={{ request.GET.q|urlencode }}&service={{ request.GET.service|urlencode }}"
+                               title="Première page">
+
+                                <i class="fa-solid fa-angles-left"></i>
+
+                            </a>
+
+
+                            <a href="?page={{ affectations.previous_page_number }}&q={{ request.GET.q|urlencode }}&service={{ request.GET.service|urlencode }}"
+                               title="Page précédente">
+
+                                <i class="fa-solid fa-angle-left"></i>
+
+                            </a>
+
+                        {% endif %}
+
+
+                        <span class="current">
+                            {{ affectations.number }}
+                        </span>
+
+
+                        {% if affectations.has_next %}
+
+                            <a href="?page={{ affectations.next_page_number }}&q={{ request.GET.q|urlencode }}&service={{ request.GET.service|urlencode }}"
+                               title="Page suivante">
+
+                                <i class="fa-solid fa-angle-right"></i>
+
+                            </a>
+
+
+                            <a href="?page={{ affectations.paginator.num_pages }}&q={{ request.GET.q|urlencode }}&service={{ request.GET.service|urlencode }}"
+                               title="Dernière page">
+
+                                <i class="fa-solid fa-angles-right"></i>
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+    {% else %}
+
+        <!-- AUTRES ROLES -->
+
+        <div class="access-message">
+
+            <div class="access-icon">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <div class="access-content">
+
+                <strong>Accès non autorisé</strong>
+
+                <p>
+                    Votre rôle ne permet pas d'accéder au suivi des affectations.
+                    Veuillez contacter le responsable si vous pensez qu'il s'agit
+                    d'une erreur.
+                </p>
+
+            </div>
 
         </div>
-    </div>
+
+    {% endif %}
+
 </div>
-
-{% endif %}
-
-<script>
-function ouvrirModalAffectation() {
-    const modal = document.getElementById("modalAffectation");
-    if (!modal) return;
-
-    modal.classList.add("active");
-    document.body.style.overflow = "hidden";
-}
-
-function fermerModalAffectation() {
-    const modal = document.getElementById("modalAffectation");
-    if (!modal) return;
-
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
-}
-
-document.addEventListener("DOMContentLoaded", function() {
-
-    const selectAgent = document.getElementById("selectAgent");
-    const serviceAgent = document.getElementById("serviceAgent");
-
-    if (selectAgent && serviceAgent) {
-        function afficherService() {
-            const option = selectAgent.options[selectAgent.selectedIndex];
-            serviceAgent.value = option.dataset.service || "";
-        }
-
-        selectAgent.addEventListener("change", afficherService);
-        afficherService();
-    }
-
-    const modal = document.getElementById("modalAffectation");
-
-    if (modal) {
-        modal.addEventListener("click", function(event) {
-            if (event.target === modal) {
-                fermerModalAffectation();
-            }
-        });
-    }
-});
-
-document.addEventListener("keydown", function(event) {
-    if (event.key === "Escape") {
-        fermerModalAffectation();
-    }
-});
-</script>
 
 {% endblock %}

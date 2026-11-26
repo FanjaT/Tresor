@@ -1,0 +1,1158 @@
+
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Clôtures{% endblock %}
+{% block breadcrumb %}Demandes de clôture{% endblock %}
+
+{% block extra_css %}
+<style>
+.clotures-page {
+    padding: 12px;
+    color: #263a2e;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+}
+
+.clotures-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.clotures-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #174b35;
+}
+
+.clotures-subtitle {
+    margin: 5px 0 0;
+    color: #849188;
+    font-size: 12px;
+}
+
+.btn-primary-custom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: #168653;
+    color: white;
+    border: 1px solid #168653;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.btn-primary-custom:hover {
+    background: #123d2b;
+    color: white;
+}
+
+.clotures-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(20, 60, 40, .035);
+}
+
+.summary-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: #e9f5ed;
+    color: #168653;
+}
+
+.summary-label {
+    color: #849188;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.summary-value {
+    color: #234b37;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.clotures-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 9px;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #40574a;
+}
+
+.filter-select {
+    width: 230px;
+    max-width: 100%;
+    height: 37px;
+    border: 1px solid #dce6df;
+    border-radius: 6px;
+    padding: 0 10px;
+    color: #344a3c;
+    background: #fff;
+    outline: none;
+    font-size: 12px;
+}
+
+.filter-select:focus,
+.action-input:focus {
+    border-color: #168653;
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, .08);
+}
+
+.clotures-table-card {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(20, 60, 40, .035);
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 17px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.table-heading h5 {
+    margin: 0;
+    color: #214c35;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.table-count {
+    color: #819087;
+    font-size: 11px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.clotures-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    min-width: 850px;
+}
+
+.clotures-table thead th {
+    padding: 13px 12px;
+    background: #f5f8f6;
+    color: #607267;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e7eee9;
+}
+
+.clotures-table tbody td {
+    padding: 13px 12px;
+    color: #43574a;
+    font-size: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.clotures-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.clotures-table tbody tr:hover {
+    background: #f9fcfa;
+}
+
+.reference-text {
+    color: #168653;
+    font-weight: 700;
+}
+
+.objet-text {
+    max-width: 220px;
+    font-weight: 600;
+    color: #304b3a;
+}
+
+.motif-text {
+    max-width: 190px;
+    color: #7b8980;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-waiting {
+    background: #fff4dc;
+    color: #a87513;
+}
+
+.status-approved {
+    background: #e5f5eb;
+    color: #168653;
+}
+
+.status-refused {
+    background: #fdeaea;
+    color: #c34444;
+}
+
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 175px;
+}
+
+.action-btn {
+    border: none;
+    border-radius: 5px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.btn-approve {
+    background: #168653;
+    color: #fff;
+}
+
+.btn-approve:hover {
+    background: #116b41;
+}
+
+.btn-refuse {
+    background: #fff;
+    color: #c34444;
+    border: 1px solid #e8caca;
+}
+
+.btn-refuse:hover {
+    background: #fff0f0;
+}
+
+.btn-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #168653;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-detail:hover {
+    color: #123d2b;
+}
+
+.decision-done {
+    display: inline-block;
+    color: #829087;
+    font-size: 11px;
+    font-style: italic;
+}
+
+.empty-state {
+    padding: 40px 15px !important;
+    text-align: center;
+    color: #8b9990 !important;
+}
+
+.empty-icon {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 9px;
+    color: #b6c9bc;
+}
+
+/* MODALES */
+
+.custom-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(13, 34, 23, .55);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.custom-modal.show {
+    display: flex;
+}
+
+.modal-dialog-custom {
+    width: 100%;
+    max-width: 520px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
+    animation: modalAppear .2s ease;
+    overflow: hidden;
+    margin: auto;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header-custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 17px 20px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.modal-header-custom h5 {
+    color: #174b35;
+    font-size: 15px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    color: #829087;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.modal-body-custom {
+    padding: 20px;
+}
+
+.modal-footer-custom {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 14px 20px;
+    background: #f8faf8;
+    border-top: 1px solid #edf1ee;
+}
+
+.form-group-custom {
+    margin-bottom: 16px;
+}
+
+.form-group-custom:last-child {
+    margin-bottom: 0;
+}
+
+.form-label-custom {
+    display: block;
+    color: #40574a;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.action-input {
+    width: 100%;
+    min-height: 39px;
+    padding: 9px 11px;
+    border: 1px solid #dce6df;
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+    background: #fff;
+    color: #344a3c;
+}
+
+textarea.action-input {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.modal-help {
+    color: #829087;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+
+.btn-cancel {
+    background: #fff;
+    color: #53645a;
+    border: 1px solid #dce6df;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-confirm {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+}
+
+.btn-confirm-green {
+    background: #168653;
+}
+
+.btn-confirm-red {
+    background: #c34444;
+}
+
+.modal-warning {
+    padding: 11px;
+    border-radius: 7px;
+    background: #fff8e9;
+    color: #8b641c;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.modal-danger {
+    padding: 11px;
+    border-radius: 7px;
+    background: #fff0ef;
+    color: #a33b35;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+@media(max-width: 768px) {
+    .clotures-page {
+        padding: 7px;
+    }
+
+    .clotures-summary {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .clotures-header {
+        align-items: flex-start;
+    }
+
+    .clotures-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+
+    .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .modal-dialog-custom {
+        max-width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="container-fluid clotures-page">
+
+    <!-- EN-TETE -->
+    <div class="clotures-header">
+        <div>
+            <h4 class="clotures-title">
+                <i class="fas fa-clipboard-check me-2"></i>
+                Demandes de clôture
+            </h4>
+
+            <p class="clotures-subtitle">
+                {% if user_role == "AGENT" %}
+                    Demandez la clôture des courriers que vous avez traités.
+                {% elif user_role == "TRESORIER" %}
+                    Examinez, validez ou rejetez les demandes de clôture.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if user_role == "AGENT" %}
+        <button type="button"
+                class="btn-primary-custom"
+                onclick="ouvrirModal('modalDemande')">
+            <i class="fas fa-plus"></i>
+            Demander une clôture
+        </button>
+        {% endif %}
+    </div>
+
+
+    <!-- STATISTIQUES -->
+    <div class="clotures-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <div>
+                <div class="summary-label">Total des demandes</div>
+                <div class="summary-value">
+                    {{ demandes.paginator.count|default:demandes|length }}
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div>
+                <div class="summary-label">Demandes affichées</div>
+                <div class="summary-value">{{ demandes|length }}</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div>
+                <div class="summary-label">Votre rôle</div>
+                <div class="summary-value" style="font-size:15px">
+                    {{ user_role }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- FILTRE -->
+    <form method="get" class="clotures-filter">
+
+        <div class="filter-label">
+            <i class="fas fa-filter me-2"></i>
+            Filtrer les demandes
+        </div>
+
+        <select name="decision"
+                class="filter-select"
+                onchange="this.form.submit()">
+
+            <option value="">Toutes les demandes</option>
+
+            <option value="EN_ATTENTE"
+                {% if decision_filtre == "EN_ATTENTE" %}selected{% endif %}>
+                En attente
+            </option>
+
+            <option value="VALIDEE"
+                {% if decision_filtre == "VALIDEE" %}selected{% endif %}>
+                Validées
+            </option>
+
+            <option value="REFUSEE"
+                {% if decision_filtre == "REFUSEE" %}selected{% endif %}>
+                Refusées
+            </option>
+
+        </select>
+    </form>
+
+
+    <!-- TABLEAU DES DEMANDES -->
+    <div class="clotures-table-card">
+
+        <div class="table-heading">
+            <h5>
+                <i class="fas fa-list-ul me-2"></i>
+                {% if user_role == "TRESORIER" %}
+                    Toutes les demandes des agents
+                {% else %}
+                    Mes demandes de clôture
+                {% endif %}
+            </h5>
+
+            <span class="table-count">
+                {{ demandes.paginator.count }} résultat(s)
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="clotures-table">
+
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Objet du courrier</th>
+
+                        {% if user_role == "TRESORIER" %}
+                            <th>Demandeur</th>
+                        {% endif %}
+
+                        <th>Date demande</th>
+                        <th>Décision</th>
+                        <th>Motif / Observation</th>
+
+                        {% if user_role == "TRESORIER" %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for demande in demandes %}
+                    <tr>
+
+                        <td>
+                            <span class="reference-text">
+                                {{ demande.courrier.reference }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="objet-text">
+                                {{ demande.courrier.objet }}
+                            </div>
+
+                            <a href="{% url 'courriers:detail' demande.courrier_id %}"
+                               class="btn-detail">
+                                <i class="fas fa-eye"></i>
+                                Voir le dossier
+                            </a>
+                        </td>
+
+                        {% if user_role == "TRESORIER" %}
+                        <td>
+                            {{ demande.demandeur.prenom }}
+                            {{ demande.demandeur.nom }}
+                        </td>
+                        {% endif %}
+
+                        <td>
+                            {{ demande.date_demande|date:"d/m/Y" }}
+                            <br>
+                            <small class="text-muted">
+                                {{ demande.date_demande|date:"H:i" }}
+                            </small>
+                        </td>
+
+                        <td>
+                            {% if demande.decision == "EN_ATTENTE" %}
+                                <span class="status-badge status-waiting">
+                                    <i class="fas fa-clock me-1"></i>
+                                    En attente
+                                </span>
+
+                            {% elif demande.decision == "VALIDEE" %}
+                                <span class="status-badge status-approved">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    Validée
+                                </span>
+
+                            {% elif demande.decision == "REFUSEE" %}
+                                <span class="status-badge status-refused">
+                                    <i class="fas fa-times-circle me-1"></i>
+                                    Refusée
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div class="motif-text">
+                                {{ demande.motif|default:"—"|linebreaksbr }}
+                            </div>
+                        </td>
+
+                        {% if user_role == "TRESORIER" %}
+                        <td>
+
+                            {% if demande.decision == "EN_ATTENTE" %}
+
+                            <div class="action-buttons">
+
+                                <button type="button"
+                                        class="action-btn btn-approve"
+                                        data-id="{{ demande.courrier_id }}"
+                                        data-reference="{{ demande.courrier.reference }}"
+                                        onclick="ouvrirValidation(this)">
+                                    <i class="fas fa-check"></i>
+                                    Valider
+                                </button>
+
+                                <button type="button"
+                                        class="action-btn btn-refuse"
+                                        data-id="{{ demande.courrier_id }}"
+                                        data-reference="{{ demande.courrier.reference }}"
+                                        onclick="ouvrirRefus(this)">
+                                    <i class="fas fa-times"></i>
+                                    Rejeter
+                                </button>
+
+                            </div>
+
+                            {% else %}
+
+                            <span class="decision-done">
+                                <i class="fas fa-lock me-1"></i>
+                                Décision enregistrée
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+                        {% endif %}
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="{% if user_role == 'TRESORIER' %}7{% else %}5{% endif %}"
+                            class="empty-state">
+
+                            <i class="fas fa-folder-open empty-icon"></i>
+
+                            <strong>Aucune demande trouvée</strong>
+
+                            <p class="mb-0 mt-1">
+                                {% if user_role == "AGENT" %}
+                                    Vous n'avez pas encore envoyé de demande de clôture.
+                                {% else %}
+                                    Aucune demande ne correspond à ce filtre.
+                                {% endif %}
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+    {% include 'courriers/pagination.html' %}
+
+</div>
+
+
+<!-- =====================================
+     MODALE AGENT : DEMANDER CLOTURE
+===================================== -->
+{% if user_role == "AGENT" %}
+<div class="custom-modal" id="modalDemande">
+
+    <div class="modal-dialog-custom">
+
+        <form method="post" action="{% url 'courriers:liste' %}">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="demander_cloture">
+
+            <div class="modal-header-custom">
+                <h5>
+                    <i class="fas fa-paper-plane me-2"></i>
+                    Nouvelle demande de clôture
+                </h5>
+
+                <button type="button"
+                        class="modal-close"
+                        onclick="fermerModal('modalDemande')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+
+                <div class="modal-warning">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Sélectionnez uniquement un courrier que vous avez terminé
+                    et dont le traitement est prêt à être clôturé.
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Sélectionner le courrier à clôturer *
+                    </label>
+
+                    <select name="courrier_id"
+                            class="action-input"
+                            required>
+
+                        <option value="">-- Choisir un courrier --</option>
+
+                        {% for courrier in courriers_cloturables %}
+                        <option value="{{ courrier.id }}">
+                            {{ courrier.reference }} -
+                            {{ courrier.objet|truncatechars:65 }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+
+                    {% if not courriers_cloturables %}
+                    <div class="modal-help">
+                        Aucun courrier traité et disponible pour une demande
+                        de clôture.
+                    </div>
+                    {% else %}
+                    <div class="modal-help">
+                        Seuls les courriers qui vous sont affectés,
+                        au statut TRAITE et sans demande en attente
+                        doivent être proposés ici.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Observation de l'agent
+                    </label>
+
+                    <textarea name="motif"
+                              class="action-input"
+                              placeholder="Expliquez brièvement pourquoi le dossier est prêt à être clôturé..."></textarea>
+
+                    <div class="modal-help">
+                        Ce champ est facultatif.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer-custom">
+
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="fermerModal('modalDemande')">
+                    Annuler
+                </button>
+
+                <button type="submit"
+                        class="btn-confirm btn-confirm-green"
+                        {% if not courriers_cloturables %}disabled{% endif %}>
+                    <i class="fas fa-paper-plane me-1"></i>
+                    Envoyer la demande
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+{% endif %}
+
+
+<!-- =====================================
+     MODALE TRESORIER : VALIDATION
+===================================== -->
+{% if user_role == "TRESORIER" %}
+<div class="custom-modal" id="modalValidation">
+
+    <div class="modal-dialog-custom">
+
+        <form method="post" action="{% url 'courriers:liste' %}">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="valider_cloture">
+            <input type="hidden" name="courrier_id" id="validationCourrierId">
+
+            <div class="modal-header-custom">
+                <h5>
+                    <i class="fas fa-check-circle me-2"></i>
+                    Valider la clôture
+                </h5>
+
+                <button type="button"
+                        class="modal-close"
+                        onclick="fermerModal('modalValidation')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+
+                <div class="modal-warning">
+                    Vous êtes sur le point de valider la clôture du courrier :
+                    <strong id="validationReference"></strong>.
+                    Après validation, le dossier sera archivé.
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Emplacement d'archive *
+                    </label>
+
+                    <input type="text"
+                           name="emplacement"
+                           class="action-input"
+                           placeholder="Ex. Armoire A - Rayon 02 - Dossier 15"
+                           required>
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Observation du Trésorier
+                    </label>
+
+                    <textarea name="motif"
+                              class="action-input"
+                              placeholder="Observation facultative..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-footer-custom">
+
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="fermerModal('modalValidation')">
+                    Annuler
+                </button>
+
+                <button type="submit" class="btn-confirm btn-confirm-green">
+                    <i class="fas fa-check me-1"></i>
+                    Confirmer et archiver
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+<!-- =====================================
+     MODALE TRESORIER : REJET
+===================================== -->
+<div class="custom-modal" id="modalRefus">
+
+    <div class="modal-dialog-custom">
+
+        <form method="post" action="{% url 'courriers:liste' %}">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="refuser_cloture">
+            <input type="hidden" name="courrier_id" id="refusCourrierId">
+
+            <div class="modal-header-custom">
+                <h5>
+                    <i class="fas fa-times-circle me-2"></i>
+                    Rejeter la demande
+                </h5>
+
+                <button type="button"
+                        class="modal-close"
+                        onclick="fermerModal('modalRefus')">
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-body-custom">
+
+                <div class="modal-danger">
+                    Vous allez rejeter la demande de clôture du courrier :
+                    <strong id="refusReference"></strong>.
+                    Le motif du rejet sera communiqué à l'agent.
+                </div>
+
+                <div class="form-group-custom">
+                    <label class="form-label-custom">
+                        Motif du rejet *
+                    </label>
+
+                    <textarea name="motif"
+                              class="action-input"
+                              placeholder="Expliquez pourquoi cette demande est rejetée..."
+                              required></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-footer-custom">
+
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="fermerModal('modalRefus')">
+                    Annuler
+                </button>
+
+                <button type="submit" class="btn-confirm btn-confirm-red">
+                    <i class="fas fa-times me-1"></i>
+                    Confirmer le rejet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+{% endif %}
+
+
+<!-- =====================================
+     JAVASCRIPT DES MODALES
+===================================== -->
+<script>
+function ouvrirModal(id) {
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+    }
+}
+
+function fermerModal(id) {
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.remove("show");
+        document.body.style.overflow = "";
+    }
+}
+
+function ouvrirValidation(button) {
+    document.getElementById("validationCourrierId").value =
+        button.dataset.id;
+
+    document.getElementById("validationReference").textContent =
+        button.dataset.reference;
+
+    ouvrirModal("modalValidation");
+}
+
+function ouvrirRefus(button) {
+    document.getElementById("refusCourrierId").value =
+        button.dataset.id;
+
+    document.getElementById("refusReference").textContent =
+        button.dataset.reference;
+
+    ouvrirModal("modalRefus");
+}
+
+/* Fermeture en cliquant sur le fond */
+document.querySelectorAll(".custom-modal").forEach(function(modal) {
+    modal.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            fermerModal(modal.id);
+        }
+    });
+});
+
+/* Fermeture avec la touche Echap */
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".custom-modal.show").forEach(function(modal) {
+            fermerModal(modal.id);
+        });
+    }
+});
+
+/* Confirmation avant envoi */
+document.querySelectorAll(".custom-modal form").forEach(function(form) {
+    form.addEventListener("submit", function(event) {
+        const action = form.querySelector('input[name="action"]');
+
+        if (!action) return;
+
+        if (action.value === "valider_cloture") {
+            if (!confirm("Confirmer la validation et l'archivage de ce courrier ?")) {
+                event.preventDefault();
+            }
+        }
+
+        if (action.value === "refuser_cloture") {
+            if (!confirm("Confirmer le rejet de cette demande ?")) {
+                event.preventDefault();
+            }
+        }
+
+        if (action.value === "demander_cloture") {
+            if (!confirm("Envoyer cette demande de clôture au Trésorier ?")) {
+                event.preventDefault();
+            }
+        }
+    });
+});
+</script>
+
+{% endblock %}

@@ -4,150 +4,174 @@
 {% block title %}Modifier un compte | OPTresor{% endblock %}
 {% block breadcrumb %}Modifier un utilisateur{% endblock %}
 
+{% block extra_css %}
+<style>
+    .account-page {
+        padding: 10px;
+    }
+
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+        font-size: 1.35rem;
+        font-weight: 600;
+        margin-top: 14px;
+        margin-bottom: 5px;
+    }
+
+    .account-form {
+        background: #fff;
+        border: 1px solid #e5eae6;
+        border-radius: 8px;
+        padding: 24px;
+        max-width: 850px;
+    }
+
+    .section-title {
+        color: #198754;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 500;
+        font-size: .9rem;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 42px;
+    }
+
+    .account-info {
+        background: #f7f9f7;
+        border: 1px solid #e5eae6;
+        border-radius: 6px;
+        padding: 12px 15px;
+        margin-bottom: 22px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="container-fluid account-page">
 
-<div class="container-fluid py-3">
-
-    <!-- EN-TÊTE -->
-    <div class="mb-4">
-
+    <div class="page-header">
         <a href="{% url 'accounts:users_list' %}"
-           class="text-decoration-none text-success fw-semibold">
+           class="text-decoration-none text-success">
             <i class="bi bi-arrow-left me-1"></i>
             Retour à la liste
         </a>
 
-        <h2 class="fw-bold mt-3 mb-1">Modifier un compte utilisateur</h2>
-
+        <h2>Modifier un compte utilisateur</h2>
         <p class="text-muted mb-0">
-            Mise à jour des informations et du rôle de l'utilisateur.
+            Mettre à jour les informations et le rôle du compte.
         </p>
-
     </div>
 
-    <!-- INFORMATIONS DU COMPTE -->
-    <div class="card border-0 shadow-sm">
+    <div class="account-form">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">
-                <i class="bi bi-pencil-square text-success me-2"></i>
-                Modification du compte
-            </h5>
+        <h5 class="section-title">
+            <i class="bi bi-pencil-square me-2"></i>
+            Modification du compte
+        </h5>
+
+        <div class="account-info">
+            <span class="text-muted">Compte concerné :</span>
+            <strong>{{ target_user.username }}</strong>
         </div>
 
-        <div class="card-body p-4">
+        <form method="POST">
+            {% csrf_token %}
 
-            <div class="alert alert-light border mb-4">
-                <i class="bi bi-person-circle text-success me-2"></i>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-                <strong>Compte concerné :</strong>
-                {{ target_user.username }}
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                        Nom
+                    </label>
+
+                    {{ form.last_name }}
+
+                    {% for error in form.last_name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                        Prénom
+                    </label>
+
+                    {{ form.first_name }}
+
+                    {% for error in form.first_name.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                        Identifiant
+                    </label>
+
+                    {{ form.username }}
+
+                    {% for error in form.username.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-6">
+                    <label for="{{ form.role.id_for_label }}" class="form-label">
+                        Rôle
+                    </label>
+
+                    {{ form.role }}
+
+                    {% for error in form.role.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
             </div>
 
-            <form method="POST">
-                {% csrf_token %}
+            <div class="alert alert-warning mt-4 mb-0">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Le changement de rôle peut modifier les accès de l'utilisateur dans OPTresor.
+            </div>
 
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {{ form.non_field_errors }}
-                    </div>
-                {% endif %}
+            <div class="form-actions">
+                <a href="{% url 'accounts:users_list' %}"
+                   class="btn btn-outline-secondary">
+                    Annuler
+                </a>
 
-                <div class="row g-3">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-save me-1"></i>
+                    Enregistrer
+                </button>
+            </div>
 
-                    <!-- NOM -->
-                    <div class="col-md-6">
-                        <label for="{{ form.last_name.id_for_label }}"
-                               class="form-label fw-semibold">
-                            Nom
-                        </label>
-
-                        {{ form.last_name }}
-
-                        {% for error in form.last_name.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <!-- PRENOM -->
-                    <div class="col-md-6">
-                        <label for="{{ form.first_name.id_for_label }}"
-                               class="form-label fw-semibold">
-                            Prénom
-                        </label>
-
-                        {{ form.first_name }}
-
-                        {% for error in form.first_name.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <!-- IDENTIFIANT -->
-                    <div class="col-md-6">
-                        <label for="{{ form.username.id_for_label }}"
-                               class="form-label fw-semibold">
-                            Identifiant
-                        </label>
-
-                        {{ form.username }}
-
-                        {% for error in form.username.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                    <!-- ROLE -->
-                    <div class="col-md-6">
-                        <label for="{{ form.role.id_for_label }}"
-                               class="form-label fw-semibold">
-                            Rôle
-                        </label>
-
-                        {{ form.role }}
-
-                        {% for error in form.role.errors %}
-                            <div class="text-danger small mt-1">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-                    </div>
-
-                </div>
-
-                <div class="alert alert-warning mt-4 mb-0">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
-                    Le changement de rôle modifie les accès de l'utilisateur dans OPTresor.
-                </div>
-
-                <hr class="my-4">
-
-                <!-- ACTIONS -->
-                <div class="d-flex justify-content-end flex-wrap gap-2">
-
-                    <a href="{% url 'accounts:users_list' %}"
-                       class="btn btn-outline-secondary">
-                        Annuler
-                    </a>
-
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-save me-2"></i>
-                        Enregistrer les modifications
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
+        </form>
     </div>
 
 </div>
-
 {% endblock %}

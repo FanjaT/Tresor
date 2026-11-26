@@ -1,0 +1,1025 @@
+
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Détail du courrier{% endblock %}
+{% block breadcrumb %}Détail du courrier{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-page {
+    color: #26382f;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    padding-bottom: 25px;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.detail-title h2 {
+    color: #123d2b;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 0 0 6px;
+}
+
+.detail-title p {
+    color: #829087;
+    margin: 0;
+    line-height: 1.7;
+}
+
+.detail-title strong {
+    color: #168653;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: white;
+    color: #168653;
+    border: 1px solid #dce8df;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn-back:hover {
+    background: #e8f5ed;
+    color: #123d2b;
+}
+
+.detail-card {
+    background: #fff;
+    border: 1px solid #e6ece8;
+    border-radius: 11px;
+    padding: 20px;
+    margin-bottom: 17px;
+    box-shadow: 0 3px 12px rgba(20, 60, 40, .035);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #123d2b;
+    font-size: 14px;
+    font-weight: 750;
+    padding-bottom: 13px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.section-title i {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30px;
+    height: 30px;
+    background: #e8f5ed;
+    color: #168653;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 25px;
+}
+
+.info-item {
+    min-width: 0;
+}
+
+.info-label {
+    display: block;
+    color: #829087;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .45px;
+    margin-bottom: 7px;
+}
+
+.info-value {
+    display: block;
+    color: #26382f;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.status,
+.priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.status {
+    background: #e8f5ed;
+    color: #168653;
+}
+
+.priority {
+    background: #fff3df;
+    color: #a46b10;
+}
+
+.status.pending {
+    background: #fff3df;
+    color: #a46b10;
+}
+
+.status.refused {
+    background: #fdebea;
+    color: #bd3939;
+}
+
+.status.archived {
+    background: #e9edfa;
+    color: #4056a1;
+}
+
+.description {
+    background: #f7faf8;
+    border: 1px solid #edf1ee;
+    border-radius: 8px;
+    padding: 14px;
+    color: #53645a;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.object-value {
+    font-size: 14px;
+    color: #26382f;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.detail-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.detail-table th {
+    background: #f5f8f6;
+    color: #68786e;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    text-align: left;
+    padding: 13px 12px;
+    white-space: nowrap;
+}
+
+.detail-table td {
+    color: #445349;
+    font-size: 12px;
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf1ee;
+    vertical-align: middle;
+    line-height: 1.5;
+}
+
+.detail-table tbody tr:hover {
+    background: #f9fcfa;
+}
+
+.detail-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-message {
+    color: #829087;
+    text-align: center;
+    padding: 22px !important;
+    font-size: 12px;
+}
+
+.timeline {
+    border-left: 2px solid #dcebe1;
+    margin-left: 9px;
+    padding-left: 23px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 22px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -30px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    background: #168653;
+    border: 3px solid #e8f5ed;
+    border-radius: 50%;
+}
+
+.timeline-action {
+    color: #123d2b;
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 5px;
+}
+
+.timeline-user {
+    color: #53645a;
+    font-size: 12px;
+}
+
+.timeline-date {
+    color: #829087;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.timeline-values {
+    background: #f7faf8;
+    padding: 9px 11px;
+    border-radius: 6px;
+    margin-top: 9px;
+    color: #68786e;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.decision-notice {
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 18px;
+    line-height: 1.7;
+}
+
+.decision-notice.pending {
+    background: #fff8e9;
+    border: 1px solid #f2dfb9;
+    color: #8b641c;
+}
+
+.decision-notice.success {
+    background: #eaf7ef;
+    border: 1px solid #cce9d5;
+    color: #236a3e;
+}
+
+.decision-notice.danger {
+    background: #fff0ef;
+    border: 1px solid #f1d0cd;
+    color: #a33b35;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 14px;
+    transition: .2s;
+}
+
+.btn-green {
+    color: white;
+    background: #168653;
+    border: 1px solid #168653;
+}
+
+.btn-green:hover {
+    color: white;
+    background: #123d2b;
+}
+
+.role-note {
+    background: #f7faf8;
+    border: 1px solid #e6ece8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: #68786e;
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+@media(max-width: 1000px) {
+    .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .detail-header {
+        align-items: flex-start;
+    }
+
+    .detail-title h2 {
+        font-size: 19px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .detail-card {
+        padding: 15px;
+    }
+
+    .btn-back {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="detail-page">
+
+    <!-- EN-TETE -->
+    <div class="detail-header">
+
+        <div class="detail-title">
+            <h2>
+                <i class="fas fa-file-alt"></i>
+                Détail du courrier
+            </h2>
+
+            <p>
+                Référence :
+                <strong>{{ courrier.reference }}</strong>
+            </p>
+
+            <p>
+                {% if user_role == "TRESORIER" %}
+                    Consultation complète du dossier
+                {% elif user_role == "ACCUEIL" %}
+                    Consultation du courrier enregistré
+                {% elif user_role == "AGENT" %}
+                    Consultation du courrier affecté
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'courriers:liste' %}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Retour à la liste
+        </a>
+
+    </div>
+
+
+    <!-- INFORMATIONS GENERALES -->
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-info-circle"></i>
+            Informations générales
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Référence</span>
+                <span class="info-value">{{ courrier.reference }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Type de courrier</span>
+                <span class="info-value">{{ courrier.type|default:"—" }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Priorité</span>
+                <span class="info-value">
+                    <span class="priority">
+                        <i class="fas fa-flag"></i>
+                        {{ courrier.priorite|default:"Normale" }}
+                    </span>
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Statut actuel</span>
+                <span class="info-value">
+                    {% if courrier.statut == "ARCHIVE" %}
+                        <span class="status archived">{{ courrier.statut }}</span>
+                    {% elif courrier.statut == "EN_ATTENTE_CLOTURE" %}
+                        <span class="status pending">{{ courrier.statut }}</span>
+                    {% else %}
+                        <span class="status">{{ courrier.statut|default:"Non défini" }}</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date du courrier</span>
+                <span class="info-value">
+                    {{ courrier.date_courrier|date:"d/m/Y"|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date d'enregistrement</span>
+                <span class="info-value">
+                    {{ courrier.date_enregistrement|date:"d/m/Y H:i"|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date de réception</span>
+                <span class="info-value">
+                    {{ courrier.date_reception|date:"d/m/Y H:i"|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date d'expédition</span>
+                <span class="info-value">
+                    {{ courrier.date_expedition|date:"d/m/Y H:i"|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Service concerné</span>
+                <span class="info-value">
+                    {{ courrier.service.nom|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Enregistré par</span>
+                <span class="info-value">
+                    {% if courrier.enregistre_par %}
+                        {{ courrier.enregistre_par.prenom }}
+                        {{ courrier.enregistre_par.nom }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+            <div class="info-item">
+                <span class="info-label">Emplacement actuel</span>
+                <span class="info-value">
+                    {{ courrier.emplacement_actuel|default:"—" }}
+                </span>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- OBJET ET DESCRIPTION -->
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-align-left"></i>
+            Objet et description
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Objet du courrier</span>
+            <div class="object-value">
+                {{ courrier.objet|default:"Aucun objet renseigné." }}
+            </div>
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Description</span>
+            <div class="description">
+                {{ courrier.description|default:"Aucune description renseignée." }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- EXPEDITEUR ET DESTINATAIRE -->
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-exchange-alt"></i>
+            Expéditeur et destinataire
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Expéditeur externe</span>
+                <span class="info-value">
+                    {{ courrier.expediteur_externe|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Destinataire externe</span>
+                <span class="info-value">
+                    {{ courrier.destinataire_externe|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Mode d'expédition</span>
+                <span class="info-value">
+                    {{ courrier.mode_expedition|default:"—" }}
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- AFFECTATIONS : TRESORIER ET AGENT -->
+    {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-user-check"></i>
+            {% if user_role == "TRESORIER" %}
+                Affectation du courrier
+            {% else %}
+                Mon affectation
+            {% endif %}
+        </div>
+
+        <div class="table-responsive">
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>Agent</th>
+                        {% if user_role == "TRESORIER" %}
+                        <th>Affecté par</th>
+                        {% endif %}
+                        <th>Date d'affectation</th>
+                        <th>Date de fin</th>
+                        <th>Observation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for affectation in affectations %}
+                    <tr>
+                        <td>
+                            {{ affectation.agent.prenom }}
+                            {{ affectation.agent.nom }}
+                        </td>
+
+                        {% if user_role == "TRESORIER" %}
+                        <td>
+                            {{ affectation.affecte_par.prenom }}
+                            {{ affectation.affecte_par.nom }}
+                        </td>
+                        {% endif %}
+
+                        <td>
+                            {{ affectation.date_affectation|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {% if affectation.date_fin %}
+                                {{ affectation.date_fin|date:"d/m/Y H:i" }}
+                            {% else %}
+                                <span class="status">En cours</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ affectation.observation|default:"—" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty-message">
+                            Aucune affectation enregistrée.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- TRANSMISSIONS : TRESORIER ET AGENT -->
+    {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-share-alt"></i>
+            Historique des transmissions
+        </div>
+
+        <div class="table-responsive">
+            <table class="detail-table">
+
+                <thead>
+                    <tr>
+                        <th>Expéditeur</th>
+                        <th>Destinataire</th>
+                        <th>Date de transmission</th>
+                        <th>Date de réception</th>
+                        <th>Statut</th>
+                        <th>Observation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for transmission in transmissions %}
+                    <tr>
+                        <td>
+                            {{ transmission.expediteur.prenom }}
+                            {{ transmission.expediteur.nom }}
+                        </td>
+
+                        <td>
+                            {{ transmission.destinataire.prenom }}
+                            {{ transmission.destinataire.nom }}
+                        </td>
+
+                        <td>
+                            {{ transmission.date_transmission|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ transmission.date_reception|date:"d/m/Y H:i"|default:"—" }}
+                        </td>
+
+                        <td>
+                            <span class="status">{{ transmission.statut }}</span>
+                        </td>
+
+                        <td>{{ transmission.observation|default:"—" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-message">
+                            Aucune transmission enregistrée.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DEMANDE DE CLOTURE : TRESORIER ET AGENT -->
+    {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-clipboard-check"></i>
+            Demande de clôture
+        </div>
+
+        {% if demande_cloture %}
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Demandeur</span>
+                <span class="info-value">
+                    {{ demande_cloture.demandeur.prenom }}
+                    {{ demande_cloture.demandeur.nom }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date de demande</span>
+                <span class="info-value">
+                    {{ demande_cloture.date_demande|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Décision</span>
+                <span class="info-value">
+                    {% if demande_cloture.decision == "VALIDEE" %}
+                        <span class="status">Validée</span>
+                    {% elif demande_cloture.decision == "REFUSEE" %}
+                        <span class="status refused">Refusée</span>
+                    {% else %}
+                        <span class="status pending">En attente</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Validateur</span>
+                <span class="info-value">
+                    {% if demande_cloture.valideur %}
+                        {{ demande_cloture.valideur.prenom }}
+                        {{ demande_cloture.valideur.nom }}
+                    {% else %}
+                        En attente de décision
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date de décision</span>
+                <span class="info-value">
+                    {{ demande_cloture.date_decision|date:"d/m/Y H:i"|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Motif</span>
+                <span class="info-value">
+                    {{ demande_cloture.motif|default:"Aucun motif renseigné." }}
+                </span>
+            </div>
+
+        </div>
+
+        {% if demande_cloture.decision == "EN_ATTENTE" %}
+
+            {% if user_role == "TRESORIER" %}
+            <div class="decision-notice pending">
+                <strong>
+                    <i class="fas fa-exclamation-circle"></i>
+                    Décision nécessaire
+                </strong>
+                <p>
+                    Ce courrier attend votre validation ou votre rejet.
+                    Vérifiez les informations et le traitement avant de prendre
+                    votre décision.
+                </p>
+
+                <a href="{% url 'courriers:clotures' %}"
+                   class="btn-action btn-green">
+                    <i class="fas fa-clipboard-check"></i>
+                    Accéder aux demandes de clôture
+                </a>
+            </div>
+
+            {% elif user_role == "AGENT" %}
+            <div class="decision-notice pending">
+                <strong>
+                    <i class="fas fa-clock"></i>
+                    Demande en attente
+                </strong>
+                <p>
+                    Votre demande a été envoyée au Trésorier.
+                    Vous serez informé de sa décision.
+                </p>
+            </div>
+            {% endif %}
+
+        {% elif demande_cloture.decision == "VALIDEE" %}
+
+            <div class="decision-notice success">
+                <strong>
+                    <i class="fas fa-check-circle"></i>
+                    Clôture validée
+                </strong>
+                <p>
+                    La demande a été acceptée par le Trésorier.
+                    Le courrier doit être archivé.
+                </p>
+            </div>
+
+        {% elif demande_cloture.decision == "REFUSEE" %}
+
+            <div class="decision-notice danger">
+                <strong>
+                    <i class="fas fa-times-circle"></i>
+                    Clôture refusée
+                </strong>
+                <p>
+                    La demande a été rejetée.
+                    {% if demande_cloture.motif %}
+                        Motif : {{ demande_cloture.motif }}
+                    {% endif %}
+                </p>
+            </div>
+
+        {% endif %}
+
+        {% else %}
+        <p class="empty-message">
+            <i class="fas fa-info-circle"></i>
+            Aucune demande de clôture enregistrée.
+        </p>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- ARCHIVAGE : TRESORIER UNIQUEMENT -->
+    {% if user_role == "TRESORIER" %}
+
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-archive"></i>
+            Archivage
+        </div>
+
+        {% if archive %}
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <span class="info-label">Référence archive</span>
+                <span class="info-value">
+                    {{ archive.reference_archive|default:"—" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Emplacement</span>
+                <span class="info-value">{{ archive.emplacement }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Date d'archivage</span>
+                <span class="info-value">
+                    {{ archive.date_archivage|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Observation</span>
+                <span class="info-value">
+                    {{ archive.observation|default:"—" }}
+                </span>
+            </div>
+
+        </div>
+
+        {% else %}
+        <p class="empty-message">
+            <i class="fas fa-archive"></i>
+            Ce courrier n'est pas encore archivé.
+        </p>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- HISTORIQUE DES ACTIONS -->
+    {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+
+    <div class="detail-card">
+
+        <div class="section-title">
+            <i class="fas fa-history"></i>
+            {% if user_role == "TRESORIER" %}
+                Historique complet des actions
+            {% else %}
+                Historique de mon traitement
+            {% endif %}
+        </div>
+
+        {% if historiques %}
+
+        <div class="timeline">
+
+            {% for historique in historiques %}
+
+            <div class="timeline-item">
+
+                <div class="timeline-action">
+                    {{ historique.action }}
+                </div>
+
+                <div class="timeline-user">
+                    {% if historique.utilisateur %}
+                        <i class="fas fa-user"></i>
+                        Par {{ historique.utilisateur.prenom }}
+                        {{ historique.utilisateur.nom }}
+                    {% else %}
+                        Utilisateur non renseigné
+                    {% endif %}
+                </div>
+
+                {% if historique.ancienne_valeur or historique.nouvelle_valeur %}
+                <div class="timeline-values">
+
+                    {% if historique.ancienne_valeur %}
+                    <div>
+                        <strong>Ancienne valeur :</strong>
+                        {{ historique.ancienne_valeur }}
+                    </div>
+                    {% endif %}
+
+                    {% if historique.nouvelle_valeur %}
+                    <div>
+                        <strong>Nouvelle valeur :</strong>
+                        {{ historique.nouvelle_valeur }}
+                    </div>
+                    {% endif %}
+
+                </div>
+                {% endif %}
+
+                <div class="timeline-date">
+                    <i class="far fa-clock"></i>
+                    {{ historique.date_action|date:"d/m/Y à H:i" }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+        <p class="empty-message">
+            <i class="fas fa-history"></i>
+            Aucun historique disponible.
+        </p>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- NOTE SELON LE ROLE -->
+    <div class="role-note">
+
+        {% if user_role == "TRESORIER" %}
+            <i class="fas fa-user-shield"></i>
+            <strong>Trésorier :</strong>
+            vous disposez d'une vue complète du dossier et supervisez
+            les affectations, les transmissions, les clôtures et les archives.
+
+        {% elif user_role == "ACCUEIL" %}
+            <i class="fas fa-user"></i>
+            <strong>Accueil :</strong>
+            vous pouvez consulter les informations du courrier que vous avez
+            enregistré. Les décisions de clôture et les archives sont gérées
+            par le Trésorier.
+
+        {% elif user_role == "AGENT" %}
+            <i class="fas fa-user-tie"></i>
+            <strong>Agent :</strong>
+            vous pouvez consulter les informations du courrier qui vous est
+            affecté, suivre les transmissions et consulter votre traitement.
+            La décision de clôture appartient au Trésorier.
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}

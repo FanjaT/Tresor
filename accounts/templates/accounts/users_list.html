@@ -7,646 +7,576 @@
 {% block content %}
 
 <style>
-    /* ==============================
-       PAGE UTILISATEURS
-    ============================== */
+.users-page {
+    padding: 10px;
+    color: #263A2E;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
 
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.page-header h2 {
+    color: #143C2B;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.page-header p {
+    color: #829087;
+    font-size: 13px;
+    margin: 0;
+}
+
+.btn-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 6px;
+    background: #168653;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.btn-create:hover {
+    background: #116B42;
+    color: white;
+}
+
+.users-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: #52645A;
+}
+
+.users-summary strong {
+    color: #143C2B;
+    font-size: 16px;
+    margin-left: 4px;
+}
+
+.users-container {
+    background: white;
+    border: 1px solid #E4EBE6;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.users-container-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #EDF1EE;
+}
+
+.users-container-header h5 {
+    color: #143C2B;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.users-container-header p {
+    color: #829087;
+    font-size: 12px;
+    margin: 0;
+}
+
+.search-input {
+    width: 280px;
+    max-width: 100%;
+    padding: 8px 11px;
+    border: 1px solid #DCE5DF;
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+}
+
+.search-input:focus {
+    border-color: #168653;
+}
+
+.users-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.users-table thead th {
+    background: #F2F7F4;
+    color: #365545;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.users-table tbody td {
+    padding: 12px;
+    border-bottom: 1px solid #EDF1EE;
+    color: #52645A;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.users-table tbody tr:hover {
+    background: #F8FBF9;
+}
+
+.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.user-name {
+    color: #263A2E;
+    font-weight: 650;
+}
+
+.user-username {
+    color: #718077;
+}
+
+.role-badge,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.role-admin {
+    background: #FCE8E8;
+    color: #C62828;
+}
+
+.role-tg {
+    background: #E8F0FE;
+    color: #1769AA;
+}
+
+.role-accueil {
+    background: #E0F5FA;
+    color: #087C91;
+}
+
+.role-agent {
+    background: #E8F5ED;
+    color: #168653;
+}
+
+.role-other {
+    background: #F1F3F2;
+    color: #66736B;
+}
+
+.status-active {
+    background: #E8F5ED;
+    color: #168653;
+}
+
+.status-inactive {
+    background: #F1F3F2;
+    color: #66736B;
+}
+
+.account-type {
+    color: #52645A;
+    font-size: 11px;
+}
+
+.action-btn {
+    width: 31px;
+    height: 31px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.btn-edit {
+    color: #1769AA;
+    background: #F0F7FD;
+    border: 1px solid #C9DFF1;
+}
+
+.btn-edit:hover {
+    color: white;
+    background: #1769AA;
+}
+
+.btn-disable {
+    color: #DC3545;
+    background: #FFF5F5;
+    border: 1px solid #F3CCCC;
+}
+
+.btn-disable:hover {
+    color: white;
+    background: #DC3545;
+}
+
+.btn-enable {
+    color: #168653;
+    background: #EFFAF3;
+    border: 1px solid #C8E8D5;
+}
+
+.btn-enable:hover {
+    color: white;
+    background: #168653;
+}
+
+.users-footer {
+    padding: 12px 16px;
+    background: #FAFCFA;
+    border-top: 1px solid #EDF1EE;
+    color: #829087;
+    font-size: 11px;
+}
+
+.users-empty {
+    padding: 35px 15px !important;
+    text-align: center;
+    color: #829087 !important;
+}
+
+.users-empty i {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.users-empty strong {
+    display: block;
+    color: #263A2E;
+    margin-bottom: 5px;
+}
+
+@media(max-width: 600px) {
     .users-page {
-        padding: 20px 0;
+        padding: 5px;
     }
 
-    .page-heading h2 {
-        color: #24372d;
-        font-size: 25px;
-        font-weight: 750;
-        letter-spacing: -0.5px;
-    }
-
-    .page-heading p {
-        font-size: 13px;
+    .page-header h2 {
+        font-size: 20px;
     }
 
     .btn-create {
-        background: #168653;
-        border: none;
-        border-radius: 9px;
-        padding: 11px 19px;
-        font-weight: 600;
-        color: white;
-        transition: .2s;
-    }
-
-    .btn-create:hover {
-        background: #106b41;
-        color: white;
-        transform: translateY(-2px);
-    }
-
-    /* STATISTIQUES */
-
-    .stat-card {
-        border: 1px solid #edf0ed;
-        border-radius: 13px;
-        background: white;
-        transition: .25s;
-    }
-
-    .stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 22px rgba(0,0,0,.07) !important;
-    }
-
-    .stat-icon {
-        width: 52px;
-        height: 52px;
-        display: flex;
-        align-items: center;
+        width: 100%;
         justify-content: center;
-        border-radius: 12px;
     }
 
-    .stat-label {
-        font-size: 12px;
-        color: #849087;
-        font-weight: 500;
+    .users-container-header {
+        align-items: stretch;
     }
 
-    .stat-number {
-        font-size: 25px;
-        color: #26382f;
-        font-weight: 750;
+    .search-input {
+        width: 100%;
     }
-
-    /* TABLEAU */
-
-    .users-card {
-        border: 1px solid #edf0ed;
-        border-radius: 13px;
-        overflow: hidden;
-    }
-
-    .users-card .card-header {
-        padding: 20px;
-    }
-
-    .users-card .card-header h5 {
-        color: #26382f;
-        font-size: 16px;
-    }
-
-    #userSearch {
-        border-radius: 0 8px 8px 0;
-        font-size: 13px;
-        padding: 10px;
-    }
-
-    .input-group-text {
-        border-radius: 8px 0 0 8px;
-    }
-
-    #usersTable thead th {
-        background: #f5f8f6;
-        color: #65736a;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        padding: 15px 12px;
-        white-space: nowrap;
-        border-bottom: 1px solid #e9eeea;
-    }
-
-    #usersTable tbody td {
-        padding: 15px 12px;
-        font-size: 13px;
-        color: #45534a;
-        border-bottom: 1px solid #f0f2f0;
-    }
-
-    #usersTable tbody tr {
-        transition: background .2s;
-    }
-
-    #usersTable tbody tr:hover {
-        background: #f7fbf8;
-    }
-
-    #usersTable tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .user-name {
-        color: #273a30;
-        font-weight: 650;
-    }
-
-    .user-username {
-        color: #718077;
-        font-size: 12px;
-    }
-
-    /* BADGES */
-
-    .role-badge,
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 7px 11px;
-        border-radius: 30px;
-        font-size: 11px;
-        font-weight: 650;
-        white-space: nowrap;
-    }
-
-    /* BOUTONS ACTIONS */
-
-    .action-btn {
-        width: 33px;
-        height: 33px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 7px;
-        transition: .2s;
-    }
-
-    .action-btn:hover {
-        transform: translateY(-2px);
-    }
-
-    .btn-edit {
-        color: #1769aa;
-        border: 1px solid #c9dff1;
-        background: #f0f7fd;
-    }
-
-    .btn-edit:hover {
-        color: white;
-        background: #1769aa;
-    }
-
-    .btn-disable {
-        color: #dc3545;
-        border: 1px solid #f3cccc;
-        background: #fff5f5;
-    }
-
-    .btn-disable:hover {
-        color: white;
-        background: #dc3545;
-    }
-
-    .btn-enable {
-        color: #168653;
-        border: 1px solid #c8e8d5;
-        background: #effaf3;
-    }
-
-    .btn-enable:hover {
-        color: white;
-        background: #168653;
-    }
-
-    .users-footer {
-        background: #fbfcfb;
-        border-top: 1px solid #edf0ed;
-        color: #849087;
-        font-size: 12px;
-    }
-
-    @media(max-width: 768px) {
-        .page-heading h2 {
-            font-size: 21px;
-        }
-
-        .btn-create {
-            width: 100%;
-        }
-    }
+}
 </style>
 
-
-<div class="container-fluid users-page">
+<div class="users-page">
 
     <!-- EN-TÊTE -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
-        <div class="page-heading">
-            <h2 class="mb-1">
+    <div class="page-header">
+        <div>
+            <h2>
                 <i class="bi bi-people me-2 text-success"></i>
                 Gestion des utilisateurs
             </h2>
-
-            <p class="text-muted mb-0">
-                Gestion des comptes et des rôles de l'application OPTresor
-            </p>
+            <p>Consulter et gérer les comptes et les rôles de l'application.</p>
         </div>
 
         {% if request.user.is_superuser %}
-        <a href="{% url 'accounts:user_create' %}" class="btn btn-create">
-            <i class="bi bi-person-plus me-2"></i>
+        <a href="{% url 'accounts:user_create' %}" class="btn-create">
+            <i class="bi bi-person-plus"></i>
             Créer un compte
         </a>
         {% endif %}
-
     </div>
 
-
-    <!-- STATISTIQUES -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-4">
-
-                    <div class="stat-icon bg-success bg-opacity-10 me-3">
-                        <i class="bi bi-people fs-3 text-success"></i>
-                    </div>
-
-                    <div>
-                        <div class="stat-label">Total des utilisateurs</div>
-                        <h3 class="stat-number mb-0">{{ users|length }}</h3>
-                    </div>
-
-                </div>
-            </div>
+    <!-- RÉSUMÉ -->
+    <div class="users-summary">
+        <div>
+            Total des utilisateurs :
+            <strong>{{ users|length }}</strong>
         </div>
 
-        <div class="col-md-4">
-            <div class="card stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-4">
-
-                    <div class="stat-icon bg-primary bg-opacity-10 me-3">
-                        <i class="bi bi-person-check fs-3 text-primary"></i>
-                    </div>
-
-                    <div>
-                        <div class="stat-label">Comptes actifs</div>
-                        <h3 class="stat-number mb-0">{{ active_users_count }}</h3>
-                    </div>
-
-                </div>
-            </div>
+        <div>
+            Comptes actifs :
+            <strong>{{ active_users_count }}</strong>
         </div>
-
-        <div class="col-md-4">
-            <div class="card stat-card shadow-sm h-100">
-                <div class="card-body d-flex align-items-center p-4">
-
-                    <div class="stat-icon bg-warning bg-opacity-10 me-3">
-                        <i class="bi bi-shield-check fs-3 text-warning"></i>
-                    </div>
-
-                    <div>
-                        <div class="stat-label">Sécurité</div>
-                        <h6 class="fw-bold mb-0">Gestion des rôles</h6>
-                        <small class="text-muted">Accès sécurisé</small>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
     </div>
 
+    <!-- LISTE DES UTILISATEURS -->
+    <div class="users-container">
 
-    <!-- TABLEAU DES UTILISATEURS -->
-    <div class="card users-card shadow-sm">
-
-        <div class="card-header bg-white border-0">
-
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-
-                <div>
-                    <h5 class="fw-bold mb-1">Liste des comptes</h5>
-                    <small class="text-muted">
-                        Consultez et gérez les utilisateurs enregistrés
-                    </small>
-                </div>
-
-                <div style="min-width:250px;max-width:350px;width:100%;">
-                    <div class="input-group">
-
-                        <span class="input-group-text bg-light border-end-0">
-                            <i class="bi bi-search text-muted"></i>
-                        </span>
-
-                        <input
-                            type="text"
-                            id="userSearch"
-                            class="form-control border-start-0 bg-light"
-                            placeholder="Rechercher un utilisateur..."
-                        >
-
-                    </div>
-                </div>
-
+        <div class="users-container-header">
+            <div>
+                <h5>Liste des comptes</h5>
+                <p>Consultez les informations des utilisateurs enregistrés.</p>
             </div>
 
+            <input
+                type="text"
+                id="userSearch"
+                class="search-input"
+                placeholder="Rechercher un utilisateur..."
+            >
         </div>
 
+        <div class="users-table-wrapper">
+            <table class="users-table" id="usersTable">
 
-        <div class="card-body p-0">
+                <thead>
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Identifiant</th>
+                        <th>Rôle</th>
+                        <th>Statut</th>
+                        <th>Type de compte</th>
+                        <th style="text-align:center;">Actions</th>
+                    </tr>
+                </thead>
 
-            <div class="table-responsive">
+                <tbody>
 
-                <table class="table table-hover align-middle mb-0" id="usersTable">
+                    {% for account in users %}
+                    <tr data-user-row>
 
-                    <thead>
-                        <tr>
-                            <th class="ps-4">Utilisateur</th>
-                            <th>Identifiant</th>
-                            <th>Rôle</th>
-                            <th>Statut</th>
-                            <th class="text-center">Type de compte</th>
-                            <th class="text-center">Actions</th>
-                        </tr>
-                    </thead>
+                        <!-- UTILISATEUR -->
+                        <td>
+                            <div class="user-name">
+                                {{ account.last_name|default:"" }}
+                                {{ account.first_name|default:"" }}
+                            </div>
 
-                    <tbody>
+                            {% if not account.last_name and not account.first_name %}
+                            <span class="text-muted">
+                                Nom non renseigné
+                            </span>
+                            {% endif %}
+                        </td>
 
-                        {% for account in users %}
+                        <!-- IDENTIFIANT -->
+                        <td>
+                            <span class="user-username">
+                                {{ account.username }}
+                            </span>
+                        </td>
 
-                        <tr data-user-row>
+                        <!-- RÔLE -->
+                        <td>
+                            {% if account.is_superuser %}
 
-                            <!-- UTILISATEUR -->
-                            <td class="ps-4">
-
-                                <div class="user-name">
-                                    {{ account.last_name|default:"" }}
-                                    {{ account.first_name|default:"" }}
-                                </div>
-
-                                {% if not account.last_name and not account.first_name %}
-                                    <span class="text-muted small">
-                                        Nom non renseigné
-                                    </span>
-                                {% endif %}
-
-                            </td>
-
-
-                            <!-- IDENTIFIANT -->
-                            <td>
-                                <span class="user-username">
-                                    {{ account.username }}
+                                <span class="role-badge role-admin">
+                                    <i class="bi bi-shield-lock me-1"></i>
+                                    Super administrateur
                                 </span>
-                            </td>
 
+                            {% elif account.profile %}
 
-                            <!-- ROLE -->
-                            <td>
+                                {% if account.profile.role == "TG" %}
+                                    <span class="role-badge role-tg">
+                                        Trésorier Général
+                                    </span>
 
+                                {% elif account.profile.role == "ACCUEIL" %}
+                                    <span class="role-badge role-accueil">
+                                        Accueil
+                                    </span>
+
+                                {% elif account.profile.role == "AGENT" %}
+                                    <span class="role-badge role-agent">
+                                        Agent
+                                    </span>
+
+                                {% else %}
+                                    <span class="role-badge role-other">
+                                        {{ account.profile.role }}
+                                    </span>
+                                {% endif %}
+
+                            {% else %}
+                                <span class="role-badge role-other">
+                                    Aucun rôle attribué
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- STATUT -->
+                        <td>
+                            {% if account.is_active %}
+                                <span class="status-badge status-active">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Actif
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-inactive">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Inactif
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- TYPE DE COMPTE -->
+                        <td>
+                            <span class="account-type">
                                 {% if account.is_superuser %}
-
-                                    <span class="role-badge bg-danger bg-opacity-10 text-danger">
-                                        <i class="bi bi-shield-lock me-1"></i>
-                                        Super administrateur
-                                    </span>
-
-                                {% elif account.profile %}
-
-                                    {% if account.profile.role == "TG" %}
-
-                                        <span class="role-badge bg-primary bg-opacity-10 text-primary">
-                                            Trésorier Général
-                                        </span>
-
-                                    {% elif account.profile.role == "ACCUEIL" %}
-
-                                        <span class="role-badge bg-info bg-opacity-10 text-info">
-                                            Accueil
-                                        </span>
-
-                                    {% elif account.profile.role == "AGENT" %}
-
-                                        <span class="role-badge bg-success bg-opacity-10 text-success">
-                                            Agent
-                                        </span>
-
-                                    {% else %}
-
-                                        <span class="role-badge bg-secondary bg-opacity-10 text-secondary">
-                                            {{ account.profile.role }}
-                                        </span>
-
-                                    {% endif %}
-
+                                    Administrateur
                                 {% else %}
-
-                                    <span class="role-badge bg-secondary bg-opacity-10 text-secondary">
-                                        Aucun rôle attribué
-                                    </span>
-
+                                    Compte utilisateur
                                 {% endif %}
+                            </span>
+                        </td>
 
-                            </td>
-
-
-                            <!-- STATUT -->
-                            <td>
-
-                                {% if account.is_active %}
-
-                                    <span class="status-badge bg-success bg-opacity-10 text-success">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        Actif
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="status-badge bg-secondary bg-opacity-10 text-secondary">
-                                        <i class="bi bi-x-circle me-1"></i>
-                                        Inactif
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-
-                            <!-- TYPE DE COMPTE -->
-                            <td class="text-center">
-
-                                {% if account.is_superuser %}
-
-                                    <span class="text-danger small fw-semibold">
-                                        <i class="bi bi-shield-lock me-1"></i>
-                                        Administrateur
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="text-muted small">
-                                        Compte utilisateur
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
-
-                            <!-- ACTIONS -->
-                            <td class="text-center">
+                        <!-- ACTIONS -->
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
 
                                 {% if request.user.is_superuser %}
 
-                                    <div class="d-flex justify-content-center gap-2">
+                                    <a
+                                        href="{% url 'accounts:user_update' account.id %}"
+                                        class="action-btn btn-edit"
+                                        title="Modifier le compte"
+                                    >
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
 
-                                        <!-- MODIFIER -->
-                                        <a
-                                            href="{% url 'accounts:user_update' account.id %}"
-                                            class="action-btn btn-edit"
-                                            title="Modifier le compte"
-                                        >
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
+                                    {% if account != request.user and not account.is_superuser %}
+                                    <form
+                                        method="POST"
+                                        action="{% url 'accounts:user_toggle_active' account.id %}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Confirmer cette opération sur le compte {{ account.username|escapejs }} ?');"
+                                    >
+                                        {% csrf_token %}
 
-                                        <!-- ACTIVER / DESACTIVER -->
-                                        {% if account != request.user and not account.is_superuser %}
-
-                                            <form
-                                                method="POST"
-                                                action="{% url 'accounts:user_toggle_active' account.id %}"
-                                                class="d-inline"
-                                                onsubmit="return confirm('Confirmer cette opération sur le compte {{ account.username|escapejs }} ?');"
+                                        {% if account.is_active %}
+                                            <button
+                                                type="submit"
+                                                class="action-btn btn-disable"
+                                                title="Désactiver le compte"
                                             >
-
-                                                {% csrf_token %}
-
-                                                {% if account.is_active %}
-
-                                                    <button
-                                                        type="submit"
-                                                        class="action-btn btn-disable"
-                                                        title="Désactiver le compte"
-                                                    >
-                                                        <i class="bi bi-person-x"></i>
-                                                    </button>
-
-                                                {% else %}
-
-                                                    <button
-                                                        type="submit"
-                                                        class="action-btn btn-enable"
-                                                        title="Activer le compte"
-                                                    >
-                                                        <i class="bi bi-person-check"></i>
-                                                    </button>
-
-                                                {% endif %}
-
-                                            </form>
-
+                                                <i class="bi bi-person-x"></i>
+                                            </button>
+                                        {% else %}
+                                            <button
+                                                type="submit"
+                                                class="action-btn btn-enable"
+                                                title="Activer le compte"
+                                            >
+                                                <i class="bi bi-person-check"></i>
+                                            </button>
                                         {% endif %}
-
-                                    </div>
+                                    </form>
+                                    {% endif %}
 
                                 {% else %}
-
                                     <span class="text-muted small">
                                         <i class="bi bi-lock me-1"></i>
                                         Accès protégé
                                     </span>
-
                                 {% endif %}
 
-                            </td>
+                            </div>
+                        </td>
 
-                        </tr>
+                    </tr>
 
-                        {% empty %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="users-empty">
+                            <i class="bi bi-people"></i>
+                            <strong>Aucun utilisateur trouvé</strong>
+                            Aucun compte n'est enregistré pour le moment.
 
-                        <tr>
-                            <td colspan="6" class="text-center py-5">
-
-                                <i class="bi bi-people fs-1 text-muted d-block mb-3"></i>
-
-                                <h6 class="fw-bold">Aucun utilisateur trouvé</h6>
-
-                                <p class="text-muted small">
-                                    Aucun compte n'est enregistré pour le moment.
-                                </p>
-
-                                {% if request.user.is_superuser %}
-                                <a href="{% url 'accounts:user_create' %}" class="btn btn-success btn-sm">
-                                    <i class="bi bi-person-plus me-1"></i>
+                            {% if request.user.is_superuser %}
+                            <div class="mt-3">
+                                <a href="{% url 'accounts:user_create' %}" class="btn-create">
+                                    <i class="bi bi-person-plus"></i>
                                     Créer le premier compte
                                 </a>
-                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
 
-                            </td>
-                        </tr>
+                    <tr id="noSearchResult" style="display:none;">
+                        <td colspan="6" class="users-empty">
+                            <i class="bi bi-search"></i>
+                            <strong>Aucun résultat</strong>
+                            Aucun utilisateur ne correspond à votre recherche.
+                        </td>
+                    </tr>
 
-                        {% endfor %}
-
-
-                        <!-- AUCUN RESULTAT -->
-                        <tr id="noSearchResult" style="display:none;">
-                            <td colspan="6" class="text-center text-muted py-4">
-                                <i class="bi bi-search me-2"></i>
-                                Aucun utilisateur ne correspond à votre recherche.
-                            </td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
+                </tbody>
+            </table>
         </div>
 
-
-        <!-- PIED -->
-        <div class="card-footer users-footer py-3">
-
+        <div class="users-footer">
             <i class="bi bi-info-circle me-1"></i>
-
             Les comptes et les rôles sont gérés par l'administrateur de l'application.
-
         </div>
 
     </div>
-
 </div>
 
-
-<!-- RECHERCHE -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const searchInput = document.getElementById("userSearch");
     const table = document.getElementById("usersTable");
     const noResult = document.getElementById("noSearchResult");
 
+    if (!searchInput || !table || !noResult) return;
+
     const rows = table.querySelectorAll("tbody tr[data-user-row]");
 
     searchInput.addEventListener("input", function () {
-
         const searchValue = this.value.toLowerCase().trim();
         let visibleCount = 0;
 
         rows.forEach(function (row) {
-
-            const text = row.textContent.toLowerCase();
-            const match = text.includes(searchValue);
-
+            const match = row.textContent.toLowerCase().includes(searchValue);
             row.style.display = match ? "" : "none";
 
-            if (match) {
-                visibleCount++;
-            }
-
+            if (match) visibleCount++;
         });
 
         noResult.style.display =
-            (searchValue !== "" && visibleCount === 0)
-                ? ""
-                : "none";
-
+            searchValue !== "" && visibleCount === 0 ? "" : "none";
     });
-
 });
 </script>
 

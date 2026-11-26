@@ -32,4 +32,5 @@ urlpatterns = [
     # Modules OPTresor
     path("courriers/", include("courriers.urls", namespace="courriers")),
     path("modules/", include("core.urls", namespace="core")),
+     
 ]

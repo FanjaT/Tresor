@@ -6,246 +6,515 @@
 
 {% block extra_css %}
 <style>
-.courrier-page { width:100%; }
+.courrier-page {
+    width:100%;
+    color:#26382F;
+    font-family:"Segoe UI",Arial,sans-serif;
+}
 
-.page-heading { margin-bottom:25px; }
-.page-heading h1 { font-size:24px; font-weight:700; color:#183c2b; }
-.subtitle { font-size:14px; color:#87938b; margin-top:7px; }
+.page-heading { margin-bottom:24px; }
+.page-heading h1 {
+    font-size:24px;
+    font-weight:700;
+    color:#183C2B;
+    margin:0;
+}
+.subtitle {
+    font-size:13px;
+    color:#87938B;
+    margin-top:7px;
+}
 
 .btn-primary {
-    background:#176B45; color:white; padding:12px 17px;
-    border:0; border-radius:8px; font-size:12px;
-    font-weight:600; cursor:pointer;
+    background:#176B45;
+    color:white;
+    padding:11px 17px;
+    border:0;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
 }
-.btn-primary:hover { background:#104C32; }
 
 .stats-grid {
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:15px; margin-bottom:20px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
 }
-.stats-card,.filters,.table-panel {
-    background:white; border:1px solid #E6ECE8;
-    border-radius:12px; margin-bottom:20px;
-}
-.stats-card { padding:20px; }
-.stats-card span { color:#879189; font-size:12px; }
-.stats-card h2 { font-size:26px; color:#176B45; margin:9px 0 0; }
 
-.filters { padding:20px; }
+.stats-card,.filters,.table-panel {
+    background:white;
+    border:1px solid #E6ECE8;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.stats-card { padding:19px; }
+.stats-card span {
+    color:#879189;
+    font-size:11px;
+}
+.stats-card h2 {
+    font-size:25px;
+    color:#176B45;
+    margin:9px 0 0;
+}
+
+.filters { padding:19px; }
+
 .filter-form {
     display:grid;
     grid-template-columns:2fr 1fr 1fr 1fr auto auto;
-    gap:12px; align-items:end;
+    gap:11px;
+    align-items:end;
 }
+
 .field label {
-    display:block; font-size:11px; font-weight:600;
-    color:#657168; margin-bottom:8px;
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:#657168;
+    margin-bottom:7px;
 }
+
 .field input,.field select {
-    width:100%; height:40px; padding:0 11px;
-    border:1px solid #E1E8E2; border-radius:7px;
-    background:white; font-size:12px; color:#344238;
+    width:100%;
+    height:40px;
+    padding:0 11px;
+    border:1px solid #E1E8E2;
+    border-radius:7px;
+    background:white;
+    font-size:12px;
+    color:#344238;
 }
+
 .btn-filter,.btn-reset {
-    height:40px; padding:0 16px; border-radius:7px;
-    font-size:12px; display:flex; align-items:center;
-    justify-content:center; text-decoration:none; cursor:pointer;
+    height:40px;
+    padding:0 15px;
+    border-radius:7px;
+    font-size:11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    cursor:pointer;
 }
-.btn-filter { background:#176B45; color:white; border:0; }
-.btn-reset { background:white; color:#657168; border:1px solid #E1E8E2; }
+
+.btn-filter {
+    background:#176B45;
+    color:white;
+    border:0;
+}
+.btn-reset {
+    background:white;
+    color:#657168;
+    border:1px solid #E1E8E2;
+}
 
 .table-panel { overflow:hidden; }
+
 .table-header {
-    padding:19px 20px; border-bottom:1px solid #E6ECE8;
-    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 20px;
+    border-bottom:1px solid #E6ECE8;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
 }
-.table-header h3 { font-size:14px; margin:0; color:#26382F; }
-.table-header span { font-size:11px; color:#87938B; }
+
+.table-header h3 {
+    font-size:14px;
+    margin:0;
+    color:#26382F;
+}
+.table-header span {
+    font-size:11px;
+    color:#87938B;
+}
 
 .table-scroll { overflow-x:auto; }
+
 .courrier-table {
-    width:100%; border-collapse:collapse; min-width:1100px;
+    width:100%;
+    border-collapse:collapse;
+    min-width:1100px;
 }
+
 .courrier-table th {
-    padding:14px; text-align:left; font-size:10px;
-    color:#879189; background:#F8FAF8; white-space:nowrap;
+    padding:14px;
+    text-align:left;
+    font-size:10px;
+    color:#879189;
+    background:#F8FAF8;
+    white-space:nowrap;
 }
+
 .courrier-table td {
-    padding:14px; border-bottom:1px solid #F0F3F0;
-    font-size:11px; white-space:nowrap; color:#45534A;
+    padding:13px;
+    border-bottom:1px solid #F0F3F0;
+    font-size:11px;
+    color:#45534A;
+    vertical-align:middle;
 }
+
 .courrier-table tbody tr:hover { background:#FAFCFA; }
 
-.reference { color:#176B45; font-weight:700; }
-.objet { font-weight:600; max-width:230px; overflow:hidden; text-overflow:ellipsis; }
+.reference {
+    color:#176B45;
+    font-weight:700;
+}
+
+.objet {
+    font-weight:600;
+    max-width:220px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
 
 .badge {
-    display:inline-block; padding:5px 9px;
-    border-radius:20px; font-size:10px;
-    background:#F0F3F0; color:#5E6B61;
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:600;
+    white-space:nowrap;
+    background:#F0F3F0;
+    color:#5E6B61;
 }
-.badge-entrant,.badge-normal,.badge-recu {
-    background:#E8F4EC; color:#176B45;
-}
-.badge-sortant { background:#E7F0FC; color:#2E65A1; }
-.badge-interne { background:#EDE7F8; color:#7952A0; }
-.badge-urgent { background:#FDECEC; color:#C64C4C; }
-.badge-faible { background:#EDF2F8; color:#55718D; }
-.badge-enregistre { background:#F0F3F0; color:#5E6B61; }
-.badge-affecte { background:#FFF3DB; color:#996714; }
-.badge-en-cours { background:#EDE7F8; color:#7952A0; }
-.badge-traite { background:#E5F5E9; color:#23744A; }
-.badge-attente { background:#FFF3DB; color:#996714; }
-.badge-non-affecte { background:#F1F3F2; color:#89928C; }
 
-.action-cell { display:flex; align-items:center; gap:7px; }
+.badge-entrant,.badge-normal,.badge-recu,.badge-traite,
+.badge-cloture {
+    background:#E8F4EC;
+    color:#176B45;
+}
+.badge-sortant {
+    background:#E7F0FC;
+    color:#2E65A1;
+}
+.badge-interne,.badge-en-cours {
+    background:#EDE7F8;
+    color:#7952A0;
+}
+.badge-urgent,.badge-refuse {
+    background:#FDECEC;
+    color:#C64C4C;
+}
+.badge-faible,.badge-archive {
+    background:#EDF2F8;
+    color:#55718D;
+}
+.badge-enregistre,.badge-non-affecte {
+    background:#F0F3F0;
+    color:#5E6B61;
+}
+.badge-affecte,.badge-attente {
+    background:#FFF3DB;
+    color:#996714;
+}
+
+.action-cell {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    min-width:150px;
+}
+
+.action-cell form { margin:0; }
 
 .btn-action {
-    border:0; border-radius:7px; padding:8px 11px;
-    font-size:10px; font-weight:600; cursor:pointer;
+    border:0;
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:10px;
+    font-weight:600;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    white-space:nowrap;
 }
-.btn-recevoir { background:#E8F4EC; color:#176B45; }
-.btn-affecter { background:#E7F0FC; color:#2E65A1; }
 
-.empty { text-align:center; padding:55px 20px; white-space:normal; }
-.empty-icon { font-size:35px; margin-bottom:12px; }
-.empty h3 { font-size:14px; color:#536057; }
-.empty p { font-size:12px; color:#87938B; }
+.btn-details { background:#EDF2F5;color:#476173; }
+.btn-recevoir { background:#E8F4EC;color:#176B45; }
+.btn-affecter { background:#E7F0FC;color:#2E65A1; }
+.btn-traiter { background:#EDE7F8;color:#7952A0; }
+.btn-observation { background:#FFF3DB;color:#996714; }
+.btn-cloture { background:#E5F5E9;color:#23744A; }
+.btn-valider { background:#E5F5E9;color:#23744A; }
+.btn-refuser { background:#FDECEC;color:#C64C4C; }
+.btn-archiver { background:#E9EDF2;color:#506477; }
+
+.btn-action:hover { filter:brightness(.94); }
+
+.empty {
+    text-align:center;
+    padding:55px 20px;
+    white-space:normal;
+}
+.empty-icon { font-size:35px;margin-bottom:12px; }
+.empty h3 { font-size:14px;color:#536057; }
+.empty p { font-size:12px;color:#87938B; }
 
 .courrier-footer {
-    padding:22px; text-align:center; color:#9AA39C; font-size:10px;
+    padding:20px;
+    text-align:center;
+    color:#9AA39C;
+    font-size:10px;
+}
+
+.pagination-container {
+    padding:17px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    border-top:1px solid #E6ECE8;
+}
+
+.pagination-info {
+    color:#87938B;
+    font-size:11px;
+}
+
+.pagination-buttons {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    flex-wrap:wrap;
+}
+
+.pagination-buttons a,.current-page {
+    padding:8px 11px;
+    border:1px solid #E1E8E2;
+    border-radius:6px;
+    text-decoration:none;
+    font-size:11px;
+    color:#536057;
+    background:white;
+}
+
+.pagination-buttons a:hover,.current-page {
+    background:#176B45;
+    color:white;
+    border-color:#176B45;
 }
 
 /* MODALES */
+
 .modal-overlay {
-    position:fixed; inset:0; background:rgba(12,28,20,.55);
-    backdrop-filter:blur(3px); display:none;
-    align-items:center; justify-content:center;
-    padding:20px; z-index:9999;
+    position:fixed;
+    inset:0;
+    background:rgba(12,28,20,.55);
+    backdrop-filter:blur(3px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:9999;
 }
+
 .modal-overlay.active { display:flex; }
 
 .modal-box {
-    width:100%; max-width:680px; max-height:90vh;
-    overflow-y:auto; background:white; border-radius:15px;
+    width:100%;
+    max-width:600px;
+    max-height:90vh;
+    overflow-y:auto;
+    background:white;
+    border-radius:14px;
     box-shadow:0 20px 60px rgba(0,0,0,.2);
 }
+
 .modal-header {
-    padding:22px 25px; border-bottom:1px solid #E8EEE9;
-    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 24px;
+    border-bottom:1px solid #E8EEE9;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
 }
-.modal-header h2 { font-size:20px; color:#183C2B; margin:0; }
-.modal-header p { font-size:12px; color:#87938B; margin:5px 0 0; }
+
+.modal-header h2 {
+    font-size:18px;
+    color:#183C2B;
+    margin:0;
+}
+
+.modal-header p {
+    font-size:11px;
+    color:#87938B;
+    margin:5px 0 0;
+}
+
 .modal-close {
-    border:0; background:#F3F6F4; color:#647168;
-    width:35px; height:35px; border-radius:8px;
-    font-size:21px; cursor:pointer;
+    border:0;
+    background:#F3F6F4;
+    color:#647168;
+    width:34px;
+    height:34px;
+    border-radius:8px;
+    font-size:21px;
+    cursor:pointer;
 }
-.modal-body { padding:25px; }
-.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-.modal-field { display:flex; flex-direction:column; gap:8px; }
+
+.modal-body { padding:23px; }
+
+.modal-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+.modal-field {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
 .modal-field.full { grid-column:1/-1; }
-.modal-field label { font-size:13px; font-weight:600; color:#405247; }
+
+.modal-field label {
+    font-size:12px;
+    font-weight:600;
+    color:#405247;
+}
+
 .modal-field input,.modal-field select,.modal-field textarea {
-    width:100%; padding:12px; border:1px solid #DCE6DF;
-    border-radius:8px; font-size:13px; font-family:inherit;
+    width:100%;
+    padding:11px;
+    border:1px solid #DCE6DF;
+    border-radius:8px;
+    font-size:12px;
+    font-family:inherit;
+    background:white;
 }
-.modal-field input,.modal-field select { height:44px; }
-.modal-field textarea { min-height:100px; resize:vertical; }
-.modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus {
-    outline:none; border-color:#176B45;
+
+.modal-field input,.modal-field select { height:42px; }
+.modal-field textarea { min-height:90px;resize:vertical; }
+
+.modal-field input:focus,.modal-field select:focus,
+.modal-field textarea:focus {
+    outline:none;
+    border-color:#176B45;
 }
+
 .required { color:#D9534F; }
 
 .modal-footer {
-    display:flex; justify-content:flex-end; gap:10px;
-    padding:17px 25px; background:#FAFCFB;
+    display:flex;
+    justify-content:flex-end;
+    gap:9px;
+    padding:16px 23px;
+    background:#FAFCFB;
     border-top:1px solid #E8EEE9;
 }
+
 .btn-cancel,.btn-save {
-    padding:11px 17px; border-radius:8px;
-    font-size:12px; font-weight:600; cursor:pointer;
+    padding:10px 16px;
+    border-radius:7px;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
 }
-.btn-cancel { background:white; border:1px solid #DCE5DF; color:#647168; }
-.btn-save { background:#176B45; border:0; color:white; }
+
+.btn-cancel {
+    background:white;
+    border:1px solid #DCE5DF;
+    color:#647168;
+}
+
+.btn-save {
+    background:#176B45;
+    border:0;
+    color:white;
+}
 
 @media(max-width:1100px) {
     .filter-form { grid-template-columns:repeat(2,1fr); }
+    .stats-grid { grid-template-columns:repeat(2,1fr); }
 }
+
 @media(max-width:650px) {
-    .stats-grid { grid-template-columns:1fr; }
-    .filter-form,.modal-grid { grid-template-columns:1fr; }
+    .stats-grid,.filter-form,.modal-grid {
+        grid-template-columns:1fr;
+    }
     .modal-field.full { grid-column:auto; }
+    .pagination-container {
+        align-items:flex-start;
+        flex-direction:column;
+    }
 }
 </style>
 {% endblock %}
 
-
 {% block content %}
+
+{% with role=user_role %}
 
 <div class="courrier-page">
 
     <!-- EN-TÊTE -->
+
     <div class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h1>Gestion des courriers</h1>
             <p class="subtitle">
-                {% if user_role == "ACCUEIL" %}
-                    Enregistrement et transmission des courriers au Trésorier Général.
-                {% elif user_role == "TRESORIER" %}
-                    Réception, consultation et affectation des courriers aux agents.
-                {% else %}
-                    Consultation et suivi des courriers qui vous sont affectés.
+                {% if role == "TRESORIER" %}
+                    Supervision générale des courriers, affectations et traitements.
+                {% elif role == "ACCUEIL" %}
+                    Enregistrement et suivi administratif des courriers.
+                {% elif role == "AGENT" %}
+                    Gestion de vos courriers affectés et suivi des traitements.
                 {% endif %}
             </p>
         </div>
 
-        {% if user_role == "ACCUEIL" %}
-        <button type="button" class="btn-primary" onclick="ouvrirModal('modalCreation')">
+        {% if role == "ACCUEIL" %}
+        <button type="button" class="btn-primary"
+                onclick="ouvrirModal('modalCreation')">
             ＋ Nouveau courrier
         </button>
         {% endif %}
     </div>
 
     <!-- STATISTIQUES -->
+
     <div class="stats-grid">
         <div class="stats-card">
             <span>Courriers visibles</span>
-            <h2>{{ courriers|length }}</h2>
+            <h2>{{ statistiques.total }}</h2>
         </div>
 
-        {% if user_role == "TRESORIER" %}
         <div class="stats-card">
-            <span>En attente de réception</span>
-            <h2>
-                {% for courrier in courriers %}
-                    {% if courrier.transmission_tg_statut == "EN_ATTENTE" %}
-                        <span style="display:none">1</span>
-                    {% endif %}
-                {% endfor %}
-                {{ courriers|length }}
-            </h2>
+            <span>En cours de traitement</span>
+            <h2>{{ statistiques.en_cours }}</h2>
         </div>
-        {% endif %}
 
-        {% if user_role == "AGENT" %}
         <div class="stats-card">
-            <span>Courriers affectés</span>
-            <h2>{{ courriers|length }}</h2>
+            <span>En attente de clôture</span>
+            <h2>{{ statistiques.attente_cloture }}</h2>
         </div>
-        {% endif %}
+
+        <div class="stats-card">
+            <span>Clôturés / Archivés</span>
+            <h2>{{ statistiques.clotures|add:statistiques.archive }}</h2>
+        </div>
     </div>
 
     <!-- FILTRES -->
+
     <section class="filters">
         <form method="GET" class="filter-form">
-
             <div class="field">
                 <label>Recherche</label>
                 <input type="text" name="recherche"
                        placeholder="Référence, objet, expéditeur..."
-                       value="{{ recherche|default:'' }}">
+                       value="{{ recherche }}">
             </div>
 
             <div class="field">
@@ -288,53 +557,43 @@
     </section>
 
     <!-- TABLEAU -->
+
     <section class="table-panel">
 
         <div class="table-header">
             <h3>
-                {% if user_role == "ACCUEIL" %}
-                    Courriers enregistrés par l'accueil
-                {% elif user_role == "TRESORIER" %}
-                    Courriers transmis au Trésorier Général
+                {% if role == "TRESORIER" %}
+                    Tous les courriers
+                {% elif role == "ACCUEIL" %}
+                    Mes courriers enregistrés
                 {% else %}
                     Mes courriers affectés
                 {% endif %}
             </h3>
-            <span>{{ courriers|length }} résultat(s)</span>
+            <span>{{ total_resultats }} résultat(s)</span>
         </div>
 
         <div class="table-scroll">
             <table class="courrier-table">
-
                 <thead>
                     <tr>
                         <th>RÉFÉRENCE</th>
                         <th>OBJET</th>
                         <th>TYPE</th>
                         <th>EXPÉDITEUR</th>
-                        <th>DATE D'ENREGISTREMENT</th>
+                        <th>DATE</th>
                         <th>PRIORITÉ</th>
-
-                        {% if user_role == "ACCUEIL" or user_role == "TRESORIER" %}
-                        <th>TRANSMISSION AU TG</th>
-                        {% endif %}
-
-                        {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+                        {% if role == "TRESORIER" or role == "AGENT" %}
                         <th>AGENT AFFECTÉ</th>
                         {% endif %}
-
                         <th>STATUT</th>
-
-                        {% if user_role == "TRESORIER" %}
                         <th>ACTIONS</th>
-                        {% endif %}
                     </tr>
                 </thead>
 
                 <tbody>
-                    {% for courrier in courriers %}
+                {% for courrier in courriers %}
                     <tr>
-
                         <td class="reference">{{ courrier.reference }}</td>
 
                         <td class="objet" title="{{ courrier.objet }}">
@@ -354,8 +613,7 @@
                         </td>
 
                         <td>{{ courrier.expediteur_externe|default:"—" }}</td>
-
-                        <td>{{ courrier.date_enregistrement|date:"d/m/Y H:i" }}</td>
+                        <td>{{ courrier.date_enregistrement|date:"d/m/Y" }}</td>
 
                         <td>
                             {% if courrier.priorite == "URGENTE" %}
@@ -367,22 +625,11 @@
                             {% endif %}
                         </td>
 
-                        {% if user_role == "ACCUEIL" or user_role == "TRESORIER" %}
-                        <td>
-                            {% if courrier.transmission_tg_statut == "RECU" %}
-                                <span class="badge badge-recu">Réceptionné</span>
-                            {% elif courrier.transmission_tg_statut == "EN_ATTENTE" %}
-                                <span class="badge badge-attente">En attente</span>
-                            {% else %}
-                                <span class="badge">Non transmis</span>
-                            {% endif %}
-                        </td>
-                        {% endif %}
-
-                        {% if user_role == "TRESORIER" or user_role == "AGENT" %}
+                        {% if role == "TRESORIER" or role == "AGENT" %}
                         <td>
                             {% if courrier.agent_actuel %}
-                                {{ courrier.agent_actuel.nom }} {{ courrier.agent_actuel.prenom }}
+                                {{ courrier.agent_actuel.nom }}
+                                {{ courrier.agent_actuel.prenom|default:"" }}
                             {% else %}
                                 <span class="badge badge-non-affecte">Non affecté</span>
                             {% endif %}
@@ -399,53 +646,144 @@
                             {% elif courrier.statut == "TRAITE" %}
                                 <span class="badge badge-traite">Traité</span>
                             {% elif courrier.statut == "EN_ATTENTE_CLOTURE" %}
-                                <span class="badge badge-attente">En attente de clôture</span>
+                                <span class="badge badge-attente">Attente clôture</span>
                             {% elif courrier.statut == "CLOTURE" %}
-                                <span class="badge badge-traite">Clôturé</span>
+                                <span class="badge badge-cloture">Clôturé</span>
                             {% elif courrier.statut == "ARCHIVE" %}
-                                <span class="badge">Archivé</span>
+                                <span class="badge badge-archive">Archivé</span>
                             {% else %}
                                 <span class="badge">{{ courrier.statut }}</span>
                             {% endif %}
                         </td>
 
-                        {% if user_role == "TRESORIER" %}
+                        <!-- ACTIONS -->
+
                         <td>
                             <div class="action-cell">
 
-                                {% if courrier.transmission_tg_statut == "EN_ATTENTE" %}
-                                <form method="POST" action="{% url 'courriers:liste' %}">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="action" value="recevoir">
-                                    <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
-                                    <button type="submit" class="btn-action btn-recevoir">
-                                        Réceptionner
+                                <a href="{% url 'courriers:detail' courrier.pk %}"
+                                   class="btn-action btn-details">
+                                    <i class="fas fa-eye"></i> Voir
+                                </a>
+
+                                <!-- TRÉSORIER -->
+
+                                {% if role == "TRESORIER" %}
+
+                                    {% if courrier.transmission_tg_statut == "EN_ATTENTE" %}
+                                    <form method="POST" action="{% url 'courriers:liste' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="recevoir_tg">
+                                        <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+                                        <button type="submit" class="btn-action btn-recevoir">
+                                            Réceptionner
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    {% if courrier.recu_par_tg and not courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" %}
+                                    <button type="button" class="btn-action btn-affecter"
+                                            onclick="ouvrirAffectation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        Affecter
                                     </button>
-                                </form>
+                                    {% endif %}
 
-                                {% elif courrier.recu_par_tg and not courrier.agent_actuel %}
-                                <button type="button"
-                                        class="btn-action btn-affecter"
-                                        onclick="ouvrirAffectation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
-                                    Affecter
-                                </button>
+                                    {% if courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" and courrier.statut != "EN_ATTENTE_CLOTURE" %}
+                                    <button type="button" class="btn-action btn-affecter"
+                                            onclick="ouvrirAffectation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        Réaffecter
+                                    </button>
+                                    {% endif %}
 
-                                {% elif courrier.agent_actuel %}
-                                <span class="badge badge-affecte">Déjà affecté</span>
+                                    {% if courrier.statut == "EN_ATTENTE_CLOTURE" %}
+                                    <button type="button" class="btn-action btn-valider"
+                                            onclick="ouvrirDecision('{{ courrier.id }}','{{ courrier.reference|escapejs }}','valider_cloture')">
+                                        Valider clôture
+                                    </button>
 
-                                {% else %}
-                                <span class="badge">En attente</span>
+                                    <button type="button" class="btn-action btn-refuser"
+                                            onclick="ouvrirDecision('{{ courrier.id }}','{{ courrier.reference|escapejs }}','refuser_cloture')">
+                                        Refuser
+                                    </button>
+                                    {% endif %}
+
+                                    {% if courrier.statut == "CLOTURE" %}
+                                    <button type="button" class="btn-action btn-archiver"
+                                            onclick="ouvrirArchivage('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        Archiver
+                                    </button>
+                                    {% endif %}
+
+                                {% endif %}
+
+                                <!-- AGENT -->
+
+                                {% if role == "AGENT" %}
+
+                                    {% if courrier.transmission_agent_statut == "EN_ATTENTE" %}
+                                    <form method="POST" action="{% url 'courriers:liste' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="recevoir_agent">
+                                        <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+                                        <button type="submit" class="btn-action btn-recevoir"
+                                                onclick="return confirm('Confirmer la réception physique ?')">
+                                            <i class="fas fa-inbox"></i> Réceptionner
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    {% if courrier.transmission_agent_statut == "RECU" and courrier.statut == "AFFECTE" %}
+                                    <form method="POST" action="{% url 'courriers:liste' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="changer_statut">
+                                        <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+                                        <input type="hidden" name="nouveau_statut" value="EN_COURS">
+                                        <button type="submit" class="btn-action btn-traiter"
+                                                onclick="return confirm('Voulez-vous commencer le traitement ?')">
+                                            <i class="fas fa-play"></i> Traiter
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    {% if courrier.statut == "EN_COURS" %}
+                                    <button type="button" class="btn-action btn-observation"
+                                            onclick="ouvrirObservation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-comment"></i> Observation
+                                    </button>
+
+                                    <form method="POST" action="{% url 'courriers:liste' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="changer_statut">
+                                        <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+                                        <input type="hidden" name="nouveau_statut" value="TRAITE">
+                                        <button type="submit" class="btn-action btn-cloture"
+                                                onclick="return confirm('Confirmer la fin du traitement ?')">
+                                            <i class="fas fa-check-circle"></i> Terminer
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                    {% if courrier.statut == "TRAITE" %}
+                                    <button type="button" class="btn-action btn-cloture"
+                                            onclick="ouvrirDemandeCloture('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-paper-plane"></i> Demander clôture
+                                    </button>
+
+                                    <button type="button" class="btn-action btn-observation"
+                                            onclick="ouvrirObservation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                        Observation
+                                    </button>
+                                    {% endif %}
+
                                 {% endif %}
 
                             </div>
                         </td>
-                        {% endif %}
-
                     </tr>
 
-                    {% empty %}
+                {% empty %}
                     <tr>
-                        <td colspan="10">
+                        <td colspan="9">
                             <div class="empty">
                                 <div class="empty-icon">✉</div>
                                 <h3>Aucun courrier trouvé</h3>
@@ -453,22 +791,48 @@
                             </div>
                         </td>
                     </tr>
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
-
             </table>
         </div>
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination-container">
+
+            <div class="pagination-info">
+                Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                — {{ total_resultats }} courrier(s)
+            </div>
+
+            <div class="pagination-buttons">
+                {% if page_obj.has_previous %}
+                <a href="?page=1&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">« Première</a>
+                <a href="?page={{ page_obj.previous_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">‹ Précédent</a>
+                {% endif %}
+
+                <span class="current-page">{{ page_obj.number }}</span>
+
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Suivant ›</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Dernière »</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
     </section>
 
-    <!-- CRÉATION PAR ACCUEIL -->
-    {% if user_role == "ACCUEIL" %}
+    <!-- MODALE CRÉATION ACCUEIL -->
+
+    {% if role == "ACCUEIL" %}
     <div class="modal-overlay" id="modalCreation">
         <div class="modal-box">
-
             <div class="modal-header">
                 <div>
                     <h2>Nouveau courrier</h2>
-                    <p>Le courrier sera automatiquement transmis au TG.</p>
+                    <p>Enregistrer un courrier dans OPTresor.</p>
                 </div>
                 <button type="button" class="modal-close" onclick="fermerModal('modalCreation')">×</button>
             </div>
@@ -479,28 +843,14 @@
                     <input type="hidden" name="action" value="creer">
 
                     <div class="modal-grid">
-
                         <div class="modal-field">
                             <label>Type de courrier <span class="required">*</span></label>
-                            <select name="type" required>
+                            <select name="type" id="typeCourrier" required>
                                 <option value="">Choisir</option>
-                                <option value="ENTRANT">Courrier entrant</option>
-                                <option value="SORTANT">Courrier sortant</option>
-                                <option value="INTERNE">Courrier interne</option>
+                                <option value="ENTRANT">Entrant</option>
+                                <option value="SORTANT">Sortant</option>
+                                <option value="INTERNE">Interne</option>
                             </select>
-                        </div>
-
-                        <div class="modal-field">
-                            <label>Expéditeur</label>
-                            <input type="text" name="expediteur_externe"
-                                   placeholder="Nom de l'expéditeur">
-                        </div>
-
-                        <div class="modal-field full">
-                            <label>Objet du courrier <span class="required">*</span></label>
-                            <textarea name="objet"
-                                      placeholder="Décrire l'objet du courrier..."
-                                      required></textarea>
                         </div>
 
                         <div class="modal-field">
@@ -513,45 +863,63 @@
                         </div>
 
                         <div class="modal-field">
+                            <label>Expéditeur</label>
+                            <input type="text" name="expediteur_externe" placeholder="Nom de l'expéditeur">
+                        </div>
+
+                        <div class="modal-field">
                             <label>Date du courrier <span class="required">*</span></label>
                             <input type="date" name="date_courrier" required>
                         </div>
 
+                        <div class="modal-field full" id="blocDestinataire" style="display:none;">
+                            <label>Destinataire <span class="required">*</span></label>
+                            <input type="text" name="destinataire_externe" id="destinataireExterne">
+                        </div>
+
+                        <div class="modal-field full" id="blocExpedition" style="display:none;">
+                            <label>Modalité d'expédition <span class="required">*</span></label>
+                            <select name="mode_expedition" id="modeExpedition">
+                                <option value="">Choisir</option>
+                                <option value="COURRIER_PHYSIQUE">Courrier physique</option>
+                                <option value="DEPOT_DIRECT">Dépôt direct</option>
+                                <option value="EMAIL">Email</option>
+                                <option value="AUTRE">Autre</option>
+                            </select>
+                        </div>
+
+                        <div class="modal-field full">
+                            <label>Objet du courrier <span class="required">*</span></label>
+                            <textarea name="objet" required placeholder="Décrire l'objet du courrier..."></textarea>
+                        </div>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel"
-                        onclick="fermerModal('modalCreation')">
-                    Annuler
-                </button>
-                <button type="submit" form="formCreation" class="btn-save">
-                    Enregistrer et transmettre au TG
-                </button>
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalCreation')">Annuler</button>
+                <button type="submit" form="formCreation" class="btn-save">Enregistrer</button>
             </div>
-
         </div>
     </div>
     {% endif %}
 
-    <!-- AFFECTATION PAR LE TG -->
-    {% if user_role == "TRESORIER" %}
+    <!-- MODALES TRÉSORIER -->
+
+    {% if role == "TRESORIER" %}
+
     <div class="modal-overlay" id="modalAffectation">
         <div class="modal-box" style="max-width:480px;">
-
             <div class="modal-header">
                 <div>
                     <h2>Affecter un courrier</h2>
-                    <p id="referenceAffectation">Sélectionner un agent.</p>
+                    <p id="referenceAffectation"></p>
                 </div>
-                <button type="button" class="modal-close"
-                        onclick="fermerModal('modalAffectation')">×</button>
+                <button type="button" class="modal-close" onclick="fermerModal('modalAffectation')">×</button>
             </div>
 
             <div class="modal-body">
-                <form method="POST" action="{% url 'courriers:liste' %}"
-                      id="formAffectation">
+                <form method="POST" action="{% url 'courriers:liste' %}" id="formAffectation">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="affecter">
                     <input type="hidden" name="courrier_id" id="courrierAffectation">
@@ -561,9 +929,7 @@
                         <select name="agent_affecte" required>
                             <option value="">Sélectionner un agent</option>
                             {% for agent in agents %}
-                            <option value="{{ agent.id }}">
-                                {{ agent.nom }} {{ agent.prenom }}
-                            </option>
+                            <option value="{{ agent.id }}">{{ agent.nom }} {{ agent.prenom|default:"" }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -571,17 +937,145 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel"
-                        onclick="fermerModal('modalAffectation')">
-                    Annuler
-                </button>
-                <button type="submit" form="formAffectation" class="btn-save">
-                    Confirmer l'affectation
-                </button>
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalAffectation')">Annuler</button>
+                <button type="submit" form="formAffectation" class="btn-save">Confirmer</button>
             </div>
-
         </div>
     </div>
+
+    <div class="modal-overlay" id="modalDecision">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="titreDecision">Décision de clôture</h2>
+                    <p id="referenceDecision"></p>
+                </div>
+                <button type="button" class="modal-close" onclick="fermerModal('modalDecision')">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="{% url 'courriers:liste' %}" id="formDecision">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" id="actionDecision">
+                    <input type="hidden" name="courrier_id" id="courrierDecision">
+
+                    <div class="modal-field" id="blocMotifRefus" style="display:none;">
+                        <label>Motif du refus <span class="required">*</span></label>
+                        <textarea name="motif" id="motifDecision" placeholder="Expliquer la raison du refus..."></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalDecision')">Annuler</button>
+                <button type="submit" form="formDecision" class="btn-save">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalArchivage">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <div>
+                    <h2>Archiver un courrier</h2>
+                    <p id="referenceArchivage"></p>
+                </div>
+                <button type="button" class="modal-close" onclick="fermerModal('modalArchivage')">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="{% url 'courriers:liste' %}" id="formArchivage">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="archiver">
+                    <input type="hidden" name="courrier_id" id="courrierArchivage">
+
+                    <div class="modal-grid">
+                        <div class="modal-field full">
+                            <label>Emplacement d'archive <span class="required">*</span></label>
+                            <input type="text" name="emplacement" required placeholder="Ex : Armoire A, Rayon 2...">
+                        </div>
+
+                        <div class="modal-field full">
+                            <label>Observation</label>
+                            <textarea name="observation_archive"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalArchivage')">Annuler</button>
+                <button type="submit" form="formArchivage" class="btn-save">Confirmer l'archivage</button>
+            </div>
+        </div>
+    </div>
+
+    {% endif %}
+
+    <!-- MODALES AGENT -->
+
+    {% if role == "AGENT" %}
+
+    <div class="modal-overlay" id="modalObservation">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <div>
+                    <h2>Ajouter une observation</h2>
+                    <p id="referenceObservation"></p>
+                </div>
+                <button type="button" class="modal-close" onclick="fermerModal('modalObservation')">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="{% url 'courriers:liste' %}" id="formObservation">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="observation">
+                    <input type="hidden" name="courrier_id" id="courrierObservation">
+
+                    <div class="modal-field">
+                        <label>Observation</label>
+                        <textarea name="observation" required placeholder="Décrire l'avancement du traitement..."></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalObservation')">Annuler</button>
+                <button type="submit" form="formObservation" class="btn-save">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalDemandeCloture">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <div>
+                    <h2>Demande de clôture</h2>
+                    <p id="referenceCloture"></p>
+                </div>
+                <button type="button" class="modal-close" onclick="fermerModal('modalDemandeCloture')">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form method="POST" action="{% url 'courriers:liste' %}" id="formDemandeCloture">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="demander_cloture">
+                    <input type="hidden" name="courrier_id" id="courrierCloture">
+
+                    <div class="modal-field">
+                        <label>Commentaire de clôture</label>
+                        <textarea name="motif" placeholder="Décrire le travail réalisé et les éléments terminés..."></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="fermerModal('modalDemandeCloture')">Annuler</button>
+                <button type="submit" form="formDemandeCloture" class="btn-save">Envoyer la demande</button>
+            </div>
+        </div>
+    </div>
+
     {% endif %}
 
     <footer class="courrier-footer">
@@ -594,7 +1088,6 @@
 function ouvrirModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
-
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
 }
@@ -602,23 +1095,88 @@ function ouvrirModal(id) {
 function fermerModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
-
     modal.classList.remove("active");
     document.body.style.overflow = "";
 }
 
 function ouvrirAffectation(id, reference) {
-    const champ = document.getElementById("courrierAffectation");
-    const titre = document.getElementById("referenceAffectation");
-
-    if (!champ || !titre) return;
-
-    champ.value = id;
-    titre.textContent = "Courrier " + reference + " — Choisir un agent.";
-
+    document.getElementById("courrierAffectation").value = id;
+    document.getElementById("referenceAffectation").textContent =
+        "Courrier " + reference + " — Sélectionner un agent.";
     ouvrirModal("modalAffectation");
 }
 
+function ouvrirDecision(id, reference, action) {
+    document.getElementById("courrierDecision").value = id;
+    document.getElementById("actionDecision").value = action;
+
+    const motif = document.getElementById("motifDecision");
+    const bloc = document.getElementById("blocMotifRefus");
+
+    if (action === "refuser_cloture") {
+        document.getElementById("titreDecision").textContent = "Refuser la clôture";
+        bloc.style.display = "flex";
+        motif.required = true;
+    } else {
+        document.getElementById("titreDecision").textContent = "Valider la clôture";
+        bloc.style.display = "none";
+        motif.required = false;
+        motif.value = "";
+    }
+
+    document.getElementById("referenceDecision").textContent =
+        "Courrier " + reference;
+
+    ouvrirModal("modalDecision");
+}
+
+function ouvrirArchivage(id, reference) {
+    document.getElementById("courrierArchivage").value = id;
+    document.getElementById("referenceArchivage").textContent =
+        "Courrier " + reference;
+    ouvrirModal("modalArchivage");
+}
+
+function ouvrirObservation(id, reference) {
+    document.getElementById("courrierObservation").value = id;
+    document.getElementById("referenceObservation").textContent =
+        "Courrier " + reference;
+    ouvrirModal("modalObservation");
+}
+
+function ouvrirDemandeCloture(id, reference) {
+    document.getElementById("courrierCloture").value = id;
+    document.getElementById("referenceCloture").textContent =
+        "Courrier " + reference;
+    ouvrirModal("modalDemandeCloture");
+}
+
+// Champs conditionnels pour le courrier sortant.
+const typeCourrier = document.getElementById("typeCourrier");
+
+if (typeCourrier) {
+    typeCourrier.addEventListener("change", function() {
+        const sortant = this.value === "SORTANT";
+
+        const blocDestinataire = document.getElementById("blocDestinataire");
+        const blocExpedition = document.getElementById("blocExpedition");
+        const destinataire = document.getElementById("destinataireExterne");
+        const expedition = document.getElementById("modeExpedition");
+
+        blocDestinataire.style.display = sortant ? "flex" : "none";
+        blocExpedition.style.display = sortant ? "flex" : "none";
+
+        destinataire.required = sortant;
+        expedition.required = sortant;
+
+        if (!sortant) {
+            destinataire.value = "";
+            expedition.value = "";
+        }
+    });
+}
+
+// Fermeture en cliquant sur le fond.
 document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     modal.addEventListener("click", function(event) {
         if (event.target === modal) {
@@ -627,6 +1185,7 @@ document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     });
 });
 
+// Fermeture avec Échap.
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
         document.querySelectorAll(".modal-overlay.active").forEach(function(modal) {
@@ -636,4 +1195,5 @@ document.addEventListener("keydown", function(event) {
 });
 </script>
 
+{% endwith %}
 {% endblock %}

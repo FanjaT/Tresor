@@ -4,13 +4,18 @@ from django.shortcuts import (
     redirect,
     get_object_or_404,
 )
-from django.http import Http404
+from django.http import (
+    Http404,
+    HttpResponseForbidden,
+    JsonResponse,
+)
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 
 from core.models import (
     Affectation,
@@ -19,6 +24,8 @@ from core.models import (
     Transmission,
     Service,
     Notification,
+    DemandeCloture,
+    Historique,
 )
 
 
@@ -29,7 +36,7 @@ from core.models import (
 MODULES = {
     "affectations": {
         "titre": "Gestion des affectations",
-        "description": "Gestion et suivi de l'affectation des courriers aux services.",
+        "description": "Consultation et suivi des affectations des courriers.",
         "template": "core/modules/affectations.html",
     },
 
@@ -43,6 +50,12 @@ MODULES = {
         "titre": "Gestion des archives",
         "description": "Classement et consultation des courriers archivés.",
         "template": "core/modules/archivages.html",
+    },
+
+    "clotures": {
+        "titre": "Gestion des clôtures",
+        "description": "Suivi, validation et consultation des demandes de clôture.",
+        "template": "core/modules/clotures.html",
     },
 
     "notifications": {
@@ -89,19 +102,30 @@ CORRESPONDANCE_ROLES = {
 
 def obtenir_utilisateur_metier(request):
 
+    if not request.user.is_authenticated:
+        return None, None
+
     try:
         profil = request.user.profile
+        role_brut = (profil.role or "").strip().upper()
+
     except Exception:
         return None, None
 
-    role = CORRESPONDANCE_ROLES.get(profil.role)
+    role = CORRESPONDANCE_ROLES.get(role_brut)
 
     if not role:
         return None, None
 
+    roles_metier = {
+        "TRESORIER": ["TG", "TRESORIER"],
+        "ACCUEIL": ["ACCUEIL"],
+        "AGENT": ["AGENT"],
+    }
+
     utilisateur = Utilisateur.objects.filter(
         username=request.user.username,
-        role=role,
+        role__in=roles_metier[role],
         actif=True
     ).first()
 
@@ -115,9 +139,9 @@ def obtenir_utilisateur_metier(request):
 @login_required
 def module_view(request, module):
 
-    # ========================================================
+    # --------------------------------------------------------
     # 1. VERIFICATION DU MODULE
-    # ========================================================
+    # --------------------------------------------------------
 
     information = MODULES.get(module)
 
@@ -131,9 +155,9 @@ def module_view(request, module):
         "information": information,
     }
 
-    # ========================================================
+    # --------------------------------------------------------
     # 2. IDENTIFICATION DE L'UTILISATEUR
-    # ========================================================
+    # --------------------------------------------------------
 
     utilisateur_metier, role_utilisateur = (
         obtenir_utilisateur_metier(request)
@@ -158,264 +182,41 @@ def module_view(request, module):
 
     if module == "affectations":
 
-        # ====================================================
-        # 3. AUTORISATIONS
-        # ====================================================
+        if role_utilisateur == "ACCUEIL":
+            return redirect("courriers:liste")
 
-        peut_affecter = role_utilisateur == "TRESORIER"
-
-        context["peut_affecter"] = peut_affecter
-
-        # ====================================================
-        # 4. TRAITEMENT DU FORMULAIRE
-        # ====================================================
-
-        if request.method == "POST":
-
-            if not peut_affecter:
-
-                messages.error(
-                    request,
-                    "Accès refusé : seul le Trésorier Général "
-                    "peut effectuer une affectation."
-                )
-
-                return redirect(
-                    "core:module",
-                    module="affectations"
-                )
-
-            action = request.POST.get("action", "affecter")
-
-            if action != "affecter":
-
-                messages.error(
-                    request,
-                    "Action non reconnue."
-                )
-
-                return redirect(
-                    "core:module",
-                    module="affectations"
-                )
-
-            courrier_id = (
-                request.POST.get("courrier")
-                or request.POST.get("courrier_id")
+        if role_utilisateur not in ("TRESORIER", "AGENT"):
+            return HttpResponseForbidden(
+                "Vous n'avez pas accès à ce module."
             )
 
-            agent_id = (
-                request.POST.get("agent")
-                or request.POST.get("agent_id")
-            )
-
-            observation = request.POST.get(
-                "observation", ""
-            ).strip()
-
-            if not courrier_id or not agent_id:
-
-                messages.error(
-                    request,
-                    "Veuillez sélectionner un courrier et un agent."
-                )
-
-                return redirect(
-                    "core:module",
-                    module="affectations"
-                )
-
-            try:
-
-                with transaction.atomic():
-
-                    # ----------------------------------------
-                    # 5. VERIFICATION DU COURRIER
-                    # ----------------------------------------
-
-                    courrier = Courrier.objects.select_for_update().filter(
-                        id=courrier_id
-                    ).first()
-
-                    if not courrier:
-
-                        messages.error(
-                            request,
-                            "Le courrier sélectionné n'existe pas."
-                        )
-
-                        return redirect(
-                            "core:module",
-                            module="affectations"
-                        )
-
-                    # ----------------------------------------
-                    # 6. VERIFICATION DE LA RECEPTION
-                    # ----------------------------------------
-
-                    reception_autorisee = Transmission.objects.filter(
-                        courrier=courrier,
-                        destinataire=utilisateur_metier,
-                        statut="RECU"
-                    ).exists()
-
-                    if not reception_autorisee:
-
-                        messages.error(
-                            request,
-                            "Ce courrier n'a pas encore été "
-                            "réceptionné par ce Trésorier."
-                        )
-
-                        return redirect(
-                            "core:module",
-                            module="affectations"
-                        )
-
-                    # ----------------------------------------
-                    # 7. VERIFICATION DE L'AGENT
-                    # ----------------------------------------
-
-                    agent = Utilisateur.objects.filter(
-                        id=agent_id,
-                        role="AGENT",
-                        actif=True
-                    ).first()
-
-                    if not agent:
-
-                        messages.error(
-                            request,
-                            "L'agent sélectionné est invalide ou inactif."
-                        )
-
-                        return redirect(
-                            "core:module",
-                            module="affectations"
-                        )
-
-                    # ----------------------------------------
-                    # 8. VERIFICATION DES DOUBLONS
-                    # ----------------------------------------
-
-                    affectation_existante = Affectation.objects.filter(
-                        courrier=courrier
-                    ).exists()
-
-                    if affectation_existante:
-
-                        messages.error(
-                            request,
-                            "Ce courrier possède déjà une affectation."
-                        )
-
-                        return redirect(
-                            "core:module",
-                            module="affectations"
-                        )
-
-                    # ----------------------------------------
-                    # 9. CREATION DE L'AFFECTATION
-                    # ----------------------------------------
-
-                    maintenant = timezone.now()
-
-                    affectation = Affectation.objects.create(
-                        courrier=courrier,
-                        agent=agent,
-                        affecte_par=utilisateur_metier,
-                        date_affectation=maintenant,
-                        observation=observation
-                    )
-
-                    # ----------------------------------------
-                    # 10. NOTIFICATION AUTOMATIQUE DE L'AGENT
-                    # ----------------------------------------
-
-                    Notification.objects.create(
-                        utilisateur=agent,
-                        courrier=courrier,
-                        message=(
-                            f"Un nouveau courrier "
-                            f"({courrier.reference}) "
-                            "vous a été affecté par le "
-                            "Trésorier Général."
-                        ),
-                        type="AFFECTATION",
-                        lue=False,
-                        date_creation=maintenant
-                    )
-
-                    # ----------------------------------------
-                    # 11. MISE A JOUR DU COURRIER
-                    # ----------------------------------------
-
-                    courrier.statut = "AFFECTE"
-                    courrier.date_modification = maintenant
-
-                    courrier.save(
-                        update_fields=[
-                            "statut",
-                            "date_modification"
-                        ]
-                    )
-
-                # --------------------------------------------
-                # 12. MESSAGE DE SUCCES
-                # --------------------------------------------
-
-                messages.success(
-                    request,
-                    f"Le courrier {courrier.reference} a été affecté "
-                    f"à {agent.prenom or ''} {agent.nom} avec succès."
-                )
-
-            except Exception as erreur:
-
-                print(
-                    "ERREUR AFFECTATION MODULE :",
-                    str(erreur),
-                    flush=True
-                )
-
-                messages.error(
-                    request,
-                    "Une erreur est survenue pendant l'affectation. "
-                    "Vérifiez les informations et réessayez."
-                )
-
-            return redirect(
-                "core:module",
-                module="affectations"
-            )
-
-        # ====================================================
-        # 13. RECUPERATION DES AFFECTATIONS
-        # ====================================================
-
-        affectations = Affectation.objects.select_related(
+        affectations_base = Affectation.objects.select_related(
             "courrier",
             "agent",
             "agent__service",
             "affecte_par"
         )
 
-        # AGENT : UNIQUEMENT SES PROPRES DOSSIERS
-
         if role_utilisateur == "AGENT":
-
-            affectations = affectations.filter(
+            affectations_base = affectations_base.filter(
                 agent=utilisateur_metier
             )
 
-        # ====================================================
-        # 14. RECHERCHE
-        # ====================================================
+        total_affectations = affectations_base.count()
+
+        affectations_jour = affectations_base.filter(
+            date_affectation__date=timezone.localdate()
+        ).count()
+
+        affectations_en_attente = affectations_base.filter(
+            date_fin__isnull=True
+        ).count()
 
         recherche = request.GET.get("q", "").strip()
 
-        if recherche:
+        affectations = affectations_base
 
+        if recherche:
             affectations = affectations.filter(
                 Q(courrier__reference__icontains=recherche)
                 | Q(courrier__objet__icontains=recherche)
@@ -424,124 +225,362 @@ def module_view(request, module):
                 | Q(agent__service__nom__icontains=recherche)
             )
 
-        # ====================================================
-        # 15. FILTRE PAR SERVICE
-        # RESERVE AU TRESORIER
-        # ====================================================
+        service_filtre = request.GET.get(
+            "service", ""
+        ).strip()
 
-        service_id = request.GET.get("service", "").strip()
+        if role_utilisateur == "TRESORIER" and service_filtre:
 
-        if role_utilisateur == "TRESORIER" and service_id:
+            if service_filtre.isdigit():
+                affectations = affectations.filter(
+                    agent__service_id=int(service_filtre)
+                )
+            else:
+                service_filtre = ""
 
-            affectations = affectations.filter(
-                agent__service_id=service_id
-            )
-
-        affectations = list(
-            affectations.order_by("-date_affectation")
+        affectations = affectations.order_by(
+            "-date_affectation",
+            "-id"
         )
 
-        # ====================================================
-        # 16. COURRIERS DISPONIBLES
-        # ====================================================
+        paginator = Paginator(affectations, 10)
 
-        courriers_disponibles = []
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
 
-        if peut_affecter:
+        if role_utilisateur == "TRESORIER":
+            services = Service.objects.filter(
+                actif=True
+            ).order_by("nom")
+        else:
+            services = Service.objects.none()
 
-            ids_courriers_recus = Transmission.objects.filter(
-                destinataire=utilisateur_metier,
-                statut="RECU"
+        context.update({
+
+            "affectations": page_obj,
+            "page_obj": page_obj,
+            "paginator": paginator,
+
+            "total_affectations": total_affectations,
+            "affectations_jour": affectations_jour,
+            "affectations_en_attente": affectations_en_attente,
+
+            "recherche": recherche,
+            "service_filtre": service_filtre,
+
+            "services": services,
+
+            "peut_affecter": False,
+
+            "agents": Utilisateur.objects.none(),
+            "courriers_disponibles": Courrier.objects.none(),
+
+            "statuts_transmission": (
+                Transmission._meta.get_field("statut").choices
+            ),
+        })
+
+    # ========================================================
+    # MODULE : GESTION DES TRANSMISSIONS
+    # ========================================================
+
+    elif module == "transmissions":
+
+        if role_utilisateur not in (
+            "TRESORIER",
+            "ACCUEIL",
+            "AGENT"
+        ):
+            return HttpResponseForbidden(
+                "Vous n'avez pas accès à ce module."
+            )
+
+        transmissions_base = Transmission.objects.select_related(
+            "courrier",
+            "expediteur",
+            "destinataire"
+        )
+
+        if role_utilisateur == "ACCUEIL":
+
+            transmissions_base = transmissions_base.filter(
+                courrier__enregistre_par=utilisateur_metier
+            )
+
+        elif role_utilisateur == "AGENT":
+
+            courriers_affectes = Affectation.objects.filter(
+                agent=utilisateur_metier,
+                date_fin__isnull=True
             ).values_list(
                 "courrier_id",
                 flat=True
             )
 
-            ids_courriers_deja_affectes = Affectation.objects.values_list(
-                "courrier_id",
-                flat=True
-            )
-
-            courriers_disponibles = Courrier.objects.filter(
-                id__in=ids_courriers_recus
-            ).exclude(
-                id__in=ids_courriers_deja_affectes
-            ).order_by(
-                "-date_enregistrement"
+            transmissions_base = transmissions_base.filter(
+                courrier_id__in=courriers_affectes
             ).distinct()
 
-        # ====================================================
-        # 17. AGENTS ET SERVICES
-        # ====================================================
+        total_transmissions = transmissions_base.count()
 
-        if peut_affecter:
+        transmissions_jour = transmissions_base.filter(
+            date_transmission__date=timezone.localdate()
+        ).count()
 
-            agents = Utilisateur.objects.filter(
-                role="AGENT",
-                actif=True
-            ).select_related(
-                "service"
-            ).order_by(
-                "nom",
-                "prenom"
+        transmissions_en_attente = transmissions_base.filter(
+            date_reception__isnull=True
+        ).count()
+
+        transmissions_en_cours = transmissions_base.filter(
+            date_reception__isnull=False
+        ).count()
+
+        recherche = request.GET.get("q", "").strip()
+
+        transmissions = transmissions_base
+
+        if recherche:
+            transmissions = transmissions.filter(
+                Q(courrier__reference__icontains=recherche)
+                | Q(courrier__objet__icontains=recherche)
             )
 
-            services = Service.objects.filter(
-                actif=True
-            ).order_by("nom")
+        statut_filtre = request.GET.get(
+            "statut", ""
+        ).strip()
 
-        else:
+        if statut_filtre:
+            transmissions = transmissions.filter(
+                statut=statut_filtre
+            )
 
-            agents = []
-            services = []
-
-        # ====================================================
-        # 18. STATISTIQUES
-        # ====================================================
-
-        total_affectations = len(affectations)
-
-        aujourd_hui = timezone.localdate()
-
-        affectations_jour = sum(
-            1
-            for a in affectations
-            if a.date_affectation
-            and (
-                timezone.localtime(a.date_affectation).date()
-                if timezone.is_aware(a.date_affectation)
-                else a.date_affectation.date()
-            ) == aujourd_hui
+        transmissions = transmissions.order_by(
+            "-date_transmission",
+            "-id"
         )
 
-        affectations_en_attente = sum(
-            1
-            for a in affectations
-            if a.date_fin is None
-        )
+        paginator = Paginator(transmissions, 10)
 
-        # ====================================================
-        # 19. CONTEXTE DU TEMPLATE
-        # ====================================================
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
 
         context.update({
 
-            "affectations": affectations,
+            "transmissions": page_obj,
+            "page_obj": page_obj,
+            "paginator": paginator,
 
-            "agents": agents,
+            "total_transmissions": total_transmissions,
+            "transmissions_jour": transmissions_jour,
+            "transmissions_en_attente": transmissions_en_attente,
+            "transmissions_en_cours": transmissions_en_cours,
 
-            "services": services,
+            "recherche": recherche,
+            "statut_filtre": statut_filtre,
 
-            "courriers_disponibles": courriers_disponibles,
+            "peut_affecter": role_utilisateur == "TRESORIER",
+            "peut_confirmer_reception": role_utilisateur == "AGENT",
+            "peut_traiter": role_utilisateur == "AGENT",
+            "peut_demander_cloture": role_utilisateur == "AGENT",
+            "peut_superviser": role_utilisateur == "TRESORIER",
+            "peut_consulter_tous": role_utilisateur == "TRESORIER",
+        })
 
-            "peut_affecter": peut_affecter,
+    # ========================================================
+    # MODULE : GESTION DES CLOTURES
+    # ========================================================
 
-            "total_affectations": total_affectations,
+    elif module == "clotures":
 
-            "affectations_jour": affectations_jour,
+        # ----------------------------------------------------
+        # 1. AUTORISATIONS
+        # ----------------------------------------------------
 
-            "affectations_en_attente": affectations_en_attente,
+        if role_utilisateur not in (
+            "TRESORIER",
+            "ACCUEIL",
+            "AGENT"
+        ):
+            return HttpResponseForbidden(
+                "Vous n'avez pas accès à ce module."
+            )
 
+        # ----------------------------------------------------
+        # 2. RECUPERATION DES DEMANDES
+        # ----------------------------------------------------
+
+        demandes_base = DemandeCloture.objects.select_related(
+            "courrier",
+            "demandeur",
+            "valideur"
+        )
+
+        # ----------------------------------------------------
+        # 3. FILTRAGE SELON LE ROLE
+        # ----------------------------------------------------
+
+        if role_utilisateur == "TRESORIER":
+
+            # Le trésorier consulte toutes les demandes.
+            pass
+
+        elif role_utilisateur == "ACCUEIL":
+
+            demandes_base = demandes_base.filter(
+                courrier__enregistre_par=utilisateur_metier
+            )
+
+        elif role_utilisateur == "AGENT":
+
+            demandes_base = demandes_base.filter(
+                courrier__affectation__agent=utilisateur_metier
+            ).distinct()
+
+        # ----------------------------------------------------
+        # 4. STATISTIQUES
+        # Calculées avant les filtres de recherche.
+        # ----------------------------------------------------
+
+        statistiques = {
+            "total": demandes_base.count(),
+
+            "attente": demandes_base.filter(
+                decision="EN_ATTENTE"
+            ).count(),
+
+            "validees": demandes_base.filter(
+                decision="VALIDEE"
+            ).count(),
+
+            "refusees": demandes_base.filter(
+                decision="REFUSEE"
+            ).count(),
+        }
+
+        # ----------------------------------------------------
+        # 5. RECHERCHE
+        # ----------------------------------------------------
+
+        recherche = request.GET.get("q", "").strip()
+
+        demandes = demandes_base
+
+        if recherche:
+            demandes = demandes.filter(
+                Q(courrier__reference__icontains=recherche)
+                | Q(courrier__objet__icontains=recherche)
+                | Q(demandeur__nom__icontains=recherche)
+                | Q(demandeur__prenom__icontains=recherche)
+            )
+
+        # ----------------------------------------------------
+        # 6. FILTRE PAR DECISION
+        # ----------------------------------------------------
+
+        decision = request.GET.get(
+            "decision", ""
+        ).strip()
+
+        decisions_valides = [
+            "EN_ATTENTE",
+            "VALIDEE",
+            "REFUSEE"
+        ]
+
+        if decision in decisions_valides:
+            demandes = demandes.filter(
+                decision=decision
+            )
+
+        # ----------------------------------------------------
+        # 7. TRI
+        # ----------------------------------------------------
+
+        demandes = demandes.order_by(
+            "-date_demande",
+            "-id"
+        )
+
+        # ----------------------------------------------------
+        # 8. COURRIERS POUVANT ETRE CLOTURES
+        # AGENT UNIQUEMENT
+        # ----------------------------------------------------
+
+        courriers_a_cloturer = Courrier.objects.none()
+
+        if role_utilisateur == "AGENT":
+
+            courriers_a_cloturer = Courrier.objects.filter(
+                affectation__agent=utilisateur_metier,
+                statut="TRAITE"
+            ).exclude(
+                demandecloture__isnull=False
+            ).select_related(
+                "service"
+            ).order_by(
+                "-date_modification"
+            )
+
+        # ----------------------------------------------------
+        # 9. COURRIERS ENREGISTRES
+        # ACCUEIL UNIQUEMENT
+        # ----------------------------------------------------
+
+        courriers_accueil = Courrier.objects.none()
+
+        if role_utilisateur == "ACCUEIL":
+
+            courriers_accueil = Courrier.objects.filter(
+                enregistre_par=utilisateur_metier
+            ).select_related(
+                "service"
+            ).order_by(
+                "-date_enregistrement"
+            )
+
+        # ----------------------------------------------------
+        # 10. PAGINATION
+        # ----------------------------------------------------
+
+        paginator = Paginator(demandes, 10)
+
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
+
+        # ----------------------------------------------------
+        # 11. CONTEXTE
+        # ----------------------------------------------------
+
+        context.update({
+
+            "demandes": page_obj,
+            "page_obj": page_obj,
+            "paginator": paginator,
+
+            "statistiques": statistiques,
+
+            "recherche": recherche,
+            "decision_selectionnee": decision,
+
+            "courriers_a_cloturer": courriers_a_cloturer,
+            "courriers_accueil": courriers_accueil,
+
+            "role": role_utilisateur,
+
+            "peut_demander_cloture": (
+                role_utilisateur == "AGENT"
+            ),
+
+            "peut_valider_cloture": (
+                role_utilisateur == "TRESORIER"
+            ),
+
+            "peut_consulter_toutes_clotures": (
+                role_utilisateur == "TRESORIER"
+            ),
         })
 
     # ========================================================
@@ -554,17 +593,29 @@ def module_view(request, module):
             utilisateur=utilisateur_metier
         ).select_related(
             "courrier"
-        ).order_by("-date_creation")
+        ).order_by(
+            "-date_creation"
+        )
+
+        paginator = Paginator(notifications, 10)
+
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
 
         context.update({
-            "notifications": notifications,
+
+            "notifications": page_obj,
+            "page_obj": page_obj,
+            "paginator": paginator,
+
             "nombre_non_lues": notifications.filter(
                 lue=False
             ).count(),
         })
 
     # ========================================================
-    # 20. AFFICHAGE DU MODULE
+    # AFFICHAGE DU MODULE
     # ========================================================
 
     return render(
@@ -575,10 +626,305 @@ def module_view(request, module):
 
 
 # ============================================================
+# DEMANDER UNE CLOTURE
+# AGENT UNIQUEMENT
+# ============================================================
+
+@login_required
+@require_POST
+def demander_cloture(request):
+
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur_metier:
+        messages.error(
+            request,
+            "Utilisateur métier introuvable."
+        )
+        return redirect("login")
+
+    if role != "AGENT":
+        return HttpResponseForbidden(
+            "Seuls les agents peuvent demander une clôture."
+        )
+
+    courrier_id = request.POST.get("courrier")
+    motif = request.POST.get("motif", "").strip()
+
+    if not courrier_id:
+        messages.error(
+            request,
+            "Veuillez sélectionner un courrier."
+        )
+        return redirect(
+            "core:module",
+            module="clotures"
+        )
+
+    with transaction.atomic():
+
+        courrier = get_object_or_404(
+            Courrier.objects.select_for_update(),
+            pk=courrier_id
+        )
+
+        # Vérification de l'affectation.
+        affectation = Affectation.objects.filter(
+            courrier=courrier,
+            agent=utilisateur_metier
+        ).first()
+
+        if not affectation:
+            return HttpResponseForbidden(
+                "Ce courrier ne vous est pas affecté."
+            )
+
+        # Vérification du statut.
+        if courrier.statut != "TRAITE":
+
+            messages.error(
+                request,
+                "Le courrier doit être traité avant de demander sa clôture."
+            )
+
+            return redirect(
+                "core:module",
+                module="clotures"
+            )
+
+        # Vérification d'une demande existante.
+        if DemandeCloture.objects.filter(
+            courrier=courrier
+        ).exists():
+
+            messages.warning(
+                request,
+                "Une demande de clôture existe déjà pour ce courrier."
+            )
+
+            return redirect(
+                "core:module",
+                module="clotures"
+            )
+
+        maintenant = timezone.now()
+
+        ancien_statut = courrier.statut
+
+        # Création de la demande.
+        DemandeCloture.objects.create(
+            courrier=courrier,
+            demandeur=utilisateur_metier,
+            decision="EN_ATTENTE",
+            date_demande=maintenant,
+            motif=motif or None
+        )
+
+        # Changement du statut du courrier.
+        courrier.statut = "EN_ATTENTE_CLOTURE"
+        courrier.date_modification = maintenant
+
+        courrier.save(
+            update_fields=[
+                "statut",
+                "date_modification"
+            ]
+        )
+
+        # Historique.
+        Historique.objects.create(
+            courrier=courrier,
+            utilisateur=utilisateur_metier,
+            action="DEMANDE_CLOTURE",
+            ancienne_valeur=ancien_statut,
+            nouvelle_valeur="EN_ATTENTE_CLOTURE",
+            date_action=maintenant
+        )
+
+    messages.success(
+        request,
+        "Votre demande de clôture a été envoyée au trésorier."
+    )
+
+    return redirect(
+        "core:module",
+        module="clotures"
+    )
+
+
+# ============================================================
+# VALIDER OU REFUSER UNE CLOTURE
+# TRESORIER UNIQUEMENT
+# ============================================================
+
+@login_required
+@require_POST
+def traiter_demande_cloture(request, demande_id):
+
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur_metier:
+        messages.error(
+            request,
+            "Utilisateur métier introuvable."
+        )
+        return redirect("login")
+
+    if role != "TRESORIER":
+        return HttpResponseForbidden(
+            "Seul le trésorier peut traiter les demandes de clôture."
+        )
+
+    action = request.POST.get("action", "").strip()
+    motif_refus = request.POST.get("motif", "").strip()
+
+    if action not in ("valider", "refuser"):
+
+        messages.error(
+            request,
+            "Action invalide."
+        )
+
+        return redirect(
+            "core:module",
+            module="clotures"
+        )
+
+    if action == "refuser" and not motif_refus:
+
+        messages.error(
+            request,
+            "Le motif du refus est obligatoire."
+        )
+
+        return redirect(
+            "core:module",
+            module="clotures"
+        )
+
+    with transaction.atomic():
+
+        demande = get_object_or_404(
+            DemandeCloture.objects.select_for_update(),
+            pk=demande_id
+        )
+
+        if demande.decision != "EN_ATTENTE":
+
+            messages.warning(
+                request,
+                "Cette demande a déjà été traitée."
+            )
+
+            return redirect(
+                "core:module",
+                module="clotures"
+            )
+
+        courrier = get_object_or_404(
+            Courrier.objects.select_for_update(),
+            pk=demande.courrier_id
+        )
+
+        if courrier.statut != "EN_ATTENTE_CLOTURE":
+
+            messages.error(
+                request,
+                "Le statut actuel du courrier ne permet pas cette décision."
+            )
+
+            return redirect(
+                "core:module",
+                module="clotures"
+            )
+
+        maintenant = timezone.now()
+
+        ancien_statut = courrier.statut
+        ancienne_decision = demande.decision
+        ancien_motif = demande.motif or ""
+
+        demande.valideur = utilisateur_metier
+        demande.date_decision = maintenant
+
+        if action == "valider":
+
+            demande.decision = "VALIDEE"
+
+            nouveau_statut = "CLOTURE"
+
+            action_historique = "CLOTURE_VALIDEE"
+
+            message = "La demande de clôture a été validée."
+
+        else:
+
+            demande.decision = "REFUSEE"
+
+            # Conservation du motif initial de l'agent.
+            demande.motif = (
+                f"{ancien_motif}\n\nMotif du refus : {motif_refus}"
+            ).strip()
+
+            nouveau_statut = "TRAITE"
+
+            action_historique = "CLOTURE_REFUSEE"
+
+            message = "La demande de clôture a été refusée."
+
+        # Mise à jour du courrier.
+        courrier.statut = nouveau_statut
+        courrier.date_modification = maintenant
+
+        demande.save(
+            update_fields=[
+                "decision",
+                "valideur",
+                "date_decision",
+                "motif"
+            ]
+        )
+
+        courrier.save(
+            update_fields=[
+                "statut",
+                "date_modification"
+            ]
+        )
+
+        # Enregistrement de l'historique.
+        Historique.objects.create(
+            courrier=courrier,
+            utilisateur=utilisateur_metier,
+            action=action_historique,
+            ancienne_valeur=(
+                f"Décision : {ancienne_decision} | "
+                f"Statut : {ancien_statut}"
+            ),
+            nouvelle_valeur=(
+                f"Décision : {demande.decision} | "
+                f"Statut : {nouveau_statut}"
+            ),
+            date_action=maintenant
+        )
+
+    messages.success(
+        request,
+        message
+    )
+
+    return redirect(
+        "core:module",
+        module="clotures"
+    )
+
+
+# ============================================================
 # MARQUER UNE NOTIFICATION COMME LUE
 # ============================================================
 
 @login_required
+@require_POST
 def marquer_notification_lue(request, notification_id):
 
     utilisateur_metier, role_utilisateur = (
@@ -600,13 +946,16 @@ def marquer_notification_lue(request, notification_id):
         utilisateur=utilisateur_metier
     )
 
-    if request.method == "POST":
+    notification.lue = True
 
-        notification.lue = True
+    notification.save(
+        update_fields=["lue"]
+    )
 
-        notification.save(
-            update_fields=["lue"]
-        )
+    messages.success(
+        request,
+        "Notification marquée comme lue."
+    )
 
     return redirect(
         "core:module",
@@ -626,6 +975,25 @@ def liste_notifications(request):
         "core:module",
         module="notifications"
     )
+
+
+# ============================================================
+# ANCIENNE ROUTE DES TRANSMISSIONS
+# CONSERVEE POUR COMPATIBILITE
+# ============================================================
+
+@login_required
+def liste_transmissions(request):
+
+    return module_view(
+        request,
+        "transmissions"
+    )
+
+
+# ============================================================
+# COMPTEUR DES NOTIFICATIONS NON LUES
+# ============================================================
 
 @login_required
 def compteur_notifications(request):
@@ -647,4 +1015,3 @@ def compteur_notifications(request):
     return JsonResponse({
         "nombre": nombre
     })
-

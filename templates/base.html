@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="fr">
@@ -7,711 +8,863 @@
 
     <title>{% block title %}OPTresor{% endblock %}</title>
 
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+        --primary: #176B45;
+        --primary-dark: #104C32;
+        --primary-light: #E8F4EC;
+        --sidebar: #143C2B;
+        --sidebar-hover: #20543B;
+        --sidebar-active: #24764D;
+        --background: #F4F7F5;
+        --white: #FFFFFF;
+        --text: #25352C;
+        --muted: #87938B;
+        --border: #E7ECE8;
+        --danger: #DC5555;
+        --sidebar-width: 260px;
+        --topbar-height: 70px;
+    }
 
-        :root {
-            --primary: #176B45;
-            --primary-dark: #104C32;
-            --primary-light: #E8F4EC;
-            --background: #F4F7F5;
-            --white: #FFFFFF;
-            --text: #25352C;
-            --muted: #87938B;
-            --border: #E7ECE8;
-            --sidebar-width: 255px;
-        }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--background);
+        color: var(--text);
+        min-height: 100vh;
+    }
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--background);
-            color: var(--text);
-        }
+    body.sidebar-open {
+        overflow: hidden;
+    }
 
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
 
-        button, input, select, textarea {
-            font-family: inherit;
-        }
+    button, input, select, textarea {
+        font-family: inherit;
+    }
 
-        /* SIDEBAR */
-        .sidebar {
-            width: var(--sidebar-width);
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: #143C2B;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            padding: 25px 16px;
-            z-index: 100;
+    button {
+        cursor: pointer;
+    }
 
-            overflow-y: auto;
-            overflow-x: hidden;
+    /* SIDEBAR */
 
-            scrollbar-width: thin;
-            scrollbar-color: #456B56 #143C2B;
-        }
+    .sidebar {
+        width: var(--sidebar-width);
+        height: 100vh;
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        background: var(--sidebar);
+        color: white;
+        padding: 22px 15px 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: #456B56 var(--sidebar);
+        transition: transform .3s ease;
+    }
 
-        .sidebar::-webkit-scrollbar {
-            width: 5px;
-        }
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
 
-        .sidebar::-webkit-scrollbar-track {
-            background: #143C2B;
-        }
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #456B56;
+        border-radius: 10px;
+    }
 
-        .sidebar::-webkit-scrollbar-thumb {
-            background: #456B56;
-            border-radius: 10px;
-        }
+    /* LOGO */
 
-        .sidebar::-webkit-scrollbar-thumb:hover {
-            background: #6B927A;
-        }
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 9px 25px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,.10);
+    }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 30px;
-        }
+    .brand-logo {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        background: white;
+        color: var(--primary);
+        border-radius: 13px;
+        box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    }
 
-        .brand-icon {
-            width: 43px;
-            height: 43px;
-            border-radius: 12px;
-            background: #FFFFFF;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
-            font-weight: 800;
-            flex-shrink: 0;
-        }
+    .brand-logo i {
+        font-size: 23px;
+    }
 
-        .brand-name {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
+    .brand-logo::after {
+        content: "";
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: #D9A943;
+        border: 2px solid white;
+        border-radius: 50%;
+        right: -2px;
+        top: -2px;
+    }
 
-        .brand-subtitle {
-            font-size: 10px;
-            color: #B9D2C2;
-            margin-top: 4px;
-        }
+    .brand-name {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: white;
+    }
 
-        .menu-label {
-            font-size: 10px;
-            color: #8FAF9B;
-            font-weight: 700;
-            letter-spacing: 1.3px;
-            padding: 12px;
-        }
+    .brand-name span {
+        color: #8DD3A6;
+    }
 
-        .menu {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
+    .brand-subtitle {
+        color: #B9D2C2;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 1.1px;
+        margin-top: 5px;
+    }
 
-        .menu-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            color: #D1E0D6;
-            border-radius: 9px;
-            font-size: 13px;
-            transition: .2s;
-        }
+    /* MENUS */
 
-        .menu-item:hover {
-            background: rgba(255,255,255,.08);
-            color: white;
-        }
+    .menu-section {
+        margin-bottom: 13px;
+    }
 
-        .menu-item.active {
-            background: #23764D;
-            color: white;
-            font-weight: 600;
-        }
+    .menu-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 11px 8px;
+        color: #91B39D;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+    }
 
-        .menu-icon {
-            width: 22px;
-            text-align: center;
-            font-size: 17px;
-            flex-shrink: 0;
-        }
+    .menu-label::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #79A98A;
+    }
 
-        .sidebar-bottom {
-            margin-top: auto;
-            border-top: 1px solid rgba(255,255,255,.12);
-            padding-top: 18px;
-        }
+    .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
 
-        .user-card {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px;
-        }
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 43px;
+        padding: 10px 12px;
+        color: #D1E0D6;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 8px;
+        position: relative;
+        transition: .2s ease;
+    }
 
-        .avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: #DCECE2;
-            color: #1A6844;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
+    .menu-item:hover {
+        background: rgba(255,255,255,.08);
+        color: white;
+    }
 
-        .user-name {
-            font-size: 12px;
-            font-weight: 600;
-        }
+    .menu-item.active {
+        background: var(--sidebar-active);
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 3px 10px rgba(0,0,0,.10);
+    }
 
-        .user-role {
-            color: #A8C3B1;
-            font-size: 10px;
-            margin-top: 4px;
-        }
+    .menu-item.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 10px;
+        bottom: 10px;
+        width: 3px;
+        border-radius: 5px;
+        background: #A5E5B9;
+    }
 
-        /* MAIN */
-        .main {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-        }
+    .menu-icon {
+        width: 21px;
+        flex-shrink: 0;
+        text-align: center;
+        font-size: 15px;
+    }
 
-        /* TOPBAR */
-        .topbar {
-            height: 75px;
-            background: white;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 35px;
-        }
+    .menu-text {
+        flex: 1;
+        min-width: 0;
+    }
 
-        .breadcrumb {
-            font-size: 12px;
-            color: var(--muted);
-        }
+    .menu-badge {
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #D94D4D;
+        color: white;
+        border-radius: 20px;
+        font-size: 9px;
+        font-weight: 800;
+    }
 
-        .breadcrumb strong {
-            color: var(--text);
-        }
+    .menu-badge.hidden {
+        display: none;
+    }
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
+    /* PROFIL */
 
-        .search-box {
-            width: 230px;
-            position: relative;
-        }
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255,255,255,.12);
+    }
 
-        .search-box input {
-            width: 100%;
-            height: 38px;
-            border: 1px solid var(--border);
-            background: #F8FAF8;
-            border-radius: 8px;
-            padding: 0 12px 0 35px;
-            outline: none;
-            font-size: 12px;
-        }
+    .user-card {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(255,255,255,.06);
+    }
 
-        .search-icon {
-            position: absolute;
-            left: 12px;
-            top: 10px;
-            color: #829087;
-        }
+    .avatar {
+        width: 39px;
+        height: 39px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #DCECE2;
+        color: #176B45;
+        font-size: 13px;
+        font-weight: 800;
+    }
 
-        .notification {
-            width: 38px;
-            height: 38px;
-            background: #F6F8F6;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 17px;
-            position: relative;
-        }
+    .user-info {
+        min-width: 0;
+        flex: 1;
+    }
 
-        .notification-dot {
-            width: 7px;
-            height: 7px;
-            background: #E45F55;
-            border-radius: 50%;
-            position: absolute;
-            right: 8px;
-            top: 8px;
-        }
+    .user-name {
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 
-        /* CONTENT */
+    .user-role {
+        color: #A8C3B1;
+        font-size: 10px;
+        margin-top: 5px;
+    }
+
+    .logout-form {
+        margin-top: 9px;
+    }
+
+    .logout-button {
+        width: 100%;
+        min-height: 41px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 8px;
+        background: rgba(255,255,255,.04);
+        color: #F2C5C2;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .logout-button:hover {
+        background: rgba(220,70,60,.18);
+        color: white;
+    }
+
+    /* MAIN */
+
+    .main {
+        min-height: 100vh;
+        margin-left: var(--sidebar-width);
+        transition: margin .3s ease;
+    }
+
+    /* TOPBAR */
+
+    .topbar {
+        height: var(--topbar-height);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 0 30px;
+        background: white;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 500;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+
+    .breadcrumb {
+        font-size: 11px;
+        color: #9AA49D;
+    }
+
+    .breadcrumb strong {
+        color: #35483B;
+        font-weight: 700;
+    }
+
+    .breadcrumb-separator {
+        margin: 0 7px;
+        color: #B7C0B9;
+    }
+
+    .menu-toggle {
+        width: 37px;
+        height: 37px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: #F5F8F5;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: #34533F;
+        font-size: 17px;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .topbar-notification {
+        position: relative;
+        width: 39px;
+        height: 39px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: #F7F9F7;
+        color: #53665A;
+        font-size: 17px;
+    }
+
+    .topbar-notification:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #E54848;
+        color: white;
+        font-size: 9px;
+        font-weight: 800;
+        border: 2px solid white;
+        border-radius: 20px;
+    }
+
+    .notification-badge.hidden {
+        display: none;
+    }
+
+    /* CONTENU */
+
+    .content {
+        width: 100%;
+        max-width: 1700px;
+        padding: 27px 30px;
+        margin: auto;
+        min-height: calc(100vh - var(--topbar-height));
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
         .content {
-            padding: 32px 35px;
-            max-width: 1600px;
-            margin: auto;
+            padding: 23px 20px;
         }
 
-        .page-heading {
+        .topbar {
+            padding: 0 20px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 260px;
+            transform: translateX(-100%);
+        }
+
+        body.sidebar-open .sidebar {
+            transform: translateX(0);
+        }
+
+        .main {
+            margin-left: 0;
+        }
+
+        .menu-toggle {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 27px;
-            gap: 20px;
         }
 
-        .page-heading h1 {
-            font-size: 24px;
-            font-weight: 700;
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: rgba(10,25,16,.45);
         }
 
-        .page-heading p {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 8px;
+        body.sidebar-open .sidebar-overlay {
+            display: block;
         }
 
-        /* RESPONSIVE */
-        @media (max-width: 768px) {
-            :root {
-                --sidebar-width: 70px;
-            }
-
-            .sidebar {
-                padding: 20px 9px;
-            }
-
-            .brand {
-                justify-content: center;
-                padding: 0 0 25px;
-            }
-
-            .brand-text,
-            .menu-label,
-            .menu-item .menu-text,
-            .user-info {
-                display: none;
-            }
-
-            .menu-item {
-                justify-content: center;
-                padding: 14px 5px;
-            }
-
-            .menu-icon {
-                font-size: 20px;
-            }
-
-            .user-card {
-                justify-content: center;
-                padding: 5px;
-            }
-
-            .topbar {
-                padding: 0 15px;
-            }
-
-            .search-box {
-                width: 160px;
-            }
-
-            .content {
-                padding: 22px 15px;
-            }
-
-            .page-heading h1 {
-                font-size: 20px;
-            }
+        .topbar {
+            height: 62px;
+            padding: 0 14px;
         }
 
-        @media (max-width: 480px) {
-            .search-box {
-                width: 130px;
-            }
+        .content {
+            padding: 20px 15px;
+        }
+    }
 
-            .page-heading h1 {
-                font-size: 18px;
-            }
+    @media (max-width: 480px) {
+        .breadcrumb {
+            font-size: 10px;
         }
 
+        .content {
+            padding: 17px 11px;
+        }
 
-/* DECONNEXION */
-.logout-form {
-    padding: 8px 10px 0;
-}
+        .topbar {
+            padding: 0 11px;
+        }
+    }
 
-.logout-button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 9px;
-    background: rgba(255,255,255,.05);
-    color: #F2C5C2;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.logout-button:hover {
-    background: rgba(220,70,60,.18);
-    color: #FFFFFF;
-}
-
-.logout-button .menu-icon {
-    width: 22px;
-    text-align: center;
-    font-size: 17px;
-}
-
-.user-card {
-    border-radius: 9px;
-}
-
-.user-info {
-    min-width: 0;
-    overflow: hidden;
-}
-
-.user-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.user-role {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* NOTIFICATION AVEC COMPTEUR */
-
-.notification {
-    width: 40px;
-    height: 40px;
-    background: #F6F8F6;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 19px;
-    position: relative;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.notification:hover {
-    background: var(--primary-light);
-    border-color: var(--primary);
-    color: var(--primary);
-}
-
-.notification-badge {
-    position: absolute;
-    top: -7px;
-    right: -7px;
-    min-width: 19px;
-    height: 19px;
-    padding: 0 5px;
-    border-radius: 20px;
-    background: #E54848;
-    color: white;
-    font-size: 10px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid white;
-}
-
-.notification-badge.hidden {
-    display: none;
-}
-
-
-        {% block extra_css %}{% endblock %}
+    {% block extra_css %}{% endblock %}
     </style>
 </head>
 
 <body>
 
-    <!-- ==========================================
-         SIDEBAR
-    =========================================== -->
+{% with role=request.user.profile.role %}
 
-    <aside class="sidebar">
+<!-- ==========================================
+     SIDEBAR
+========================================== -->
 
-        <!-- LOGO -->
-        <div class="brand">
-            <div class="brand-icon">O</div>
+<aside class="sidebar" id="sidebar">
 
-            <div class="brand-text">
-                <div class="brand-name">OPTRESOR</div>
-                <div class="brand-subtitle">GESTION ADMINISTRATIVE</div>
+    <!-- IDENTITE -->
+    <div class="brand">
+
+        <div class="brand-logo">
+            <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+
+        <div class="brand-text">
+            <div class="brand-name">
+                OP<span>TRESOR</span>
+            </div>
+
+            <div class="brand-subtitle">
+                GESTION ADMINISTRATIVE
             </div>
         </div>
 
-
-<!-- ==========================================
-     MENU PRINCIPAL
-=========================================== -->
-
-<div class="menu-label">ACCUEIL</div>
-
-<nav class="menu">
-
-    <a href="{% url 'dashboard:index' %}"
-       class="menu-item {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">
-        <span class="menu-icon">▦</span>
-        <span class="menu-text">Tableau de bord</span>
-    </a>
-
-</nav>
+    </div>
 
 
-<!-- ==========================================
-     GESTION DES COURRIERS
-=========================================== -->
+    <!-- ACCUEIL -->
+    <div class="menu-section">
 
-<div class="menu-label">GESTION DES COURRIERS</div>
+        <div class="menu-label">ACCUEIL</div>
 
-<nav class="menu">
+        <nav class="menu">
 
-    <a href="{% url 'courriers:liste' %}"
-       class="menu-item {% if request.resolver_match.namespace == 'courriers' %}active{% endif %}">
-        <span class="menu-icon">✉</span>
-        <span class="menu-text">Courriers</span>
-    </a>
+            <a href="{% url 'dashboard:index' %}"
+               class="menu-item {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">
 
-    {% if request.user.is_superuser or request.user.profile.role == "TG" or request.user.profile.role == "AGENT" %}
+                <span class="menu-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
 
-    <a href="{% url 'core:module' 'affectations' %}"
-       class="menu-item {% if request.resolver_match.kwargs.module == 'affectations' %}active{% endif %}">
-        <span class="menu-icon">♙</span>
-        <span class="menu-text">Affectations</span>
-    </a>
+                <span class="menu-text">Tableau de bord</span>
+
+            </a>
+
+        </nav>
+
+    </div>
+
+
+    <!-- GESTION DES COURRIERS -->
+    <div class="menu-section">
+
+        <div class="menu-label">GESTION DES COURRIERS</div>
+
+        <nav class="menu">
+
+            <!-- COURRIERS : TOUS LES ROLES -->
+
+            <a href="{% url 'courriers:liste' %}"
+               class="menu-item {% if request.resolver_match.namespace == 'courriers' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-envelope"></i>
+                </span>
+
+                <span class="menu-text">Courriers</span>
+
+            </a>
+
+
+            <!-- AFFECTATIONS : TG ET AGENT -->
+
+            {% if request.user.is_superuser or role == "TG" or role == "TRESORIER" or role == "AGENT" %}
+
+            <a href="{% url 'core:module' 'affectations' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'affectations' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-user-tag"></i>
+                </span>
+
+                <span class="menu-text">Affectations</span>
+
+            </a>
+
+            {% endif %}
+
+
+            <!-- TRANSMISSIONS : TOUS LES ROLES -->
+
+            <a href="{% url 'core:module' 'transmissions' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'transmissions' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-right-left"></i>
+                </span>
+
+                <span class="menu-text">Transmissions</span>
+
+            </a>
+
+
+            <!-- ARCHIVES : TG UNIQUEMENT -->
+
+            {% if request.user.is_superuser or role == "TG" or role == "TRESORIER" %}
+
+            <a href="{% url 'core:module' 'archivages' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'archivages' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-box-archive"></i>
+                </span>
+
+                <span class="menu-text">Archives</span>
+
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+    </div>
+
+
+    <!-- SUIVI ET ACTIVITES -->
+    <div class="menu-section">
+
+        <div class="menu-label">SUIVI ET ACTIVITÉS</div>
+
+        <nav class="menu">
+
+            <!-- CLOTURES : TOUS LES ROLES -->
+
+            <a href="{% url 'core:module' 'clotures' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'clotures' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </span>
+
+                <span class="menu-text">Demandes de clôture</span>
+
+            </a>
+
+
+            <!-- NOTIFICATIONS : TOUS LES ROLES -->
+
+            <a href="{% url 'core:module' 'notifications' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'notifications' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-regular fa-bell"></i>
+                </span>
+
+                <span class="menu-text">Notifications</span>
+
+                <span id="notification-badge"
+                      class="menu-badge {% if nombre_notifications_non_lues|default:0 == 0 %}hidden{% endif %}">
+                    {{ nombre_notifications_non_lues|default:0 }}
+                </span>
+
+            </a>
+
+
+            <!-- HISTORIQUE : TOUS LES ROLES -->
+
+            <a href="{% url 'core:module' 'historique' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'historique' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </span>
+
+                <span class="menu-text">Historique des activités</span>
+
+            </a>
+
+        </nav>
+
+    </div>
+
+
+    <!-- ADMINISTRATION : TG UNIQUEMENT -->
+
+    {% if request.user.is_superuser or role == "TG" or role == "TRESORIER" %}
+
+    <div class="menu-section">
+
+        <div class="menu-label">ADMINISTRATION</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'accounts:users_list' %}"
+               class="menu-item {% if request.resolver_match.namespace == 'accounts' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'logout' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-users-gear"></i>
+                </span>
+
+                <span class="menu-text">Gestion des utilisateurs</span>
+
+            </a>
+
+
+            <a href="{% url 'core:module' 'administration' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'administration' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-gears"></i>
+                </span>
+
+                <span class="menu-text">Administration</span>
+
+            </a>
+
+
+            <a href="{% url 'core:module' 'parametres' %}"
+               class="menu-item {% if request.resolver_match.kwargs.module == 'parametres' %}active{% endif %}">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-sliders"></i>
+                </span>
+
+                <span class="menu-text">Paramètres</span>
+
+            </a>
+
+        </nav>
+
+    </div>
 
     {% endif %}
 
-    <a href="{% url 'core:module' 'transmissions' %}"
-       class="menu-item {% if request.resolver_match.kwargs.module == 'transmissions' %}active{% endif %}">
-        <span class="menu-icon">⇄</span>
-        <span class="menu-text">Transmissions</span>
-    </a>
 
-    {% if request.user.is_superuser or request.user.profile.role == "TG" or request.user.profile.role == "AGENT" %}
+    <!-- PROFIL ET DECONNEXION -->
 
-    <a href="{% url 'core:module' 'archivages' %}"
-       class="menu-item {% if request.resolver_match.kwargs.module == 'archivages' %}active{% endif %}">
-        <span class="menu-icon">▣</span>
-        <span class="menu-text">Archives</span>
-    </a>
+    <div class="sidebar-bottom">
 
-    {% endif %}
+        <div class="user-card">
 
-</nav>
+            <div class="avatar">
 
+                {% if request.user.first_name %}
+                    {{ request.user.first_name|slice:":1"|upper }}
+                {% else %}
+                    {{ request.user.username|slice:":1"|upper }}
+                {% endif %}
 
-<!-- ==========================================
-     SUIVI ET ACTIVITES
-=========================================== -->
+                {% if request.user.last_name %}
+                    {{ request.user.last_name|slice:":1"|upper }}
+                {% endif %}
 
-<div class="menu-label">SUIVI ET ACTIVITÉS</div>
+            </div>
 
-<nav class="menu">
+            <div class="user-info">
 
-    
-<a href="{% url 'core:module' 'notifications' %}"
-class="notification"
-id="notification-link"
-title="Consulter les notifications"
-aria-label="Consulter les notifications">
+                <div class="user-name">
 
- 🔔
-
- <span
-     id="notification-badge"
-     class="notification-badge {% if nombre_notifications_non_lues == 0 %}hidden{% endif %}">
-     {{ nombre_notifications_non_lues }}
- </span>
-
-</a>
-
-
-    {% if request.user.is_superuser or request.user.profile.role == "TG" or request.user.profile.role == "AGENT" %}
-
-    <a href="{% url 'core:module' 'historique' %}"
-       class="menu-item {% if request.resolver_match.kwargs.module == 'historique' %}active{% endif %}">
-        <span class="menu-icon">◷</span>
-        <span class="menu-text">Historique des activités</span>
-    </a>
-
-    {% endif %}
-
-</nav>
-
-
-<!-- ==========================================
-     ADMINISTRATION
-     TG ET SUPER ADMINISTRATEUR UNIQUEMENT
-=========================================== -->
-
-{% if request.user.is_superuser or request.user.profile.role == "TG" %}
-
-<div class="menu-label">ADMINISTRATION</div>
-
-<nav class="menu">
-
-    <!-- GESTION DES UTILISATEURS -->
-
-    <a href="{% url 'accounts:users_list' %}"
-       class="menu-item {% if request.resolver_match.namespace == 'accounts' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'logout' %}active{% endif %}">
-
-        <span class="menu-icon">♙</span>
-        <span class="menu-text">Utilisateurs</span>
-
-    </a>
-
-
-    <!-- CLOTURES -->
-
-    <a href="{% url 'core:module' 'administration' %}"
-       class="menu-item {% if request.resolver_match.kwargs.module == 'administration' %}active{% endif %}">
-
-        <span class="menu-icon">⏱</span>
-        <span class="menu-text">Clôtures</span>
-
-    </a>
-{% endif %}
-
-
-        <!-- ======================================
-             INFORMATIONS UTILISATEUR
-        ======================================= -->
-
-        <div class="sidebar-bottom">
-
-            <div class="user-card">
-
-                <!-- AVATAR -->
-                <div class="avatar">
-
-                    {% if request.user.first_name %}
-                        {{ request.user.first_name|slice:":1"|upper }}
+                    {% if request.user.first_name or request.user.last_name %}
+                        {{ request.user.first_name }} {{ request.user.last_name }}
                     {% else %}
-                        {{ request.user.username|slice:":1"|upper }}
-                    {% endif %}
-
-                    {% if request.user.last_name %}
-                        {{ request.user.last_name|slice:":1"|upper }}
+                        {{ request.user.username }}
                     {% endif %}
 
                 </div>
 
+                <div class="user-role">
 
-                <!-- IDENTITE -->
-                <div class="user-info">
-
-                    <div class="user-name">
-
-                        {% if request.user.first_name or request.user.last_name %}
-                            {{ request.user.first_name }} {{ request.user.last_name }}
-                        {% else %}
-                            {{ request.user.username }}
-                        {% endif %}
-
-                    </div>
-
-
-                    <div class="user-role">
-
-                        {% if request.user.is_superuser %}
-
-                            Super administrateur
-
-                        {% else %}
-
-                            {{ request.user.profile.get_role_display }}
-
-                        {% endif %}
-
-                    </div>
+                    {% if request.user.is_superuser %}
+                        Super administrateur
+                    {% elif role == "TG" or role == "TRESORIER" %}
+                        Trésorier général
+                    {% elif role == "ACCUEIL" %}
+                        Agent d'accueil
+                    {% elif role == "AGENT" %}
+                        Agent
+                    {% else %}
+                        Utilisateur
+                    {% endif %}
 
                 </div>
 
             </div>
 
-
-            <!-- ==================================
-                 DECONNEXION
-            =================================== -->
-
-            <form method="POST"
-                  action="{% url 'accounts:logout' %}"
-                  class="logout-form">
-
-                {% csrf_token %}
-
-                <button type="submit" class="logout-button">
-
-                    <span class="menu-icon">↪</span>
-
-                    <span class="menu-text">Déconnexion</span>
-
-                </button>
-
-            </form>
-
         </div>
 
-    </aside>
+
+        <form method="POST"
+              action="{% url 'accounts:logout' %}"
+              class="logout-form">
+
+            {% csrf_token %}
+
+            <button type="submit" class="logout-button">
+
+                <span class="menu-icon">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </span>
+
+                <span class="menu-text">Déconnexion</span>
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
+
+{% endwith %}
 
 
-    <!-- ==========================================
-         CONTENU PRINCIPAL
-    =========================================== -->
+<!-- OVERLAY MOBILE -->
 
-    <main class="main">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <!-- TOPBAR -->
-        <header class="topbar">
+
+<!-- ==========================================
+     CONTENU PRINCIPAL
+========================================== -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Ouvrir le menu"
+                    aria-expanded="false">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
 
             <div class="breadcrumb">
 
-                OPTresor /
+                <span>OPTresor</span>
+
+                <span class="breadcrumb-separator">/</span>
 
                 <strong>
                     {% block breadcrumb %}Tableau de bord{% endblock %}
@@ -719,95 +872,151 @@ aria-label="Consulter les notifications">
 
             </div>
 
-
-            <div class="topbar-right">
-
-                <div class="search-box">
-
-                    <span class="search-icon">⌕</span>
-
-                    <input type="text"
-                           placeholder="Rechercher...">
-
-                </div>
+        </div>
 
 
-                <div class="notification">
+        <div class="topbar-right">
 
-                    ♧
+            <a href="{% url 'core:module' 'notifications' %}"
+               class="topbar-notification"
+               title="Consulter les notifications"
+               aria-label="Consulter les notifications">
 
-                    <span class="notification-dot"></span>
+                <i class="fa-regular fa-bell"></i>
 
-                </div>
+                <span id="top-notification-badge"
+                      class="notification-badge {% if nombre_notifications_non_lues|default:0 == 0 %}hidden{% endif %}">
+                    {{ nombre_notifications_non_lues|default:0 }}
+                </span>
 
-            </div>
+            </a>
 
-        </header>
+        </div>
 
-
-        <!-- CONTENU DES PAGES -->
-        <section class="content">
-
-            {% block content %}
-            {% endblock %}
-
-        </section>
-
-    </main>
+    </header>
 
 
-    {% block extra_js %}{% endblock %}
+    <section class="content">
+
+        {% block content %}
+        {% endblock %}
+
+    </section>
+
+</main>
 
 
+<!-- JAVASCRIPT -->
+
+{% block extra_js %}{% endblock %}
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-    
-        const badge = document.getElementById("notification-badge");
-    
-        if (!badge) return;
-    
-        const url = "{% url 'core:notifications_count' %}";
-    
-        async function actualiserNotifications() {
-    
-            try {
-    
-                const response = await fetch(url, {
-                    method: "GET",
-                    headers: {
-                        "X-Requested-With": "XMLHttpRequest"
-                    }
-                });
-    
-                if (!response.ok) return;
-    
-                const data = await response.json();
-    
-                const nombre = Number(data.nombre) || 0;
-    
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* MENU MOBILE */
+
+    const toggle = document.getElementById("menuToggle");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    function ouvrirMenu() {
+        document.body.classList.add("sidebar-open");
+
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", "true");
+            toggle.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        }
+    }
+
+    function fermerMenu() {
+        document.body.classList.remove("sidebar-open");
+
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        }
+    }
+
+    if (toggle) {
+        toggle.addEventListener("click", function () {
+            if (document.body.classList.contains("sidebar-open")) {
+                fermerMenu();
+            } else {
+                ouvrirMenu();
+            }
+        });
+    }
+
+    if (overlay) {
+        overlay.addEventListener("click", fermerMenu);
+    }
+
+    document.querySelectorAll(".sidebar .menu-item").forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (window.innerWidth <= 768) {
+                fermerMenu();
+            }
+        });
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            fermerMenu();
+        }
+    });
+
+
+    /* ACTUALISATION DES NOTIFICATIONS */
+
+    const menuBadge = document.getElementById("notification-badge");
+    const topBadge = document.getElementById("top-notification-badge");
+
+    const url = "{% url 'core:compteur_notifications' %}";
+
+    async function actualiserNotifications() {
+
+        try {
+
+            const response = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const nombre = Math.max(0, Number(data.nombre) || 0);
+
+            function mettreAJourBadge(badge) {
+
+                if (!badge) return;
+
                 badge.textContent = nombre > 99 ? "99+" : nombre;
-    
+
                 if (nombre > 0) {
                     badge.classList.remove("hidden");
                 } else {
                     badge.classList.add("hidden");
                 }
-    
-            } catch (error) {
-                console.error(
-                    "Erreur actualisation notifications :",
-                    error
-                );
             }
+
+            mettreAJourBadge(menuBadge);
+            mettreAJourBadge(topBadge);
+
+        } catch (error) {
+            console.error(
+                "Erreur lors de l'actualisation des notifications :",
+                error
+            );
         }
-    
-        actualiserNotifications();
-    
-        setInterval(actualiserNotifications, 15000);
-    
-    });
-    </script>
-   
-    </body>
+    }
+
+    actualiserNotifications();
+    setInterval(actualiserNotifications, 15000);
+
+});
+</script>
+
+</body>
 </html>
