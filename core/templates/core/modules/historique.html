@@ -2,485 +2,626 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}OPTresor | Historique des opérations{% endblock %}
-{% block breadcrumb %}Historique des opérations{% endblock %}
+{% block title %}OPTresor | Historiques{% endblock %}
+{% block breadcrumb %}Journal des activités{% endblock %}
 
 {% block extra_css %}
 <style>
+/* ==========================================
+   PAGE HISTORIQUES - OPTRESOR
+========================================== */
+
 .historique-page {
+    width: 100%;
     padding: 10px;
-    color: #344238;
-    font-size: 13px;
+    color: #26382F;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* HEADER */
-.page-header {
-    margin-bottom: 20px;
-}
-
-.page-header h2 {
-    font-size: 21px;
-    font-weight: 600;
-    color: #244b35;
-    margin: 0;
-}
-
-.page-header p {
-    color: #849188;
-    font-size: 12px;
-    margin: 5px 0 0;
-}
-
-/* TABLE CONTAINER */
-.historique-container {
-    background: white;
-    border: 1px solid #e5eae6;
-    border-radius: 7px;
-    padding: 15px;
-}
-
-.table-header {
+/* EN-TÊTE */
+.page-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 15px;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-.table-header h3 {
-    font-size: 15px;
-    font-weight: 600;
-    color: #31523c;
+.page-heading h1 {
+    margin: 0 0 6px;
+    color: #173D2B;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.page-heading p {
     margin: 0;
+    color: #829087;
+    font-size: 13px;
 }
 
-.table-count {
-    font-size: 12px;
-    color: #849188;
+.heading-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #E8F5ED;
+    color: #168653;
+    font-size: 20px;
 }
 
-/* FILTER */
+/* RECHERCHE ET FILTRES */
 .filter-form {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 15px;
+    gap: 12px;
+    padding: 18px;
+    background: #FFFFFF;
+    border: 1px solid #E5ECE7;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 55, 35, 0.04);
 }
 
 .filter-form input,
 .filter-form select {
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid #dce5df;
-    border-radius: 5px;
-    color: #344238;
-    font-size: 12px;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #DCE5DF;
+    border-radius: 8px;
     outline: none;
+    background: #FFFFFF;
+    color: #26382F;
+    font-family: inherit;
+    font-size: 13px;
+    transition: .2s ease;
+    box-sizing: border-box;
 }
 
 .filter-form input {
     flex: 1;
-    min-width: 200px;
+    min-width: 220px;
 }
 
 .filter-form select {
-    min-width: 170px;
+    min-width: 190px;
+    cursor: pointer;
 }
 
 .filter-form input:focus,
 .filter-form select:focus {
-    border-color: #39845a;
+    border-color: #168653;
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, .10);
+}
+
+.filter-form input::placeholder {
+    color: #9AA79F;
+}
+
+/* BOUTONS */
+.filter-btn,
+.reset-btn {
+    height: 42px;
+    padding: 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
 }
 
 .filter-btn {
-    height: 36px;
-    padding: 0 13px;
-    background: #176b45;
-    color: white;
     border: none;
-    border-radius: 5px;
-    font-size: 12px;
-    cursor: pointer;
+    background: #168653;
+    color: #FFFFFF;
+}
+
+.filter-btn:hover {
+    background: #116B41;
+    transform: translateY(-1px);
 }
 
 .reset-btn {
-    height: 36px;
-    padding: 0 12px;
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-    color: #526358;
-    border: 1px solid #dce5df;
-    border-radius: 5px;
-    font-size: 12px;
-    background: white;
+    border: 1px solid #DCE5DF;
+    background: #FFFFFF;
+    color: #52645A;
 }
 
-/* TABLE */
+.reset-btn:hover {
+    background: #F1F6F3;
+    border-color: #B8C9BE;
+    color: #168653;
+}
+
+/* EN-TÊTE DU TABLEAU */
+.table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0 15px;
+}
+
+.table-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #173D2B;
+}
+
+.table-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #E8F5ED;
+    color: #168653;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* TABLEAU */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid #E5ECE7;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 55, 35, 0.04);
 }
 
 .historique-table {
     width: 100%;
-    min-width: 750px;
+    min-width: 1050px;
     border-collapse: collapse;
+    font-size: 12px;
+}
+
+.historique-table thead {
+    background: #F1F6F3;
 }
 
 .historique-table th {
-    background: #f4f7f5;
-    color: #53675a;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 12px 10px;
+    padding: 15px 13px;
+    color: #456052;
     text-align: left;
-    border-bottom: 1px solid #e5eae6;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .35px;
     white-space: nowrap;
+    border-bottom: 1px solid #E1EAE4;
 }
 
 .historique-table td {
-    padding: 12px 10px;
-    border-bottom: 1px solid #edf0ee;
-    font-size: 12px;
-    color: #526358;
-    vertical-align: middle;
+    padding: 14px 13px;
+    color: #52645A;
+    vertical-align: top;
+    border-bottom: 1px solid #EDF1EE;
+    line-height: 1.6;
+}
+
+.historique-table tbody tr {
+    transition: background .2s ease;
 }
 
 .historique-table tbody tr:hover {
-    background: #f9fbf9;
+    background: #F8FBF9;
 }
 
+.historique-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* DATE */
 .operation-date {
+    min-width: 130px;
+    color: #52645A;
+    font-weight: 600;
     white-space: nowrap;
 }
 
+/* UTILISATEUR */
 .operation-user {
-    color: #344b3b;
+    min-width: 145px;
+    color: #26382F;
     font-weight: 600;
 }
 
+/* ACTION */
 .operation-badge {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 4px;
-    background: #edf5ef;
-    color: #176b45;
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #E8F5ED;
+    color: #168653;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
-.operation-badge.creation {
-    background: #e0f2fe;
-    color: #0369a1;
+/* COURRIER */
+.historique-table td strong {
+    color: #173D2B;
+    font-size: 12px;
 }
 
-.operation-badge.modification {
-    background: #fff4e5;
-    color: #b45309;
+/* VALEURS */
+.historique-table td:nth-child(5),
+.historique-table td:nth-child(6) {
+    min-width: 180px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
-.operation-badge.affectation {
-    background: #eef2ff;
-    color: #4f46e5;
-}
-
-.operation-badge.transmission {
-    background: #f3e8ff;
-    color: #7e22ce;
-}
-
-.operation-badge.archivage {
-    background: #f1f5f2;
-    color: #52645a;
-}
-
-/* EMPTY */
+/* AUCUN RÉSULTAT */
 .empty-message {
+    padding: 45px 15px !important;
     text-align: center;
-    padding: 35px 10px !important;
-    color: #849188 !important;
+    color: #829087 !important;
+    font-size: 13px;
+}
+
+.empty-message i {
+    display: block;
+    margin-bottom: 12px;
+    color: #A9B8AE;
+    font-size: 30px;
 }
 
 /* PAGINATION */
 .pagination-container {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 15px;
+    gap: 15px;
+    margin-top: 18px;
+    padding: 14px 17px;
+    background: #FFFFFF;
+    border: 1px solid #E5ECE7;
+    border-radius: 10px;
 }
 
 .pagination-info {
-    color: #849188;
+    color: #829087;
     font-size: 12px;
 }
 
 .pagination-links {
     display: flex;
-    gap: 5px;
+    align-items: center;
+    gap: 7px;
 }
 
 .pagination-links a,
 .pagination-links span {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 9px;
+    width: 34px;
+    height: 34px;
     display: inline-flex;
-    justify-content: center;
     align-items: center;
-    border: 1px solid #dce5df;
-    border-radius: 4px;
-    text-decoration: none;
-    color: #526358;
+    justify-content: center;
+    border: 1px solid #E0E8E3;
+    border-radius: 7px;
+    color: #52645A;
+    background: #FFFFFF;
     font-size: 12px;
+    text-decoration: none;
+}
+
+.pagination-links a:hover {
+    border-color: #168653;
+    color: #168653;
+    background: #F0F8F3;
 }
 
 .pagination-links .active {
-    background: #176b45;
-    color: white;
-    border-color: #176b45;
+    border-color: #168653;
+    background: #168653;
+    color: #FFFFFF;
+    font-weight: 700;
 }
 
 .pagination-links .disabled {
-    opacity: .4;
+    color: #C0CAC3;
+    background: #F7F9F7;
+    cursor: not-allowed;
 }
 
 /* RESPONSIVE */
-@media(max-width: 600px) {
+@media (max-width: 768px) {
+    .historique-page {
+        padding: 5px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+    }
+
     .filter-form {
+        align-items: stretch;
         flex-direction: column;
+        padding: 14px;
     }
 
     .filter-form input,
-    .filter-form select,
-    .filter-form button,
-    .filter-form a {
+    .filter-form select {
         width: 100%;
-        box-sizing: border-box;
+        min-width: 0;
+    }
+
+    .filter-btn,
+    .reset-btn {
+        width: 100%;
+    }
+
+    .table-header {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .pagination-container {
         align-items: flex-start;
+        flex-direction: column;
     }
+}
+/* BOUTON SUPPRIMER */
+.btn-delete-history {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid #F3CACA;
+    border-radius: 7px;
+    background: #FDECEC;
+    color: #C62828;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.btn-delete-history:hover {
+    background: #C62828;
+    border-color: #C62828;
+    color: #FFFFFF;
+}
+
+.action-column {
+    min-width: 110px;
 }
 </style>
 {% endblock %}
 
 
 {% block content %}
+
 <div class="historique-page">
 
-    <!-- HEADER -->
-    <div class="page-header">
-        <h2>
+    <!-- EN-TÊTE -->
+    <div class="page-heading">
+        <div>
+            <h1>Journal des activités</h1>
+            <p>Consultez les opérations effectuées sur les courriers.</p>
+        </div>
+
+        <div class="heading-icon">
             <i class="fas fa-history"></i>
-            Historique des opérations
-        </h2>
-
-        <p>
-            Consultez les opérations effectuées dans OPTresor.
-        </p>
+        </div>
     </div>
 
+    <!-- RECHERCHE ET FILTRES -->
+    <form method="GET" class="filter-form">
 
-    <!-- CONTENU -->
-    <div class="historique-container">
+        <input
+            type="text"
+            name="q"
+            placeholder="Rechercher par courrier, utilisateur ou action..."
+            value="{{ recherche }}"
+        >
 
-        <div class="table-header">
-            <h3>Journal des activités</h3>
+        <select name="action">
+            <option value="">Toutes les opérations</option>
 
-            <span class="table-count">
-                {% if page_obj %}
-                    {{ page_obj.paginator.count }}
-                {% else %}
-                    {{ historiques|length }}
-                {% endif %}
-                opération(s)
-            </span>
-        </div>
-
-
-        <!-- RECHERCHE -->
-        <form method="GET" class="filter-form">
-
-            <input
-                type="text"
-                name="q"
-                placeholder="Rechercher une opération..."
-                value="{{ request.GET.q|default:'' }}"
-            >
-
-            <select name="type">
-
-                <option value="">Toutes les opérations</option>
-
-                <option value="Création"
-                    {% if request.GET.type == "Création" %}selected{% endif %}>
-                    Création
+            {% for action_item in actions %}
+                <option value="{{ action_item }}"
+                    {% if action_filtre == action_item %}selected{% endif %}>
+                    {{ action_item }}
                 </option>
+            {% endfor %}
+        </select>
 
-                <option value="Modification"
-                    {% if request.GET.type == "Modification" %}selected{% endif %}>
-                    Modification
-                </option>
+        <button type="submit" class="filter-btn">
+            <i class="fas fa-search"></i>
+            Rechercher
+        </button>
 
-                <option value="Affectation"
-                    {% if request.GET.type == "Affectation" %}selected{% endif %}>
-                    Affectation
-                </option>
+        <a href="{% url 'courriers:historiques' %}" class="reset-btn">
+            <i class="fas fa-rotate-left"></i>
+            Réinitialiser
+        </a>
 
-                <option value="Transmission"
-                    {% if request.GET.type == "Transmission" %}selected{% endif %}>
-                    Transmission
-                </option>
+    </form>
 
-                <option value="Archivage"
-                    {% if request.GET.type == "Archivage" %}selected{% endif %}>
-                    Archivage
-                </option>
+    <!-- NOMBRE D'OPÉRATIONS -->
+    <div class="table-header">
+        <h3>
+            <i class="fas fa-list-ul"></i>
+            Liste des opérations
+        </h3>
 
-            </select>
+        <span class="table-count">
+            {{ total_historiques }} opération(s)
+        </span>
+    </div>
 
-            <button type="submit" class="filter-btn">
-                <i class="fas fa-search"></i>
-                Rechercher
-            </button>
+    <!-- TABLEAU -->
+    <div class="table-responsive">
 
-            <a href="{% url 'core:module' 'historique' %}"
-               class="reset-btn">
-                Réinitialiser
-            </a>
+        <table class="historique-table">
 
-        </form>
+            <thead>
+                <tr>
+                    <th>Date et heure</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Courrier concerné</th>
+                    <th>Ancienne valeur</th>
+                    <th>Nouvelle valeur</th>
+            
+                    {% if user_role == "TRESORIER" %}
+                        <th class="action-column">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
 
+            <tbody>
 
-        <!-- TABLEAU -->
-        <div class="table-responsive">
+                {% for operation in historiques %}
 
-            <table class="historique-table">
+                <tr>
 
-                <thead>
-                    <tr>
-                        <th>Date et heure</th>
-                        <th>Utilisateur</th>
-                        <th>Opération</th>
-                        <th>Élément concerné</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
+                    <td class="operation-date">
+                        <i class="far fa-clock"></i>
+                        {{ operation.date_action|date:"d/m/Y H:i" }}
+                    </td>
 
-                <tbody>
+                    <td class="operation-user">
+                        {{ operation.utilisateur.prenom }}
+                        {{ operation.utilisateur.nom }}
+                    </td>
 
-                    {% for operation in historiques %}
+                    <td>
+                        <span class="operation-badge">
+                            {{ operation.action }}
+                        </span>
+                    </td>
 
-                    <tr>
-
-                        <td class="operation-date">
-                            {{ operation.date_operation|date:"d/m/Y H:i" }}
-                        </td>
-
-                        <td class="operation-user">
-                            {{ operation.utilisateur|default:"Utilisateur" }}
-                        </td>
-
-                        <td>
-                            {% with type=operation.type_operation|lower %}
-                                <span class="operation-badge
-                                    {% if 'création' in type or 'creation' in type %}creation
-                                    {% elif 'modification' in type %}modification
-                                    {% elif 'affectation' in type %}affectation
-                                    {% elif 'transmission' in type %}transmission
-                                    {% elif 'archivage' in type %}archivage
-                                    {% endif %}">
-                                    {{ operation.type_operation }}
-                                </span>
-                            {% endwith %}
-                        </td>
-
-                        <td>
-                            {{ operation.element_concerne|default:"-" }}
-                        </td>
-
-                        <td>
-                            {{ operation.description|default:"-" }}
-                        </td>
-
-                    </tr>
-
-                    {% empty %}
-
-                    <tr>
-                        <td colspan="5" class="empty-message">
-                            <i class="fas fa-history"></i>
+                    <td>
+                        {% if operation.courrier %}
+                            <strong>
+                                {{ operation.courrier.reference }}
+                            </strong>
                             <br>
-                            Aucun historique disponible.
-                        </td>
-                    </tr>
+                            {{ operation.courrier.objet|default:"-" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
 
-                    {% endfor %}
+                    <td>
+                        {{ operation.ancienne_valeur|default:"-"|linebreaksbr }}
+                    </td>
 
-                </tbody>
+                    <td>
+                        {{ operation.nouvelle_valeur|default:"-"|linebreaksbr }}
+                    </td>
+                    {% if user_role == "TRESORIER" %}
+                    <td class="action-column">
+                    
+                        <form method="POST"
+                              action="{% url 'courriers:historiques' %}"
+                              onsubmit="return confirm('Voulez-vous vraiment supprimer cet historique ? Cette action est définitive.');">
+                    
+                            {% csrf_token %}
+                    
+                            <input type="hidden"
+                                   name="action"
+                                   value="supprimer_historique">
+                    
+                            <input type="hidden"
+                                   name="historique_id"
+                                   value="{{ operation.pk }}">
+                    
+                            <button type="submit" class="btn-delete-history">
+                                <i class="fas fa-trash-alt"></i>
+                                Supprimer
+                            </button>
+                    
+                        </form>
+                    
+                    </td>
+                    {% endif %}
+                </tr>
 
-            </table>
+                {% empty %}
 
-        </div>
+                <tr>
+                    <td colspan="{% if user_role == 'TRESORIER' %}7{% else %}6{% endif %}"
+    class="empty-message">
+                </tr>
 
+                {% endfor %}
 
-        <!-- PAGINATION -->
-        {% if page_obj and page_obj.has_other_pages %}
+            </tbody>
 
-        <div class="pagination-container">
-
-            <div class="pagination-info">
-                Page {{ page_obj.number }}
-                sur {{ page_obj.paginator.num_pages }}
-                — {{ page_obj.paginator.count }} opération(s)
-            </div>
-
-            <div class="pagination-links">
-
-                {% if page_obj.has_previous %}
-
-                    <a href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&type={{ request.GET.type|urlencode }}">
-                        <i class="fas fa-chevron-left"></i>
-                    </a>
-
-                {% else %}
-
-                    <span class="disabled">
-                        <i class="fas fa-chevron-left"></i>
-                    </span>
-
-                {% endif %}
-
-                <span class="active">
-                    {{ page_obj.number }}
-                </span>
-
-                {% if page_obj.has_next %}
-
-                    <a href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&type={{ request.GET.type|urlencode }}">
-                        <i class="fas fa-chevron-right"></i>
-                    </a>
-
-                {% else %}
-
-                    <span class="disabled">
-                        <i class="fas fa-chevron-right"></i>
-                    </span>
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
-        {% endif %}
+        </table>
 
     </div>
+
+    <!-- PAGINATION -->
+    {% if page_obj.has_other_pages %}
+
+    <div class="pagination-container">
+
+        <div class="pagination-info">
+            Page {{ page_obj.number }}
+            sur {{ page_obj.paginator.num_pages }}
+            — {{ total_historiques }} opération(s)
+        </div>
+
+        <div class="pagination-links">
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&q={{ recherche|urlencode }}&action={{ action_filtre|urlencode }}"
+                   title="Page précédente">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            {% else %}
+                <span class="disabled">
+                    <i class="fas fa-chevron-left"></i>
+                </span>
+            {% endif %}
+
+            <span class="active">
+                {{ page_obj.number }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&q={{ recherche|urlencode }}&action={{ action_filtre|urlencode }}"
+                   title="Page suivante">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% else %}
+                <span class="disabled">
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
 
 </div>
+
 {% endblock %}

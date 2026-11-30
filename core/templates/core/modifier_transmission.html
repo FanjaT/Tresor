@@ -1,0 +1,144 @@
+
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Modifier une transmission{% endblock %}
+{% block breadcrumb %}Modifier une transmission{% endblock %}
+
+{% block extra_css %}
+<style>
+.modification-page {
+    max-width: 750px;
+    margin: 25px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 12px;
+    color: #26382F;
+}
+
+.modification-page h2 {
+    margin-bottom: 22px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dce5df;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn-save, .btn-cancel {
+    padding: 11px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-save {
+    background: #168653;
+    color: white;
+}
+
+.btn-cancel {
+    background: #e9eeeb;
+    color: #26382F;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="modification-page">
+
+    <h2>
+        <i class="fa-solid fa-pen-to-square"></i>
+        Modifier la transmission
+    </h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Courrier</label>
+            <input type="text"
+                   value="{{ transmission.courrier.reference }} - {{ transmission.courrier.objet }}"
+                   disabled>
+        </div>
+
+        <div class="form-group">
+            <label>Expéditeur</label>
+            <input type="text"
+                   value="{{ transmission.expediteur }}"
+                   disabled>
+        </div>
+
+        <div class="form-group">
+            <label>Destinataire</label>
+            <select name="destinataire" required>
+                {% for utilisateur in utilisateurs %}
+                <option value="{{ utilisateur.id }}"
+                    {% if utilisateur.id == transmission.destinataire_id %}selected{% endif %}>
+                    {{ utilisateur.nom }} {{ utilisateur.prenom }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Statut</label>
+            <select name="statut" required>
+                <option value="En attente"
+                    {% if transmission.statut == "En attente" %}selected{% endif %}>
+                    En attente
+                </option>
+
+                <option value="Transmis"
+                    {% if transmission.statut == "Transmis" %}selected{% endif %}>
+                    Transmis
+                </option>
+
+                <option value="Reçu"
+                    {% if transmission.statut == "Reçu" %}selected{% endif %}>
+                    Reçu
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Observation</label>
+            <textarea name="observation" rows="4">{{ transmission.observation|default_if_none:"" }}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                <i class="fa-solid fa-save"></i>
+                Enregistrer
+            </button>
+
+            <a href="{% url 'core:module' 'transmissions' %}"
+               class="btn-cancel">
+                Annuler
+            </a>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

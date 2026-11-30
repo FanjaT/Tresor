@@ -7,447 +7,473 @@
 {% block extra_css %}
 <style>
 .courrier-page {
-    width:100%;
-    color:#26382F;
-    font-family:"Segoe UI",Arial,sans-serif;
+    width: 100%;
+    color: #26382F;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-.page-heading { margin-bottom:24px; }
+.page-heading { margin-bottom: 24px; }
+
 .page-heading h1 {
-    font-size:24px;
-    font-weight:700;
-    color:#183C2B;
-    margin:0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #183C2B;
+    margin: 0;
 }
+
 .subtitle {
-    font-size:13px;
-    color:#87938B;
-    margin-top:7px;
+    font-size: 13px;
+    color: #87938B;
+    margin-top: 7px;
 }
 
 .btn-primary {
-    background:#176B45;
-    color:white;
-    padding:11px 17px;
-    border:0;
-    border-radius:8px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
+    background: #176B45;
+    color: white;
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .stats-grid {
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:14px;
-    margin-bottom:20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
 }
 
-.stats-card,.filters,.table-panel {
-    background:white;
-    border:1px solid #E6ECE8;
-    border-radius:12px;
-    margin-bottom:20px;
+.stats-card, .filters, .table-panel {
+    background: white;
+    border: 1px solid #E6ECE8;
+    border-radius: 12px;
+    margin-bottom: 20px;
 }
 
-.stats-card { padding:19px; }
+.stats-card { padding: 19px; }
+
 .stats-card span {
-    color:#879189;
-    font-size:11px;
-}
-.stats-card h2 {
-    font-size:25px;
-    color:#176B45;
-    margin:9px 0 0;
+    color: #879189;
+    font-size: 11px;
 }
 
-.filters { padding:19px; }
+.stats-card h2 {
+    font-size: 25px;
+    color: #176B45;
+    margin: 9px 0 0;
+}
+
+.filters { padding: 19px; }
 
 .filter-form {
-    display:grid;
-    grid-template-columns:2fr 1fr 1fr 1fr auto auto;
-    gap:11px;
-    align-items:end;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+    gap: 11px;
+    align-items: end;
 }
 
 .field label {
-    display:block;
-    font-size:11px;
-    font-weight:600;
-    color:#657168;
-    margin-bottom:7px;
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #657168;
+    margin-bottom: 7px;
 }
 
-.field input,.field select {
-    width:100%;
-    height:40px;
-    padding:0 11px;
-    border:1px solid #E1E8E2;
-    border-radius:7px;
-    background:white;
-    font-size:12px;
-    color:#344238;
+.field input, .field select {
+    width: 100%;
+    height: 40px;
+    padding: 0 11px;
+    border: 1px solid #E1E8E2;
+    border-radius: 7px;
+    background: white;
+    font-size: 12px;
+    color: #344238;
 }
 
-.btn-filter,.btn-reset {
-    height:40px;
-    padding:0 15px;
-    border-radius:7px;
-    font-size:11px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-decoration:none;
-    cursor:pointer;
+.btn-filter, .btn-reset {
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 7px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
 }
 
 .btn-filter {
-    background:#176B45;
-    color:white;
-    border:0;
-}
-.btn-reset {
-    background:white;
-    color:#657168;
-    border:1px solid #E1E8E2;
+    background: #176B45;
+    color: white;
+    border: 0;
 }
 
-.table-panel { overflow:hidden; }
+.btn-reset {
+    background: white;
+    color: #657168;
+    border: 1px solid #E1E8E2;
+}
+
+.table-panel { overflow: hidden; }
 
 .table-header {
-    padding:18px 20px;
-    border-bottom:1px solid #E6ECE8;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #E6ECE8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
 }
 
 .table-header h3 {
-    font-size:14px;
-    margin:0;
-    color:#26382F;
-}
-.table-header span {
-    font-size:11px;
-    color:#87938B;
+    font-size: 14px;
+    margin: 0;
+    color: #26382F;
 }
 
-.table-scroll { overflow-x:auto; }
+.table-header span {
+    font-size: 11px;
+    color: #87938B;
+}
+
+.table-scroll { overflow-x: auto; }
 
 .courrier-table {
-    width:100%;
-    border-collapse:collapse;
-    min-width:1100px;
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
 }
 
 .courrier-table th {
-    padding:14px;
-    text-align:left;
-    font-size:10px;
-    color:#879189;
-    background:#F8FAF8;
-    white-space:nowrap;
+    padding: 14px;
+    text-align: left;
+    font-size: 10px;
+    color: #879189;
+    background: #F8FAF8;
+    white-space: nowrap;
 }
 
 .courrier-table td {
-    padding:13px;
-    border-bottom:1px solid #F0F3F0;
-    font-size:11px;
-    color:#45534A;
-    vertical-align:middle;
+    padding: 13px;
+    border-bottom: 1px solid #F0F3F0;
+    font-size: 11px;
+    color: #45534A;
+    vertical-align: middle;
 }
 
-.courrier-table tbody tr:hover { background:#FAFCFA; }
+.courrier-table tbody tr:hover { background: #FAFCFA; }
 
 .reference {
-    color:#176B45;
-    font-weight:700;
+    color: #176B45;
+    font-weight: 700;
 }
 
 .objet {
-    font-weight:600;
-    max-width:220px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
+    font-weight: 600;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .badge {
-    display:inline-block;
-    padding:5px 9px;
-    border-radius:20px;
-    font-size:10px;
-    font-weight:600;
-    white-space:nowrap;
-    background:#F0F3F0;
-    color:#5E6B61;
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #F0F3F0;
+    color: #5E6B61;
 }
 
-.badge-entrant,.badge-normal,.badge-recu,.badge-traite,
-.badge-cloture {
-    background:#E8F4EC;
-    color:#176B45;
+.badge-entrant, .badge-normal, .badge-recu,
+.badge-traite, .badge-cloture {
+    background: #E8F4EC;
+    color: #176B45;
 }
+
 .badge-sortant {
-    background:#E7F0FC;
-    color:#2E65A1;
+    background: #E7F0FC;
+    color: #2E65A1;
 }
-.badge-interne,.badge-en-cours {
-    background:#EDE7F8;
-    color:#7952A0;
+
+.badge-interne, .badge-en-cours {
+    background: #EDE7F8;
+    color: #7952A0;
 }
-.badge-urgent,.badge-refuse {
-    background:#FDECEC;
-    color:#C64C4C;
+
+.badge-urgent, .badge-refuse {
+    background: #FDECEC;
+    color: #C64C4C;
 }
-.badge-faible,.badge-archive {
-    background:#EDF2F8;
-    color:#55718D;
+
+.badge-faible, .badge-archive {
+    background: #EDF2F8;
+    color: #55718D;
 }
-.badge-enregistre,.badge-non-affecte {
-    background:#F0F3F0;
-    color:#5E6B61;
+
+.badge-enregistre, .badge-non-affecte {
+    background: #F0F3F0;
+    color: #5E6B61;
 }
-.badge-affecte,.badge-attente {
-    background:#FFF3DB;
-    color:#996714;
+
+.badge-affecte, .badge-attente {
+    background: #FFF3DB;
+    color: #996714;
 }
 
 .action-cell {
-    display:flex;
-    align-items:center;
-    gap:6px;
-    flex-wrap:wrap;
-    min-width:150px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 150px;
 }
 
-.action-cell form { margin:0; }
+.action-cell form { margin: 0; }
 
 .btn-action {
-    border:0;
-    border-radius:6px;
-    padding:8px 10px;
-    font-size:10px;
-    font-weight:600;
-    cursor:pointer;
-    text-decoration:none;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:5px;
-    white-space:nowrap;
+    border: 0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
 }
 
-.btn-details { background:#EDF2F5;color:#476173; }
-.btn-recevoir { background:#E8F4EC;color:#176B45; }
-.btn-affecter { background:#E7F0FC;color:#2E65A1; }
-.btn-traiter { background:#EDE7F8;color:#7952A0; }
-.btn-observation { background:#FFF3DB;color:#996714; }
-.btn-cloture { background:#E5F5E9;color:#23744A; }
-.btn-valider { background:#E5F5E9;color:#23744A; }
-.btn-refuser { background:#FDECEC;color:#C64C4C; }
-.btn-archiver { background:#E9EDF2;color:#506477; }
+.btn-details { background: #EDF2F5; color: #476173; }
+.btn-recevoir { background: #E8F4EC; color: #176B45; }
+.btn-affecter { background: #E7F0FC; color: #2E65A1; }
+.btn-traiter { background: #EDE7F8; color: #7952A0; }
+.btn-observation { background: #FFF3DB; color: #996714; }
+.btn-cloture { background: #E5F5E9; color: #23744A; }
+.btn-valider { background: #E5F5E9; color: #23744A; }
+.btn-refuser { background: #FDECEC; color: #C64C4C; }
+.btn-archiver { background: #E9EDF2; color: #506477; }
 
-.btn-action:hover { filter:brightness(.94); }
+.btn-action:hover { filter: brightness(.94); }
 
 .empty {
-    text-align:center;
-    padding:55px 20px;
-    white-space:normal;
+    text-align: center;
+    padding: 55px 20px;
+    white-space: normal;
 }
-.empty-icon { font-size:35px;margin-bottom:12px; }
-.empty h3 { font-size:14px;color:#536057; }
-.empty p { font-size:12px;color:#87938B; }
+
+.empty-icon { font-size: 35px; margin-bottom: 12px; }
+.empty h3 { font-size: 14px; color: #536057; }
+.empty p { font-size: 12px; color: #87938B; }
 
 .courrier-footer {
-    padding:20px;
-    text-align:center;
-    color:#9AA39C;
-    font-size:10px;
+    padding: 20px;
+    text-align: center;
+    color: #9AA39C;
+    font-size: 10px;
 }
 
 .pagination-container {
-    padding:17px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-    border-top:1px solid #E6ECE8;
+    padding: 17px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #E6ECE8;
 }
 
 .pagination-info {
-    color:#87938B;
-    font-size:11px;
+    color: #87938B;
+    font-size: 11px;
 }
 
 .pagination-buttons {
-    display:flex;
-    align-items:center;
-    gap:5px;
-    flex-wrap:wrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
 }
 
-.pagination-buttons a,.current-page {
-    padding:8px 11px;
-    border:1px solid #E1E8E2;
-    border-radius:6px;
-    text-decoration:none;
-    font-size:11px;
-    color:#536057;
-    background:white;
+.pagination-buttons a, .current-page {
+    padding: 8px 11px;
+    border: 1px solid #E1E8E2;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 11px;
+    color: #536057;
+    background: white;
 }
 
-.pagination-buttons a:hover,.current-page {
-    background:#176B45;
-    color:white;
-    border-color:#176B45;
+.pagination-buttons a:hover, .current-page {
+    background: #176B45;
+    color: white;
+    border-color: #176B45;
 }
 
 /* MODALES */
 
 .modal-overlay {
-    position:fixed;
-    inset:0;
-    background:rgba(12,28,20,.55);
-    backdrop-filter:blur(3px);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:20px;
-    z-index:9999;
+    position: fixed;
+    inset: 0;
+    background: rgba(12,28,20,.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
 }
 
-.modal-overlay.active { display:flex; }
+.modal-overlay.active { display: flex; }
 
 .modal-box {
-    width:100%;
-    max-width:600px;
-    max-height:90vh;
-    overflow-y:auto;
-    background:white;
-    border-radius:14px;
-    box-shadow:0 20px 60px rgba(0,0,0,.2);
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
 }
 
 .modal-header {
-    padding:20px 24px;
-    border-bottom:1px solid #E8EEE9;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #E8EEE9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .modal-header h2 {
-    font-size:18px;
-    color:#183C2B;
-    margin:0;
+    font-size: 18px;
+    color: #183C2B;
+    margin: 0;
 }
 
 .modal-header p {
-    font-size:11px;
-    color:#87938B;
-    margin:5px 0 0;
+    font-size: 11px;
+    color: #87938B;
+    margin: 5px 0 0;
 }
 
 .modal-close {
-    border:0;
-    background:#F3F6F4;
-    color:#647168;
-    width:34px;
-    height:34px;
-    border-radius:8px;
-    font-size:21px;
-    cursor:pointer;
+    border: 0;
+    background: #F3F6F4;
+    color: #647168;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 21px;
+    cursor: pointer;
 }
 
-.modal-body { padding:23px; }
+.modal-body { padding: 23px; }
 
 .modal-grid {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
 }
 
 .modal-field {
-    display:flex;
-    flex-direction:column;
-    gap:7px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
 }
 
-.modal-field.full { grid-column:1/-1; }
+.modal-field.full { grid-column: 1/-1; }
 
 .modal-field label {
-    font-size:12px;
-    font-weight:600;
-    color:#405247;
+    font-size: 12px;
+    font-weight: 600;
+    color: #405247;
 }
 
-.modal-field input,.modal-field select,.modal-field textarea {
-    width:100%;
-    padding:11px;
-    border:1px solid #DCE6DF;
-    border-radius:8px;
-    font-size:12px;
-    font-family:inherit;
-    background:white;
+.modal-field input, .modal-field select, .modal-field textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #DCE6DF;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: inherit;
+    background: white;
 }
 
-.modal-field input,.modal-field select { height:42px; }
-.modal-field textarea { min-height:90px;resize:vertical; }
+.modal-field input, .modal-field select { height: 42px; }
+.modal-field textarea { min-height: 90px; resize: vertical; }
 
-.modal-field input:focus,.modal-field select:focus,
+.modal-field input:focus,
+.modal-field select:focus,
 .modal-field textarea:focus {
-    outline:none;
-    border-color:#176B45;
+    outline: none;
+    border-color: #176B45;
 }
 
-.required { color:#D9534F; }
+.required { color: #D9534F; }
 
 .modal-footer {
-    display:flex;
-    justify-content:flex-end;
-    gap:9px;
-    padding:16px 23px;
-    background:#FAFCFB;
-    border-top:1px solid #E8EEE9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 16px 23px;
+    background: #FAFCFB;
+    border-top: 1px solid #E8EEE9;
 }
 
-.btn-cancel,.btn-save {
-    padding:10px 16px;
-    border-radius:7px;
-    font-size:11px;
-    font-weight:600;
-    cursor:pointer;
+.btn-cancel, .btn-save {
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .btn-cancel {
-    background:white;
-    border:1px solid #DCE5DF;
-    color:#647168;
+    background: white;
+    border: 1px solid #DCE5DF;
+    color: #647168;
 }
 
 .btn-save {
-    background:#176B45;
-    border:0;
-    color:white;
+    background: #176B45;
+    border: 0;
+    color: white;
 }
 
 @media(max-width:1100px) {
-    .filter-form { grid-template-columns:repeat(2,1fr); }
-    .stats-grid { grid-template-columns:repeat(2,1fr); }
+    .filter-form { grid-template-columns: repeat(2,1fr); }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
 }
 
 @media(max-width:650px) {
-    .stats-grid,.filter-form,.modal-grid {
-        grid-template-columns:1fr;
+    .stats-grid, .filter-form, .modal-grid {
+        grid-template-columns: 1fr;
     }
-    .modal-field.full { grid-column:auto; }
+
+    .modal-field.full { grid-column: auto; }
+
     .pagination-container {
-        align-items:flex-start;
-        flex-direction:column;
+        align-items: flex-start;
+        flex-direction: column;
     }
+}
+.btn-supprimer {
+    background: #FDECEC;
+    color: #C03939;
+    border: 1px solid #F5D0D0;
+}
+
+.btn-supprimer:hover {
+    background: #C03939;
+    color: white;
 }
 </style>
 {% endblock %}
@@ -455,7 +481,6 @@
 {% block content %}
 
 {% with role=user_role %}
-
 <div class="courrier-page">
 
     <!-- EN-TÊTE -->
@@ -464,12 +489,14 @@
         <div>
             <h1>Gestion des courriers</h1>
             <p class="subtitle">
-                {% if role == "TRESORIER" %}
+                {% if role == "TRESORIER" or role == "TG" %}
                     Supervision générale des courriers, affectations et traitements.
                 {% elif role == "ACCUEIL" %}
                     Enregistrement et suivi administratif des courriers.
                 {% elif role == "AGENT" %}
                     Gestion de vos courriers affectés et suivi des traitements.
+                {% else %}
+                    Suivi des courriers.
                 {% endif %}
             </p>
         </div>
@@ -487,22 +514,22 @@
     <div class="stats-grid">
         <div class="stats-card">
             <span>Courriers visibles</span>
-            <h2>{{ statistiques.total }}</h2>
+            <h2>{{ statistiques.total|default:0 }}</h2>
         </div>
 
         <div class="stats-card">
             <span>En cours de traitement</span>
-            <h2>{{ statistiques.en_cours }}</h2>
+            <h2>{{ statistiques.en_cours|default:0 }}</h2>
         </div>
 
         <div class="stats-card">
             <span>En attente de clôture</span>
-            <h2>{{ statistiques.attente_cloture }}</h2>
+            <h2>{{ statistiques.attente_cloture|default:0 }}</h2>
         </div>
 
         <div class="stats-card">
             <span>Clôturés / Archivés</span>
-            <h2>{{ statistiques.clotures|add:statistiques.archive }}</h2>
+            <h2>{{ statistiques.cloture|default:0|add:statistiques.archive|default:0 }}</h2>
         </div>
     </div>
 
@@ -510,16 +537,17 @@
 
     <section class="filters">
         <form method="GET" class="filter-form">
+
             <div class="field">
-                <label>Recherche</label>
-                <input type="text" name="recherche"
+                <label for="recherche">Recherche</label>
+                <input type="text" id="recherche" name="recherche"
                        placeholder="Référence, objet, expéditeur..."
-                       value="{{ recherche }}">
+                       value="{{ recherche|default:'' }}">
             </div>
 
             <div class="field">
-                <label>Type</label>
-                <select name="type">
+                <label for="type">Type</label>
+                <select name="type" id="type">
                     <option value="">Tous les types</option>
                     <option value="ENTRANT" {% if type_filtre == "ENTRANT" %}selected{% endif %}>Entrant</option>
                     <option value="SORTANT" {% if type_filtre == "SORTANT" %}selected{% endif %}>Sortant</option>
@@ -528,8 +556,8 @@
             </div>
 
             <div class="field">
-                <label>Priorité</label>
-                <select name="priorite">
+                <label for="priorite">Priorité</label>
+                <select name="priorite" id="priorite">
                     <option value="">Toutes</option>
                     <option value="FAIBLE" {% if priorite_filtre == "FAIBLE" %}selected{% endif %}>Faible</option>
                     <option value="NORMALE" {% if priorite_filtre == "NORMALE" %}selected{% endif %}>Normale</option>
@@ -538,8 +566,8 @@
             </div>
 
             <div class="field">
-                <label>Statut</label>
-                <select name="statut">
+                <label for="statut">Statut</label>
+                <select name="statut" id="statut">
                     <option value="">Tous les statuts</option>
                     <option value="ENREGISTRE" {% if statut_filtre == "ENREGISTRE" %}selected{% endif %}>Enregistré</option>
                     <option value="AFFECTE" {% if statut_filtre == "AFFECTE" %}selected{% endif %}>Affecté</option>
@@ -562,15 +590,17 @@
 
         <div class="table-header">
             <h3>
-                {% if role == "TRESORIER" %}
+                {% if role == "TRESORIER" or role == "TG" %}
                     Tous les courriers
                 {% elif role == "ACCUEIL" %}
                     Mes courriers enregistrés
-                {% else %}
+                {% elif role == "AGENT" %}
                     Mes courriers affectés
+                {% else %}
+                    Courriers
                 {% endif %}
             </h3>
-            <span>{{ total_resultats }} résultat(s)</span>
+            <span>{{ total_resultats|default:0 }} résultat(s)</span>
         </div>
 
         <div class="table-scroll">
@@ -583,7 +613,7 @@
                         <th>EXPÉDITEUR</th>
                         <th>DATE</th>
                         <th>PRIORITÉ</th>
-                        {% if role == "TRESORIER" or role == "AGENT" %}
+                        {% if role == "TRESORIER" or role == "TG" or role == "AGENT" %}
                         <th>AGENT AFFECTÉ</th>
                         {% endif %}
                         <th>STATUT</th>
@@ -625,7 +655,7 @@
                             {% endif %}
                         </td>
 
-                        {% if role == "TRESORIER" or role == "AGENT" %}
+                        {% if role == "TRESORIER" or role == "TG" or role == "AGENT" %}
                         <td>
                             {% if courrier.agent_actuel %}
                                 {{ courrier.agent_actuel.nom }}
@@ -665,10 +695,28 @@
                                    class="btn-action btn-details">
                                     <i class="fas fa-eye"></i> Voir
                                 </a>
-
+                                {% if user_role == "TRESORIER" %}
+                                <form method="POST"
+                                      action="{% url 'courriers:liste' %}"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer ce courrier ?');">
+                                
+                                    {% csrf_token %}
+                                
+                                    <input type="hidden" name="action" value="supprimer">
+                                
+                                    <input type="hidden"
+                                           name="courrier_id"
+                                           value="{{ courrier.pk }}">
+                                
+                                    <button type="submit" class="btn-action btn-supprimer">
+                                        <i class="fas fa-trash-alt"></i>
+                                        Supprimer
+                                    </button>
+                                </form>
+                                {% endif %}
                                 <!-- TRÉSORIER -->
 
-                                {% if role == "TRESORIER" %}
+                                {% if role == "TRESORIER" or role == "TG" %}
 
                                     {% if courrier.transmission_tg_statut == "EN_ATTENTE" %}
                                     <form method="POST" action="{% url 'courriers:liste' %}">
@@ -683,33 +731,33 @@
 
                                     {% if courrier.recu_par_tg and not courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" %}
                                     <button type="button" class="btn-action btn-affecter"
-                                            onclick="ouvrirAffectation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirAffectation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         Affecter
                                     </button>
                                     {% endif %}
 
                                     {% if courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" and courrier.statut != "EN_ATTENTE_CLOTURE" %}
                                     <button type="button" class="btn-action btn-affecter"
-                                            onclick="ouvrirAffectation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirAffectation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         Réaffecter
                                     </button>
                                     {% endif %}
 
                                     {% if courrier.statut == "EN_ATTENTE_CLOTURE" %}
                                     <button type="button" class="btn-action btn-valider"
-                                            onclick="ouvrirDecision('{{ courrier.id }}','{{ courrier.reference|escapejs }}','valider_cloture')">
+                                            onclick="ouvrirDecision('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}','valider_cloture')">
                                         Valider clôture
                                     </button>
 
                                     <button type="button" class="btn-action btn-refuser"
-                                            onclick="ouvrirDecision('{{ courrier.id }}','{{ courrier.reference|escapejs }}','refuser_cloture')">
+                                            onclick="ouvrirDecision('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}','refuser_cloture')">
                                         Refuser
                                     </button>
                                     {% endif %}
 
                                     {% if courrier.statut == "CLOTURE" %}
                                     <button type="button" class="btn-action btn-archiver"
-                                            onclick="ouvrirArchivage('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirArchivage('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         Archiver
                                     </button>
                                     {% endif %}
@@ -747,7 +795,7 @@
 
                                     {% if courrier.statut == "EN_COURS" %}
                                     <button type="button" class="btn-action btn-observation"
-                                            onclick="ouvrirObservation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirObservation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         <i class="fas fa-comment"></i> Observation
                                     </button>
 
@@ -765,12 +813,12 @@
 
                                     {% if courrier.statut == "TRAITE" %}
                                     <button type="button" class="btn-action btn-cloture"
-                                            onclick="ouvrirDemandeCloture('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirDemandeCloture('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         <i class="fas fa-paper-plane"></i> Demander clôture
                                     </button>
 
                                     <button type="button" class="btn-action btn-observation"
-                                            onclick="ouvrirObservation('{{ courrier.id }}','{{ courrier.reference|escapejs }}')">
+                                            onclick="ouvrirObservation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
                                         Observation
                                     </button>
                                     {% endif %}
@@ -783,7 +831,7 @@
 
                 {% empty %}
                     <tr>
-                        <td colspan="9">
+                        <td colspan="{% if role == 'TRESORIER' or role == 'TG' or role == 'AGENT' %}9{% else %}8{% endif %}">
                             <div class="empty">
                                 <div class="empty-icon">✉</div>
                                 <h3>Aucun courrier trouvé</h3>
@@ -798,7 +846,7 @@
 
         <!-- PAGINATION -->
 
-        {% if page_obj.paginator.num_pages > 1 %}
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
         <div class="pagination-container">
 
             <div class="pagination-info">
@@ -809,6 +857,7 @@
             <div class="pagination-buttons">
                 {% if page_obj.has_previous %}
                 <a href="?page=1&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">« Première</a>
+
                 <a href="?page={{ page_obj.previous_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">‹ Précédent</a>
                 {% endif %}
 
@@ -816,6 +865,7 @@
 
                 {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Suivant ›</a>
+
                 <a href="?page={{ page_obj.paginator.num_pages }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Dernière »</a>
                 {% endif %}
             </div>
@@ -829,12 +879,14 @@
     {% if role == "ACCUEIL" %}
     <div class="modal-overlay" id="modalCreation">
         <div class="modal-box">
+
             <div class="modal-header">
                 <div>
                     <h2>Nouveau courrier</h2>
                     <p>Enregistrer un courrier dans OPTresor.</p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalCreation')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalCreation')">×</button>
             </div>
 
             <div class="modal-body">
@@ -843,6 +895,7 @@
                     <input type="hidden" name="action" value="creer">
 
                     <div class="modal-grid">
+
                         <div class="modal-field">
                             <label>Type de courrier <span class="required">*</span></label>
                             <select name="type" id="typeCourrier" required>
@@ -864,7 +917,8 @@
 
                         <div class="modal-field">
                             <label>Expéditeur</label>
-                            <input type="text" name="expediteur_externe" placeholder="Nom de l'expéditeur">
+                            <input type="text" name="expediteur_externe"
+                                   placeholder="Nom de l'expéditeur">
                         </div>
 
                         <div class="modal-field">
@@ -874,7 +928,8 @@
 
                         <div class="modal-field full" id="blocDestinataire" style="display:none;">
                             <label>Destinataire <span class="required">*</span></label>
-                            <input type="text" name="destinataire_externe" id="destinataireExterne">
+                            <input type="text" name="destinataire_externe"
+                                   id="destinataireExterne">
                         </div>
 
                         <div class="modal-field full" id="blocExpedition" style="display:none;">
@@ -890,32 +945,40 @@
 
                         <div class="modal-field full">
                             <label>Objet du courrier <span class="required">*</span></label>
-                            <textarea name="objet" required placeholder="Décrire l'objet du courrier..."></textarea>
+                            <textarea name="objet" required
+                                      placeholder="Décrire l'objet du courrier..."></textarea>
                         </div>
+
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalCreation')">Annuler</button>
-                <button type="submit" form="formCreation" class="btn-save">Enregistrer</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalCreation')">Annuler</button>
+                <button type="submit" form="formCreation" class="btn-save">
+                    Enregistrer
+                </button>
             </div>
+
         </div>
     </div>
     {% endif %}
 
     <!-- MODALES TRÉSORIER -->
 
-    {% if role == "TRESORIER" %}
+    {% if role == "TRESORIER" or role == "TG" %}
 
     <div class="modal-overlay" id="modalAffectation">
         <div class="modal-box" style="max-width:480px;">
+
             <div class="modal-header">
                 <div>
                     <h2>Affecter un courrier</h2>
                     <p id="referenceAffectation"></p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalAffectation')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalAffectation')">×</button>
             </div>
 
             <div class="modal-body">
@@ -929,7 +992,9 @@
                         <select name="agent_affecte" required>
                             <option value="">Sélectionner un agent</option>
                             {% for agent in agents %}
-                            <option value="{{ agent.id }}">{{ agent.nom }} {{ agent.prenom|default:"" }}</option>
+                            <option value="{{ agent.id }}">
+                                {{ agent.nom }} {{ agent.prenom|default:"" }}
+                            </option>
                             {% endfor %}
                         </select>
                     </div>
@@ -937,20 +1002,26 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalAffectation')">Annuler</button>
-                <button type="submit" form="formAffectation" class="btn-save">Confirmer</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalAffectation')">Annuler</button>
+                <button type="submit" form="formAffectation" class="btn-save">
+                    Confirmer
+                </button>
             </div>
+
         </div>
     </div>
 
     <div class="modal-overlay" id="modalDecision">
         <div class="modal-box" style="max-width:480px;">
+
             <div class="modal-header">
                 <div>
                     <h2 id="titreDecision">Décision de clôture</h2>
                     <p id="referenceDecision"></p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalDecision')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalDecision')">×</button>
             </div>
 
             <div class="modal-body">
@@ -961,26 +1032,33 @@
 
                     <div class="modal-field" id="blocMotifRefus" style="display:none;">
                         <label>Motif du refus <span class="required">*</span></label>
-                        <textarea name="motif" id="motifDecision" placeholder="Expliquer la raison du refus..."></textarea>
+                        <textarea name="motif" id="motifDecision"
+                                  placeholder="Expliquer la raison du refus..."></textarea>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalDecision')">Annuler</button>
-                <button type="submit" form="formDecision" class="btn-save">Confirmer</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalDecision')">Annuler</button>
+                <button type="submit" form="formDecision" class="btn-save">
+                    Confirmer
+                </button>
             </div>
+
         </div>
     </div>
 
     <div class="modal-overlay" id="modalArchivage">
         <div class="modal-box" style="max-width:480px;">
+
             <div class="modal-header">
                 <div>
                     <h2>Archiver un courrier</h2>
                     <p id="referenceArchivage"></p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalArchivage')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalArchivage')">×</button>
             </div>
 
             <div class="modal-body">
@@ -992,7 +1070,8 @@
                     <div class="modal-grid">
                         <div class="modal-field full">
                             <label>Emplacement d'archive <span class="required">*</span></label>
-                            <input type="text" name="emplacement" required placeholder="Ex : Armoire A, Rayon 2...">
+                            <input type="text" name="emplacement" required
+                                   placeholder="Ex : Armoire A, Rayon 2...">
                         </div>
 
                         <div class="modal-field full">
@@ -1004,9 +1083,13 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalArchivage')">Annuler</button>
-                <button type="submit" form="formArchivage" class="btn-save">Confirmer l'archivage</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalArchivage')">Annuler</button>
+                <button type="submit" form="formArchivage" class="btn-save">
+                    Confirmer l'archivage
+                </button>
             </div>
+
         </div>
     </div>
 
@@ -1018,12 +1101,14 @@
 
     <div class="modal-overlay" id="modalObservation">
         <div class="modal-box" style="max-width:480px;">
+
             <div class="modal-header">
                 <div>
                     <h2>Ajouter une observation</h2>
                     <p id="referenceObservation"></p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalObservation')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalObservation')">×</button>
             </div>
 
             <div class="modal-body">
@@ -1034,26 +1119,33 @@
 
                     <div class="modal-field">
                         <label>Observation</label>
-                        <textarea name="observation" required placeholder="Décrire l'avancement du traitement..."></textarea>
+                        <textarea name="observation" required
+                                  placeholder="Décrire l'avancement du traitement..."></textarea>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalObservation')">Annuler</button>
-                <button type="submit" form="formObservation" class="btn-save">Enregistrer</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalObservation')">Annuler</button>
+                <button type="submit" form="formObservation" class="btn-save">
+                    Enregistrer
+                </button>
             </div>
+
         </div>
     </div>
 
     <div class="modal-overlay" id="modalDemandeCloture">
         <div class="modal-box" style="max-width:480px;">
+
             <div class="modal-header">
                 <div>
                     <h2>Demande de clôture</h2>
                     <p id="referenceCloture"></p>
                 </div>
-                <button type="button" class="modal-close" onclick="fermerModal('modalDemandeCloture')">×</button>
+                <button type="button" class="modal-close"
+                        onclick="fermerModal('modalDemandeCloture')">×</button>
             </div>
 
             <div class="modal-body">
@@ -1064,15 +1156,20 @@
 
                     <div class="modal-field">
                         <label>Commentaire de clôture</label>
-                        <textarea name="motif" placeholder="Décrire le travail réalisé et les éléments terminés..."></textarea>
+                        <textarea name="motif"
+                                  placeholder="Décrire le travail réalisé et les éléments terminés..."></textarea>
                     </div>
                 </form>
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn-cancel" onclick="fermerModal('modalDemandeCloture')">Annuler</button>
-                <button type="submit" form="formDemandeCloture" class="btn-save">Envoyer la demande</button>
+                <button type="button" class="btn-cancel"
+                        onclick="fermerModal('modalDemandeCloture')">Annuler</button>
+                <button type="submit" form="formDemandeCloture" class="btn-save">
+                    Envoyer la demande
+                </button>
             </div>
+
         </div>
     </div>
 
@@ -1088,6 +1185,7 @@
 function ouvrirModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
+
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
 }
@@ -1095,23 +1193,36 @@ function ouvrirModal(id) {
 function fermerModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
+
     modal.classList.remove("active");
-    document.body.style.overflow = "";
+
+    if (!document.querySelector(".modal-overlay.active")) {
+        document.body.style.overflow = "";
+    }
 }
 
 function ouvrirAffectation(id, reference) {
-    document.getElementById("courrierAffectation").value = id;
-    document.getElementById("referenceAffectation").textContent =
-        "Courrier " + reference + " — Sélectionner un agent.";
+    const champ = document.getElementById("courrierAffectation");
+    const texte = document.getElementById("referenceAffectation");
+
+    if (!champ || !texte) return;
+
+    champ.value = id;
+    texte.textContent = "Courrier " + reference + " — Sélectionner un agent.";
+
     ouvrirModal("modalAffectation");
 }
 
 function ouvrirDecision(id, reference, action) {
-    document.getElementById("courrierDecision").value = id;
-    document.getElementById("actionDecision").value = action;
-
+    const courrier = document.getElementById("courrierDecision");
+    const actionChamp = document.getElementById("actionDecision");
     const motif = document.getElementById("motifDecision");
     const bloc = document.getElementById("blocMotifRefus");
+
+    if (!courrier || !actionChamp || !motif || !bloc) return;
+
+    courrier.value = id;
+    actionChamp.value = action;
 
     if (action === "refuser_cloture") {
         document.getElementById("titreDecision").textContent = "Refuser la clôture";
@@ -1134,6 +1245,7 @@ function ouvrirArchivage(id, reference) {
     document.getElementById("courrierArchivage").value = id;
     document.getElementById("referenceArchivage").textContent =
         "Courrier " + reference;
+
     ouvrirModal("modalArchivage");
 }
 
@@ -1141,6 +1253,7 @@ function ouvrirObservation(id, reference) {
     document.getElementById("courrierObservation").value = id;
     document.getElementById("referenceObservation").textContent =
         "Courrier " + reference;
+
     ouvrirModal("modalObservation");
 }
 
@@ -1148,20 +1261,22 @@ function ouvrirDemandeCloture(id, reference) {
     document.getElementById("courrierCloture").value = id;
     document.getElementById("referenceCloture").textContent =
         "Courrier " + reference;
+
     ouvrirModal("modalDemandeCloture");
 }
 
-// Champs conditionnels pour le courrier sortant.
+/* Champs conditionnels pour le courrier sortant */
+
 const typeCourrier = document.getElementById("typeCourrier");
 
 if (typeCourrier) {
-    typeCourrier.addEventListener("change", function() {
-        const sortant = this.value === "SORTANT";
+    const blocDestinataire = document.getElementById("blocDestinataire");
+    const blocExpedition = document.getElementById("blocExpedition");
+    const destinataire = document.getElementById("destinataireExterne");
+    const expedition = document.getElementById("modeExpedition");
 
-        const blocDestinataire = document.getElementById("blocDestinataire");
-        const blocExpedition = document.getElementById("blocExpedition");
-        const destinataire = document.getElementById("destinataireExterne");
-        const expedition = document.getElementById("modeExpedition");
+    function actualiserTypeCourrier() {
+        const sortant = typeCourrier.value === "SORTANT";
 
         blocDestinataire.style.display = sortant ? "flex" : "none";
         blocExpedition.style.display = sortant ? "flex" : "none";
@@ -1173,10 +1288,14 @@ if (typeCourrier) {
             destinataire.value = "";
             expedition.value = "";
         }
-    });
+    }
+
+    typeCourrier.addEventListener("change", actualiserTypeCourrier);
+    actualiserTypeCourrier();
 }
 
-// Fermeture en cliquant sur le fond.
+/* Fermeture en cliquant sur le fond */
+
 document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     modal.addEventListener("click", function(event) {
         if (event.target === modal) {
@@ -1185,7 +1304,8 @@ document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     });
 });
 
-// Fermeture avec Échap.
+/* Fermeture avec Échap */
+
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
         document.querySelectorAll(".modal-overlay.active").forEach(function(modal) {
@@ -1195,5 +1315,6 @@ document.addEventListener("keydown", function(event) {
 });
 </script>
 
+</div>
 {% endwith %}
 {% endblock %}

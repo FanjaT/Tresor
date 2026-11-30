@@ -629,16 +629,16 @@
 
             {% if request.user.is_superuser or role == "TG" or role == "TRESORIER" %}
 
-            <a href="{% url 'core:module' 'archivages' %}"
-               class="menu-item {% if request.resolver_match.kwargs.module == 'archivages' %}active{% endif %}">
+            <a href="{% url 'courriers:archives' %}"
+   class="menu-item {% if request.resolver_match.url_name == 'archives' %}active{% endif %}">
 
-                <span class="menu-icon">
-                    <i class="fa-solid fa-box-archive"></i>
-                </span>
+    <span class="menu-icon">
+        <i class="fa-solid fa-box-archive"></i>
+    </span>
 
-                <span class="menu-text">Archives</span>
+    <span class="menu-text">Archives</span>
 
-            </a>
+</a>
 
             {% endif %}
 
@@ -689,16 +689,16 @@
 
             <!-- HISTORIQUE : TOUS LES ROLES -->
 
-            <a href="{% url 'core:module' 'historique' %}"
-               class="menu-item {% if request.resolver_match.kwargs.module == 'historique' %}active{% endif %}">
+            <a href="{% url 'courriers:historiques' %}"
+   class="menu-item {% if request.resolver_match.url_name == 'historiques' %}active{% endif %}">
 
-                <span class="menu-icon">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                </span>
+    <span class="menu-icon">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+    </span>
 
-                <span class="menu-text">Historique des activités</span>
+    <span class="menu-text">Historique des activités</span>
 
-            </a>
+</a>
 
         </nav>
 

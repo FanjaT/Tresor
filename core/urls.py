@@ -1,16 +1,10 @@
+
 from django.urls import path
 from . import views
 
 app_name = "core"
 
 urlpatterns = [
-
-    # Modules
-    path(
-        "<str:module>/",
-        views.module_view,
-        name="module"
-    ),
 
     # Demande de clôture
     path(
@@ -37,5 +31,38 @@ urlpatterns = [
         "notifications/compteur/",
         views.compteur_notifications,
         name="compteur_notifications"
+    ),
+
+    path(
+        "notifications/<int:notification_id>/supprimer/",
+        views.supprimer_notification,
+        name="supprimer_notification"
+    ),
+
+    # Archives
+    path(
+        "archives/",
+        views.liste_archives,
+        name="archives"
+    ),
+
+    # Transmissions
+    path(
+        "transmissions/<int:id>/supprimer/",
+        views.supprimer_transmission,
+        name="supprimer_transmission"
+    ),
+
+    path(
+        "transmissions/<int:id>/modifier/",
+        views.modifier_transmission,
+        name="modifier_transmission"
+    ),
+
+    # Modules (toujours à la fin)
+    path(
+        "<str:module>/",
+        views.module_view,
+        name="module"
     ),
 ]

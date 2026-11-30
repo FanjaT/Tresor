@@ -285,6 +285,31 @@
         align-items: flex-start;
     }
 }
+/* ACTIONS DU TABLEAU */
+.actions-cell {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.delete-transmission-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #fff;
+    border: 1px solid #efcccc;
+    color: #c0392b;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.delete-transmission-btn:hover {
+    background: #fff0ef;
+    border-color: #c0392b;
+}
+
 </style>
 {% endblock %}
 
@@ -467,6 +492,7 @@
                         <th>Date transmission</th>
                         <th>Date réception</th>
                         <th>Statut</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -519,13 +545,51 @@
                                 {% endif %}
                             {% endwith %}
                         </td>
+                        <td class="actions-cell">
 
+                            {% if role == "TRESORIER" %}
+                        
+                                <!-- MODIFIER -->
+                                <a href="{% url 'core:modifier_transmission' transmission.pk %}"
+                                   class="btn-edit"
+                                   title="Modifier cette transmission">
+                        
+                                    <i class="fas fa-pen-to-square"></i>
+                                    Modifier
+                        
+                                </a>
+                        
+                                <!-- SUPPRIMER -->
+                                <form method="POST"
+                                      action="{% url 'core:supprimer_transmission' transmission.pk %}"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette transmission ?');"
+                                      style="display:inline;">
+                        
+                                    {% csrf_token %}
+                        
+                                    <button type="submit" class="delete-transmission-btn">
+                                        <i class="fas fa-trash-alt"></i>
+                                        Supprimer
+                                    </button>
+                        
+                                </form>
+                        
+                            {% else %}
+                        
+                                <span class="muted">Aucune action disponible</span>
+                        
+                            {% endif %}
+                        
+                        </td>
+                        
+                        </td>
+                        
                     </tr>
 
                     {% empty %}
 
                     <tr>
-                        <td colspan="7" class="empty-message">
+                        <td colspan="8" class="empty-message">
                             <i class="fas fa-inbox"></i>
                             <br>
                             Aucune transmission trouvée.

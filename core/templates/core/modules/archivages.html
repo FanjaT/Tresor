@@ -1,474 +1,509 @@
- 
+
 {% extends 'base.html' %}
-{% load static %}
 
 {% block title %}OPTresor | Archives{% endblock %}
 {% block breadcrumb %}Archives des courriers{% endblock %}
 
 {% block extra_css %}
 <style>
-.archives-page {
-    padding: 10px;
-    color: #263A2E;
+.archive-page {
+    width: 100%;
+    color: #26382F;
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
-.page-header {
+.archive-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.archive-header h1 {
+    margin: 0 0 5px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.archive-header p {
+    margin: 0;
+    color: #829087;
+    font-size: 13px;
+}
+
+.archive-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #e6ece8;
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.stat-card span {
+    display: block;
+    color: #829087;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.stat-card strong {
+    font-size: 25px;
+    color: #168653;
+}
+
+.archive-panel {
+    background: #fff;
+    border: 1px solid #e6ece8;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+.archive-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.archive-filters label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.archive-filters input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #dce5df;
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.archive-filters input:focus {
+    outline: none;
+    border-color: #168653;
+}
+
+.btn-filter,
+.btn-reset {
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.btn-filter {
+    background: #168653;
+    color: white;
+}
+
+.btn-filter:hover {
+    background: #116b41;
+}
+
+.btn-reset {
+    background: #eef2ef;
+    color: #34483b;
+}
+
+.btn-reset:hover {
+    background: #e0e8e2;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.archive-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+.archive-table th {
+    background: #f4f7f5;
+    color: #526359;
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.archive-table td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #edf1ee;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.archive-table tbody tr:hover {
+    background: #fafcfb;
+}
+
+.reference {
+    font-weight: 700;
+    color: #168653;
+    white-space: nowrap;
+}
+
+.badge-archive {
+    display: inline-block;
+    padding: 5px 9px;
+    background: #e8f5ed;
+    color: #168653;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px 15px !important;
+    color: #829087;
+}
+
+.empty-state i {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 10px;
+    color: #aab8ae;
+}
+
+.archive-pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 20px;
-}
-
-.page-header h1 {
-    color: #143C2B;
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0 0 5px;
-}
-
-.page-header p {
-    color: #829087;
-    font-size: 13px;
-    margin: 0;
-}
-
-.archive-count {
-    color: #168653;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.archives-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 25px;
-    margin-bottom: 20px;
-}
-
-.archive-stat {
-    font-size: 13px;
-    color: #52645A;
-}
-
-.archive-stat strong {
-    color: #143C2B;
-    font-size: 18px;
-    margin-left: 5px;
-}
-
-.archives-container {
-    background: white;
-    border: 1px solid #E4EBE6;
-    border-radius: 10px;
-    padding: 18px;
-}
-
-.archives-section-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #143C2B;
-    margin: 0 0 15px;
-}
-
-.archives-filter {
-    display: grid;
-    grid-template-columns: minmax(180px, 1fr) minmax(140px, 180px) minmax(140px, 180px) auto auto;
-    gap: 9px;
-    margin-bottom: 18px;
-}
-
-.archives-filter input {
-    width: 100%;
-    min-height: 38px;
-    padding: 8px 10px;
-    border: 1px solid #DCE5DF;
-    border-radius: 6px;
-    font-size: 12px;
-    color: #263A2E;
-    outline: none;
-}
-
-.archives-filter input:focus {
-    border-color: #168653;
-}
-
-.archive-btn {
-    min-height: 38px;
-    padding: 8px 13px;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.archive-btn-primary {
-    background: #168653;
-    color: white;
-}
-
-.archive-btn-primary:hover {
-    background: #116B42;
-    color: white;
-}
-
-.archive-btn-reset {
-    background: #F1F5F2;
-    color: #52645A;
-    border-color: #DCE5DF;
-}
-
-.archive-btn-reset:hover {
-    background: #E5ECE7;
-    color: #263A2E;
-}
-
-.archives-table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.archives-table {
-    width: 100%;
-    min-width: 950px;
-    border-collapse: collapse;
-}
-
-.archives-table thead th {
-    background: #F2F7F4;
-    color: #365545;
-    padding: 12px 10px;
-    font-size: 11px;
-    font-weight: 700;
-    text-align: left;
-    white-space: nowrap;
-}
-
-.archives-table tbody td {
-    padding: 12px 10px;
-    border-bottom: 1px solid #EDF1EE;
-    font-size: 12px;
-    color: #52645A;
-    vertical-align: middle;
-}
-
-.archives-table tbody tr:hover {
-    background: #F8FBF9;
-}
-
-.archive-reference {
-    color: #168653;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.archive-subject {
-    color: #263A2E;
-    font-weight: 600;
-}
-
-.archive-type {
-    display: inline-block;
-    padding: 4px 8px;
-    background: #EEF2FF;
-    color: #4F46E5;
-    border-radius: 5px;
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.archive-date {
-    white-space: nowrap;
-}
-
-.archive-status {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 5px;
-    background: #E8F5ED;
-    color: #168653;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.archives-empty {
-    text-align: center;
-    padding: 35px 15px !important;
-    color: #829087 !important;
-}
-
-.archives-empty i {
-    display: block;
-    font-size: 25px;
-    color: #168653;
-    margin-bottom: 10px;
-}
-
-.archives-empty strong {
-    display: block;
-    color: #263A2E;
-    margin-bottom: 5px;
-}
-
-.archives-pagination {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
     margin-top: 18px;
-}
-
-.archives-pagination-info {
-    color: #829087;
     font-size: 12px;
 }
 
-.archives-pagination-links {
+.pagination-links {
     display: flex;
-    gap: 5px;
+    gap: 6px;
+    flex-wrap: wrap;
 }
 
-.archive-page-link {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 9px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #DCE5DF;
+.pagination-links a,
+.pagination-links span {
+    padding: 7px 11px;
+    border: 1px solid #e0e8e2;
     border-radius: 5px;
-    color: #52645A;
-    background: white;
     text-decoration: none;
-    font-size: 12px;
+    color: #34483b;
 }
 
-.archive-page-link:hover,
-.archive-page-link.active {
+.pagination-links a:hover {
+    background: #e8f5ed;
+    color: #168653;
+}
+
+.pagination-links .current {
     background: #168653;
     color: white;
     border-color: #168653;
 }
 
-@media(max-width: 900px) {
-    .archives-filter {
-        grid-template-columns: 1fr 1fr;
+@media(max-width: 1100px) {
+    .archive-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .archive-filters > div:first-child {
+        grid-column: 1 / -1;
     }
 }
 
-@media(max-width: 600px) {
-    .archives-page {
-        padding: 5px;
-    }
-
-    .archives-container {
-        padding: 12px;
-    }
-
-    .archives-filter {
+@media(max-width: 550px) {
+    .archive-stats {
         grid-template-columns: 1fr;
     }
 
-    .archive-btn {
-        width: 100%;
+    .archive-filters {
+        grid-template-columns: 1fr;
     }
 
-    .archives-pagination {
-        align-items: flex-start;
+    .archive-filters > div:first-child {
+        grid-column: auto;
+    }
+
+    .archive-filters button,
+    .archive-filters a {
+        width: 100%;
+        box-sizing: border-box;
     }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="archives-page">
+<div class="archive-page">
 
-    <div class="page-header">
+    <!-- EN-TETE -->
+    <div class="archive-header">
         <div>
             <h1>Archives des courriers</h1>
-            <p>Consulter et rechercher les courriers archivés.</p>
-        </div>
-
-        <div class="archive-count">
-            <i class="fas fa-archive"></i>
-            {{ total_archives|default:0 }} courrier(s) archivé(s)
+            <p>Consultez les courriers clôturés et archivés.</p>
         </div>
     </div>
 
-    <div class="archives-stats">
-        <div class="archive-stat">
-            Total des archives :
+    <!-- STATISTIQUES -->
+    <div class="archive-stats">
+
+        <div class="stat-card">
+            <span>Nombre total d'archives</span>
             <strong>{{ total_archives|default:0 }}</strong>
         </div>
 
-        <div class="archive-stat">
-            Archives du mois :
+        <div class="stat-card">
+            <span>Archives de ce mois</span>
             <strong>{{ archives_mois|default:0 }}</strong>
         </div>
+
     </div>
 
-    <div class="archives-container">
+    <!-- FILTRES -->
+    <div class="archive-panel">
 
-        <h2 class="archives-section-title">
-            <i class="fas fa-list-ul"></i>
-            Liste des courriers archivés
-        </h2>
+        <form method="GET" class="archive-filters">
 
-        <form method="GET" class="archives-filter">
+            <div>
+                <label for="q">Rechercher</label>
+                <input
+                    type="text"
+                    id="q"
+                    name="q"
+                    placeholder="Référence, objet, emplacement..."
+                    value="{{ recherche|default:'' }}"
+                >
+            </div>
 
-            <input
-                type="text"
-                name="q"
-                placeholder="Référence ou objet..."
-                value="{{ request.GET.q|default:'' }}">
+            <div>
+                <label for="date_debut">Date de début</label>
+                <input
+                    type="date"
+                    id="date_debut"
+                    name="date_debut"
+                    value="{{ date_debut|default:'' }}"
+                >
+            </div>
 
-            <input
-                type="date"
-                name="date_debut"
-                aria-label="Date de début"
-                value="{{ request.GET.date_debut|default:'' }}">
+            <div>
+                <label for="date_fin">Date de fin</label>
+                <input
+                    type="date"
+                    id="date_fin"
+                    name="date_fin"
+                    value="{{ date_fin|default:'' }}"
+                >
+            </div>
 
-            <input
-                type="date"
-                name="date_fin"
-                aria-label="Date de fin"
-                value="{{ request.GET.date_fin|default:'' }}">
-
-            <button type="submit" class="archive-btn archive-btn-primary">
+            <button type="submit" class="btn-filter">
                 <i class="fas fa-search"></i>
                 Rechercher
             </button>
 
-            <a href="{% url 'core:module' 'archives' %}"
-               class="archive-btn archive-btn-reset">
-                <i class="fas fa-redo"></i>
+            <a href="{% url 'courriers:archives' %}" class="btn-reset">
+                <i class="fas fa-rotate-left"></i>
                 Réinitialiser
             </a>
 
         </form>
 
-        <div class="archives-table-wrapper">
-            <table class="archives-table">
+    </div>
+
+    <!-- TABLEAU DES ARCHIVES -->
+    <div class="archive-panel">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+
+            <h3 style="font-size:15px;margin:0;">
+                Liste des archives
+            </h3>
+
+            <span style="font-size:12px;color:#829087;">
+                {{ total_resultats|default:0 }} résultat(s)
+            </span>
+
+        </div>
+
+        <div class="table-container">
+
+            <table class="archive-table">
 
                 <thead>
                     <tr>
-                        <th>Référence</th>
-                        <th>Objet du courrier</th>
+                        <th>N°</th>
+                        <th>Référence archive</th>
+                        <th>Référence courrier</th>
+                        <th>Objet</th>
                         <th>Type</th>
                         <th>Service</th>
-                        <th>Date du courrier</th>
-                        <th>Date d'archivage</th>
+                        <th>Emplacement</th>
+                        <th>Date enregistrement</th>
+                        <th>Date archivage</th>
+                        <th>Observation</th>
                         <th>Statut</th>
                     </tr>
                 </thead>
 
                 <tbody>
+
                     {% for archive in archives %}
+
                     <tr>
-                        <td>
-                            <span class="archive-reference">
-                                {{ archive.courrier.reference }}
-                            </span>
-                        </td>
 
                         <td>
-                            <span class="archive-subject">
-                                {{ archive.courrier.objet|default:"Sans objet" }}
-                            </span>
+                            {{ forloop.counter0|add:page_obj.start_index }}
+                        </td>
+
+                        <td class="reference">
+                            {{ archive.reference_archive|default:"Non renseignée" }}
                         </td>
 
                         <td>
-                            <span class="archive-type">
-                                {{ archive.courrier.get_type_display|default:archive.courrier.type|default:"-" }}
-                            </span>
+                            {{ archive.courrier.reference|default:"-" }}
                         </td>
 
                         <td>
-                            {{ archive.courrier.service.nom|default:"-" }}
-                        </td>
-
-                        <td class="archive-date">
-                            {{ archive.courrier.date_enregistrement|date:"d/m/Y" }}
-                        </td>
-
-                        <td class="archive-date">
-                            {{ archive.date_archivage|date:"d/m/Y" }}
+                            {{ archive.courrier.objet|default:"-" }}
                         </td>
 
                         <td>
-                            <span class="archive-status">
-                                <i class="fas fa-check-circle"></i>
+                            {{ archive.courrier.type|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if archive.courrier.service %}
+                                {{ archive.courrier.service.nom }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ archive.emplacement|default:"-" }}
+                        </td>
+
+                        <td>
+                            {% if archive.courrier.date_enregistrement %}
+                                {{ archive.courrier.date_enregistrement|date:"d/m/Y" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if archive.date_archivage %}
+                                {{ archive.date_archivage|date:"d/m/Y" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ archive.observation|default:"-"|truncatechars:60 }}
+                        </td>
+
+                        <td>
+                            <span class="badge-archive">
+                                <i class="fas fa-box-archive"></i>
                                 Archivé
                             </span>
                         </td>
+
                     </tr>
 
                     {% empty %}
+
                     <tr>
-                        <td colspan="7" class="archives-empty">
-                            <i class="fas fa-archive"></i>
-                            <strong>Aucun courrier archivé</strong>
-                            Aucun courrier ne correspond aux critères de recherche.
+                        <td colspan="11" class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <strong>Aucune archive trouvée.</strong>
+                            <br>
+                            Les courriers archivés apparaîtront ici.
                         </td>
                     </tr>
+
                     {% endfor %}
+
                 </tbody>
 
             </table>
+
         </div>
 
-        {% if page_obj %}
-        <div class="archives-pagination">
+        <!-- PAGINATION -->
+        {% if page_obj.paginator.num_pages > 1 %}
 
-            <div class="archives-pagination-info">
-                Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
-                — {{ page_obj.paginator.count }} archive(s)
-            </div>
+        <div class="archive-pagination">
 
-            <div class="archives-pagination-links">
+            <span>
+                Affichage de {{ page_obj.start_index }}
+                à {{ page_obj.end_index }}
+                sur {{ total_resultats }} résultat(s)
+            </span>
+
+            <div class="pagination-links">
 
                 {% if page_obj.has_previous %}
-                    <a class="archive-page-link"
-                       href="?page=1&q={{ request.GET.q|urlencode }}&date_debut={{ request.GET.date_debut|urlencode }}&date_fin={{ request.GET.date_fin|urlencode }}">
-                        <i class="fas fa-angle-double-left"></i>
+
+                    <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page=1">
+                        Première
                     </a>
 
-                    <a class="archive-page-link"
-                       href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}&date_debut={{ request.GET.date_debut|urlencode }}&date_fin={{ request.GET.date_fin|urlencode }}">
-                        <i class="fas fa-angle-left"></i>
+                    <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.previous_page_number }}">
+                        Précédente
                     </a>
+
                 {% endif %}
 
-                <span class="archive-page-link active">
+                <span class="current">
                     {{ page_obj.number }}
                 </span>
 
                 {% if page_obj.has_next %}
-                    <a class="archive-page-link"
-                       href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}&date_debut={{ request.GET.date_debut|urlencode }}&date_fin={{ request.GET.date_fin|urlencode }}">
-                        <i class="fas fa-angle-right"></i>
+
+                    <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.next_page_number }}">
+                        Suivante
                     </a>
 
-                    <a class="archive-page-link"
-                       href="?page={{ page_obj.paginator.num_pages }}&q={{ request.GET.q|urlencode }}&date_debut={{ request.GET.date_debut|urlencode }}&date_fin={{ request.GET.date_fin|urlencode }}">
-                        <i class="fas fa-angle-double-right"></i>
+                    <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                        Dernière
                     </a>
+
                 {% endif %}
 
             </div>
+
         </div>
+
         {% endif %}
 
     </div>
+
 </div>
 {% endblock %}

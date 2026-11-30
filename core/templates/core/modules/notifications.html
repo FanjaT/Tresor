@@ -13,7 +13,6 @@
     font-size: 13px;
 }
 
-/* HEADER */
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -45,7 +44,6 @@
     border-radius: 5px;
 }
 
-/* SECTION */
 .section-header {
     display: flex;
     justify-content: space-between;
@@ -67,7 +65,6 @@
     font-size: 12px;
 }
 
-/* NOTIFICATION */
 .notification-item {
     display: flex;
     align-items: center;
@@ -124,29 +121,54 @@
 }
 
 .notification-action {
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.notification-action form {
+    margin: 0;
+}
+
+.read-btn,
+.delete-btn {
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
 }
 
 .read-btn {
     background: white;
     border: 1px solid #dce5df;
     color: #176b45;
-    padding: 7px 10px;
-    border-radius: 5px;
-    font-size: 11px;
-    cursor: pointer;
 }
 
 .read-btn:hover {
     background: #edf5ef;
 }
 
+.delete-btn {
+    background: #fff;
+    border: 1px solid #f0cccc;
+    color: #c0392b;
+}
+
+.delete-btn:hover {
+    background: #fff0ef;
+    border-color: #c0392b;
+}
+
 .read-status {
     color: #849188;
     font-size: 11px;
+    margin-right: 5px;
 }
 
-/* EMPTY */
 .empty-message {
     text-align: center;
     background: white;
@@ -167,8 +189,7 @@
     margin-bottom: 5px;
 }
 
-/* RESPONSIVE */
-@media(max-width: 600px) {
+@media(max-width: 700px) {
     .notification-item {
         flex-wrap: wrap;
         align-items: flex-start;
@@ -181,17 +202,15 @@
 
     .notification-action {
         width: 100%;
-        text-align: right;
+        justify-content: flex-end;
     }
 }
 </style>
 {% endblock %}
 
-
 {% block content %}
 <div class="notifications-page">
 
-    <!-- HEADER -->
     <div class="page-header">
         <div>
             <h2><i class="fas fa-bell"></i> Notifications</h2>
@@ -205,16 +224,10 @@
         </div>
     </div>
 
-
-    <!-- LISTE -->
     <div class="section-header">
         <h3>Historique des notifications</h3>
-
-        <span>
-            {{ notifications|length }} élément(s)
-        </span>
+        <span>{{ notifications|length }} élément(s)</span>
     </div>
-
 
     {% if notifications %}
 
@@ -222,9 +235,7 @@
 
             <div class="notification-item {% if not notification.lue %}unread{% endif %}">
 
-                <!-- ICONE -->
                 <div class="notification-icon">
-
                     {% if notification.type == "AFFECTATION" %}
                         <i class="fas fa-thumbtack"></i>
                     {% elif notification.type == "TRANSMISSION" %}
@@ -236,11 +247,8 @@
                     {% else %}
                         <i class="fas fa-bell"></i>
                     {% endif %}
-
                 </div>
 
-
-                <!-- CONTENU -->
                 <div class="notification-content">
 
                     <p class="notification-message">
@@ -248,7 +256,6 @@
                     </p>
 
                     <div class="notification-meta">
-
                         <span>
                             <i class="far fa-clock"></i>
                             {{ notification.date_creation|date:"d/m/Y à H:i" }}
@@ -260,35 +267,41 @@
                                 {{ notification.courrier.reference }}
                             </span>
                         {% endif %}
-
                     </div>
 
                 </div>
 
-
-                <!-- ACTION -->
                 <div class="notification-action">
 
                     {% if not notification.lue %}
-
                         <form method="POST"
                               action="{% url 'core:marquer_notification_lue' notification.pk %}">
                             {% csrf_token %}
-
                             <button type="submit" class="read-btn">
                                 <i class="fas fa-check"></i>
                                 Marquer comme lue
                             </button>
                         </form>
-
                     {% else %}
-
                         <span class="read-status">
                             <i class="fas fa-check-circle"></i>
                             Déjà lue
                         </span>
-
                     {% endif %}
+
+                    <!-- SUPPRIMER -->
+                    <form method="POST"
+                          action="{% url 'core:supprimer_notification' notification.pk %}"
+                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette notification ?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="delete-btn">
+                            <i class="fas fa-trash-alt"></i>
+                            Supprimer
+                        </button>
+
+                    </form>
 
                 </div>
 

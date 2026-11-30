@@ -1,4 +1,4 @@
-
+from django.views.decorators.http import require_http_methods
 from django.shortcuts import (
     render,
     redirect,
@@ -16,7 +16,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-
+from django.utils.dateparse import parse_date
 from core.models import (
     Affectation,
     Courrier,
@@ -26,6 +26,7 @@ from core.models import (
     Notification,
     DemandeCloture,
     Historique,
+    Archive,
 )
 
 
@@ -932,12 +933,10 @@ def marquer_notification_lue(request, notification_id):
     )
 
     if not utilisateur_metier:
-
         messages.error(
             request,
             "Utilisateur métier introuvable."
         )
-
         return redirect("login")
 
     notification = get_object_or_404(
@@ -962,6 +961,43 @@ def marquer_notification_lue(request, notification_id):
         module="notifications"
     )
 
+
+# ============================================================
+# SUPPRIMER UNE NOTIFICATION
+# ============================================================
+
+@login_required
+@require_POST
+def supprimer_notification(request, notification_id):
+
+    utilisateur_metier, role_utilisateur = (
+        obtenir_utilisateur_metier(request)
+    )
+
+    if not utilisateur_metier:
+        messages.error(
+            request,
+            "Utilisateur métier introuvable."
+        )
+        return redirect("login")
+
+    notification = get_object_or_404(
+        Notification,
+        pk=notification_id,
+        utilisateur=utilisateur_metier
+    )
+
+    notification.delete()
+
+    messages.success(
+        request,
+        "Notification supprimée avec succès."
+    )
+
+    return redirect(
+        "core:module",
+        module="notifications"
+    )
 
 # ============================================================
 # ANCIENNE ROUTE DES NOTIFICATIONS
@@ -991,6 +1027,97 @@ def liste_transmissions(request):
     )
 
 
+@login_required
+@require_POST
+def supprimer_transmission(request, id):
+    # Vérifier le rôle de l'utilisateur connecté
+    role = request.session.get('role')
+
+    if role != 'TG':
+        messages.error(
+            request,
+            "Vous n'avez pas l'autorisation de supprimer cette transmission."
+        )
+        return redirect('core:module', module='transmissions')
+
+    transmission = get_object_or_404(Transmission, id=id)
+
+    try:
+        transmission.delete()
+
+        messages.success(
+            request,
+            "La transmission a été supprimée avec succès."
+        )
+
+    except Exception:
+        messages.error(
+            request,
+            "Impossible de supprimer cette transmission."
+        )
+
+    return redirect('core:module', module='transmissions')
+
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def modifier_transmission(request, id):
+
+    role = request.session.get('role')
+
+    if role != 'TG':
+        messages.error(
+            request,
+            "Vous n'avez pas l'autorisation de modifier cette transmission."
+        )
+        return redirect('core:module', module='transmissions')
+
+    transmission = get_object_or_404(Transmission, id=id)
+
+    if request.method == 'POST':
+        destinataire_id = request.POST.get('destinataire')
+        statut = request.POST.get('statut')
+        observation = request.POST.get('observation', '').strip()
+
+        destinataire = get_object_or_404(
+            Utilisateur,
+            id=destinataire_id,
+            actif=True
+        )
+
+        if not statut:
+            messages.error(request, "Veuillez sélectionner un statut.")
+            return redirect(
+                'core:modifier_transmission',
+                id=transmission.id
+            )
+
+        transmission.destinataire = destinataire
+        transmission.statut = statut
+        transmission.observation = observation
+
+        transmission.save()
+
+        messages.success(
+            request,
+            "La transmission a été modifiée avec succès."
+        )
+
+        return redirect('core:module', module='transmissions')
+
+    utilisateurs = Utilisateur.objects.filter(actif=True)
+
+    context = {
+        'transmission': transmission,
+        'utilisateurs': utilisateurs,
+    }
+
+    return render(
+        request,
+        'core/modifier_transmission.html',
+        context
+    )
 # ============================================================
 # COMPTEUR DES NOTIFICATIONS NON LUES
 # ============================================================
@@ -1015,3 +1142,86 @@ def compteur_notifications(request):
     return JsonResponse({
         "nombre": nombre
     })
+# ============================================================
+# LISTE DES ARCHIVES
+# ============================================================
+
+@login_required
+def liste_archives(request):
+
+    # 1. Récupération des archives
+    archives_base = Archive.objects.select_related(
+        "courrier",
+        "courrier__service"
+    ).order_by(
+        "-date_archivage",
+        "-id"
+    )
+
+    archives = archives_base
+
+    # 2. Paramètres de recherche
+    recherche = request.GET.get("q", "").strip()
+    date_debut = request.GET.get("date_debut", "").strip()
+    date_fin = request.GET.get("date_fin", "").strip()
+
+    # 3. Recherche
+    if recherche:
+        archives = archives.filter(
+            Q(reference_archive__icontains=recherche)
+            | Q(courrier__reference__icontains=recherche)
+            | Q(courrier__objet__icontains=recherche)
+            | Q(emplacement__icontains=recherche)
+        )
+
+    # 4. Filtrage par dates
+    debut = parse_date(date_debut) if date_debut else None
+    fin = parse_date(date_fin) if date_fin else None
+
+    if debut:
+        archives = archives.filter(
+            date_archivage__gte=debut
+        )
+
+    if fin:
+        archives = archives.filter(
+            date_archivage__lte=fin
+        )
+
+    # 5. Statistiques générales
+    aujourd_hui = timezone.localdate()
+
+    total_archives = archives_base.count()
+
+    archives_mois = archives_base.filter(
+        date_archivage__year=aujourd_hui.year,
+        date_archivage__month=aujourd_hui.month
+    ).count()
+    total_resultats = archives.count()
+    # 6. Pagination
+    paginator = Paginator(archives, 10)
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    # 7. Contexte
+    context = {
+        "archives": page_obj.object_list,
+        "page_obj": page_obj,
+        "paginator": paginator,
+
+        "total_archives": total_archives,
+        "archives_mois": archives_mois,
+
+        "recherche": recherche,
+        "date_debut": date_debut,
+        "date_fin": date_fin,
+        "total_resultats": total_resultats,
+    }
+
+    return render(
+        request,
+        "core/modules/archivages.html",
+        context
+    )

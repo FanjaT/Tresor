@@ -1,16 +1,14 @@
-# courriers/views.py
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction, connection
-from django.db.models import Q, Count
+from django.db.models import Q
 from django.utils import timezone
 from django.http import HttpResponseForbidden
-
+from django.utils.dateparse import parse_date
 from accounts.models import UserProfile
-
+from django.db.models.deletion import ProtectedError
 from core.models import (
     Utilisateur,
     Courrier,
@@ -39,38 +37,36 @@ STATUT_EN_ATTENTE_CLOTURE = "EN_ATTENTE_CLOTURE"
 STATUT_CLOTURE = "CLOTURE"
 STATUT_ARCHIVE = "ARCHIVE"
 
+TRANSMISSION_EN_ATTENTE = "EN_ATTENTE"
+TRANSMISSION_RECU = "RECU"
+
 DECISION_EN_ATTENTE = "EN_ATTENTE"
 DECISION_VALIDEE = "VALIDEE"
 DECISION_REFUSEE = "REFUSEE"
 
 
 # ============================================================
-# OUTILS UTILISATEUR ET RÔLES
+# UTILISATEUR ET RÔLES
 # ============================================================
 
 def obtenir_utilisateur_metier(request):
     """
-    Récupère l'utilisateur métier correspondant au compte Django.
-
-    Le rôle TG du profil Django correspond au rôle TRESORIER
-    dans la table Utilisateur.
+    Récupère l'utilisateur correspondant au compte Django.
     """
 
     if not request.user.is_authenticated:
         return None
 
-    utilisateur = Utilisateur.objects.filter(
+    return Utilisateur.objects.filter(
         username=request.user.username,
         actif=True
     ).first()
-
-    return utilisateur
 
 
 def obtenir_role(request):
     """
     Récupère le rôle depuis UserProfile.
-    Si le profil n'est pas disponible, utilise le rôle métier.
+    TG et TRESORIER sont traités comme le même rôle.
     """
 
     if not request.user.is_authenticated:
@@ -83,10 +79,7 @@ def obtenir_role(request):
     if profil:
         role = profil.role
 
-        if role == "TG":
-            return ROLE_TRESORIER
-
-        if role == "TRESORIER":
+        if role in ["TG", "TRESORIER"]:
             return ROLE_TRESORIER
 
         if role == "ACCUEIL":
@@ -98,16 +91,15 @@ def obtenir_role(request):
     utilisateur = obtenir_utilisateur_metier(request)
 
     if utilisateur:
+        if utilisateur.role in ["TG", "TRESORIER"]:
+            return ROLE_TRESORIER
+
         return utilisateur.role
 
     return None
 
 
 def utilisateur_obligatoire(request):
-    """
-    Retourne l'utilisateur métier ou None.
-    """
-
     utilisateur = obtenir_utilisateur_metier(request)
 
     if not utilisateur:
@@ -119,18 +111,6 @@ def utilisateur_obligatoire(request):
     return utilisateur
 
 
-def est_tresorier(request):
-    return obtenir_role(request) == ROLE_TRESORIER
-
-
-def est_accueil(request):
-    return obtenir_role(request) == ROLE_ACCUEIL
-
-
-def est_agent(request):
-    return obtenir_role(request) == ROLE_AGENT
-
-
 def acces_interdit(request):
     messages.error(
         request,
@@ -139,12 +119,8 @@ def acces_interdit(request):
     return redirect("courriers:liste")
 
 
-def redirection_liste():
-    return redirect("courriers:liste")
-
-
 # ============================================================
-# HISTORIQUE ET NOTIFICATIONS
+# HISTORIQUE
 # ============================================================
 
 def enregistrer_historique(
@@ -154,10 +130,6 @@ def enregistrer_historique(
     ancienne_valeur=None,
     nouvelle_valeur=None
 ):
-    """
-    Enregistre une action dans la table Historique.
-    """
-
     Historique.objects.create(
         courrier=courrier,
         utilisateur=utilisateur,
@@ -168,16 +140,16 @@ def enregistrer_historique(
     )
 
 
+# ============================================================
+# NOTIFICATIONS
+# ============================================================
+
 def notifier(
     utilisateur,
     message,
     courrier=None,
     type_notification=None
 ):
-    """
-    Crée une notification pour un utilisateur.
-    """
-
     if not utilisateur:
         return
 
@@ -191,14 +163,13 @@ def notifier(
     )
 
 
-def notifier_tresoriers(message, courrier=None, type_notification=None):
-    """
-    Envoie une notification à tous les utilisateurs métier
-    ayant le rôle TRESORIER.
-    """
-
+def notifier_tresoriers(
+    message,
+    courrier=None,
+    type_notification=None
+):
     tresoriers = Utilisateur.objects.filter(
-        role=ROLE_TRESORIER,
+        role__in=["TG", "TRESORIER"],
         actif=True
     )
 
@@ -212,80 +183,40 @@ def notifier_tresoriers(message, courrier=None, type_notification=None):
 
 
 # ============================================================
-# CONTRÔLE D'ACCÈS AUX COURRIERS
-# ============================================================
-
-def courrier_accessible(courrier, utilisateur, role):
-    """
-    Vérifie si l'utilisateur a le droit de consulter le courrier.
-    """
-
-    if not utilisateur:
-        return False
-
-    if role == ROLE_TRESORIER:
-        return True
-
-    if role == ROLE_ACCUEIL:
-        return courrier.enregistre_par_id == utilisateur.id
-
-    if role == ROLE_AGENT:
-        affectation = Affectation.objects.filter(
-            courrier=courrier,
-            agent=utilisateur
-        ).first()
-
-        return affectation is not None
-
-    return False
-
-
-def obtenir_courriers_role(utilisateur, role):
-    """
-    Retourne les courriers accessibles selon le rôle.
-    """
-
-    courriers = Courrier.objects.all()
-
-    if role == ROLE_TRESORIER:
-        return courriers
-
-    if role == ROLE_ACCUEIL:
-        return courriers.filter(
-            enregistre_par=utilisateur
-        )
-
-    if role == ROLE_AGENT:
-        return courriers.filter(
-            affectation__agent=utilisateur
-        )
-
-    return Courrier.objects.none()
-
-
-# ============================================================
-# TRANSMISSION D'UN COURRIER
+# TRANSMISSIONS
 # ============================================================
 
 def transmettre_courrier(
     courrier,
     expediteur,
     destinataire,
-    observation=None
+    observation=""
 ):
-    """
-    Crée une transmission entre deux utilisateurs métier.
-    """
-
+    # 1. Créer la transmission
     transmission = Transmission.objects.create(
         courrier=courrier,
         expediteur=expediteur,
         destinataire=destinataire,
         date_transmission=timezone.now(),
-        statut="ENVOYE",
+        statut=TRANSMISSION_EN_ATTENTE,
         observation=observation
     )
 
+    # 2. Enregistrer l'action dans l'historique
+    enregistrer_historique(
+        courrier=courrier,
+        utilisateur=expediteur,
+        action="TRANSMISSION DU COURRIER",
+        ancienne_valeur=None,
+        nouvelle_valeur=(
+            f"Courrier transmis à "
+            f"{destinataire.prenom or ''} {destinataire.nom}. "
+            f"Statut : {TRANSMISSION_EN_ATTENTE}. "
+            f"Observation : {observation or 'Aucune'}."
+        )
+    )
+
+    # 3. Envoyer une notification au destinataire
     notifier(
         utilisateur=destinataire,
         courrier=courrier,
@@ -295,57 +226,90 @@ def transmettre_courrier(
         type_notification="TRANSMISSION"
     )
 
+    # 4. Retourner la transmission créée
     return transmission
+# ============================================================
+# ACCÈS AUX COURRIERS SELON LE RÔLE
+# ============================================================
+
+def obtenir_courriers_role(utilisateur, role):
+
+    if role == ROLE_TRESORIER:
+        return Courrier.objects.all()
+
+    if role == ROLE_ACCUEIL:
+        return Courrier.objects.filter(
+            enregistre_par=utilisateur
+        )
+
+    if role == ROLE_AGENT:
+        return Courrier.objects.filter(
+            affectation__agent=utilisateur
+        )
+
+    return Courrier.objects.none()
+
+
+def courrier_accessible(courrier, utilisateur, role):
+
+    if role == ROLE_TRESORIER:
+        return True
+
+    if role == ROLE_ACCUEIL:
+        return courrier.enregistre_par_id == utilisateur.id
+
+    if role == ROLE_AGENT:
+        return Affectation.objects.filter(
+            courrier=courrier,
+            agent=utilisateur
+        ).exists()
+
+    return False
 
 
 # ============================================================
-# DONNÉES COMPLÉMENTAIRES POUR L'AFFICHAGE
+# PRÉPARATION DES DONNÉES POUR LE TABLEAU
 # ============================================================
 
 def preparer_courriers_affichage(courriers):
-    """
-    Ajoute aux courriers les informations utiles aux templates :
-    agent actuel, demande de clôture, archive et transmissions.
-    """
 
     for courrier in courriers:
 
-        affectation_active = Affectation.objects.filter(
+        affectation = Affectation.objects.filter(
             courrier=courrier,
             date_fin__isnull=True
-        ).select_related("agent").first()
+        ).select_related(
+            "agent"
+        ).first()
+
+        courrier.affectation_active = affectation
 
         courrier.agent_actuel = (
-            affectation_active.agent
-            if affectation_active
+            affectation.agent
+            if affectation
             else None
         )
 
-        courrier.affectation_active = affectation_active
-
-        courrier.demande_cloture = DemandeCloture.objects.filter(
-            courrier=courrier
-        ).select_related(
-            "demandeur",
-            "valideur"
-        ).first()
-
-        courrier.archive = Archive.objects.filter(
-            courrier=courrier
-        ).first()
-
+        # Dernière transmission destinée au Trésorier
         courrier.transmission_tg = Transmission.objects.filter(
             courrier=courrier,
-            destinataire__role=ROLE_TRESORIER
-        ).order_by("-date_transmission").first()
+            destinataire__role__in=["TG", "TRESORIER"]
+        ).select_related(
+            "destinataire"
+        ).order_by(
+            "-date_transmission"
+        ).first()
 
+        # Dernière transmission destinée à l'agent actuellement affecté
         courrier.transmission_agent = None
 
-        if affectation_active:
+        if affectation:
             courrier.transmission_agent = Transmission.objects.filter(
                 courrier=courrier,
-                destinataire=affectation_active.agent
-            ).order_by("-date_transmission").first()
+                destinataire=affectation.agent
+            ).order_by(
+                "-date_transmission"
+            ).first()
 
         courrier.transmission_tg_statut = (
             courrier.transmission_tg.statut
@@ -361,19 +325,27 @@ def preparer_courriers_affichage(courriers):
 
         courrier.recu_par_tg = (
             courrier.transmission_tg is not None
-            and courrier.transmission_tg.statut == "RECU"
+            and courrier.transmission_tg.statut == TRANSMISSION_RECU
         )
 
         courrier.recu_par_agent = (
             courrier.transmission_agent is not None
-            and courrier.transmission_agent.statut == "RECU"
+            and courrier.transmission_agent.statut == TRANSMISSION_RECU
         )
+
+        courrier.demande_cloture = DemandeCloture.objects.filter(
+            courrier=courrier
+        ).first()
+
+        courrier.archive = Archive.objects.filter(
+            courrier=courrier
+        ).first()
 
     return courriers
 
 
 # ============================================================
-# LISTE PRINCIPALE DES COURRIERS
+# VUE PRINCIPALE : LISTE DES COURRIERS
 # ============================================================
 
 @login_required
@@ -391,17 +363,15 @@ def liste_courriers(request):
         ROLE_ACCUEIL,
         ROLE_AGENT
     ]:
-        return HttpResponseForbidden(
-            "Accès non autorisé."
-        )
+        return HttpResponseForbidden("Accès non autorisé.")
 
     # ========================================================
-    # TRAITEMENT DES FORMULAIRES POST
+    # TRAITEMENT DES ACTIONS POST
     # ========================================================
 
     if request.method == "POST":
 
-        action = request.POST.get("action")
+        action = request.POST.get("action", "").strip()
 
         # ----------------------------------------------------
         # 1. CRÉER UN COURRIER : ACCUEIL
@@ -412,9 +382,9 @@ def liste_courriers(request):
             if role != ROLE_ACCUEIL:
                 return acces_interdit(request)
 
-            reference = None
-
             try:
+                reference = None
+
                 with connection.cursor() as cursor:
                     cursor.execute(
                         "SELECT generer_reference(%s)",
@@ -430,7 +400,7 @@ def liste_courriers(request):
                         request,
                         "Impossible de générer la référence du courrier."
                     )
-                    return redirection_liste()
+                    return redirect("courriers:liste")
 
                 with transaction.atomic():
 
@@ -442,9 +412,7 @@ def liste_courriers(request):
                             "description",
                             ""
                         ).strip(),
-                        date_courrier=request.POST.get(
-                            "date_courrier"
-                        ) or timezone.localdate(),
+                        date_courrier=request.POST.get("date_courrier"),
                         date_enregistrement=timezone.now(),
                         priorite=request.POST.get(
                             "priorite",
@@ -469,25 +437,24 @@ def liste_courriers(request):
                     )
 
                     enregistrer_historique(
-                        courrier=courrier,
-                        utilisateur=utilisateur,
-                        action="ENREGISTREMENT",
-                        ancienne_valeur=None,
-                        nouvelle_valeur=STATUT_ENREGISTRE
+                        courrier,
+                        utilisateur,
+                        "ENREGISTREMENT DU COURRIER",
+                        None,
+                        STATUT_ENREGISTRE
                     )
 
-                    # Transmission du courrier au Trésorier
                     tresorier = Utilisateur.objects.filter(
-                        role=ROLE_TRESORIER,
+                        role__in=["TG", "TRESORIER"],
                         actif=True
                     ).first()
 
                     if tresorier:
                         transmettre_courrier(
-                            courrier=courrier,
-                            expediteur=utilisateur,
-                            destinataire=tresorier,
-                            observation="Transmission initiale par l'accueil."
+                            courrier,
+                            utilisateur,
+                            tresorier,
+                            "Transmission initiale par l'accueil."
                         )
 
                 messages.success(
@@ -501,7 +468,58 @@ def liste_courriers(request):
                     f"Erreur lors de l'enregistrement : {erreur}"
                 )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
+                      # ----------------------------------------------------
+        # 2. SUPPRIMER UN COURRIER : TRESORIER UNIQUEMENT
+        # ----------------------------------------------------
+
+        elif action == "supprimer":
+
+            # Vérification du rôle
+            if role != ROLE_TRESORIER:
+                return acces_interdit(request)
+
+            courrier_id = request.POST.get("courrier_id", "").strip()
+
+            if not courrier_id:
+                messages.error(
+                    request,
+                    "Identifiant du courrier manquant."
+                )
+                return redirect("courriers:liste")
+
+            try:
+                with transaction.atomic():
+
+                    courrier = get_object_or_404(
+                        Courrier.objects.select_for_update(),
+                        pk=courrier_id
+                    )
+
+                    reference = courrier.reference
+
+                    courrier.delete()
+
+                messages.success(
+                    request,
+                    f"Le courrier {reference} a été supprimé avec succès."
+                )
+
+            except ProtectedError:
+                messages.error(
+                    request,
+                    "Impossible de supprimer ce courrier : "
+                    "il est encore lié à des transmissions, historiques "
+                    "ou autres données protégées."
+                )
+
+            except Exception as erreur:
+                messages.error(
+                    request,
+                    f"Erreur lors de la suppression : {str(erreur)}"
+                )
+
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 2. RÉCEPTION PAR LE TRÉSORIER
@@ -514,35 +532,39 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
-
-            ancienne_valeur = courrier.statut
 
             transmission = Transmission.objects.filter(
                 courrier=courrier,
-                destinataire=utilisateur
-            ).order_by("-date_transmission").first()
+                destinataire=utilisateur,
+                statut=TRANSMISSION_EN_ATTENTE
+            ).order_by(
+                "-date_transmission"
+            ).first()
 
             if not transmission:
                 messages.error(
                     request,
-                    "Aucune transmission ne vous est destinée."
+                    "Aucune transmission en attente ne vous est destinée."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
-            transmission.statut = "RECU"
+            transmission.statut = TRANSMISSION_RECU
             transmission.date_reception = timezone.now()
             transmission.save(
                 update_fields=["statut", "date_reception"]
             )
 
+            courrier.date_reception = timezone.now()
+            courrier.save(update_fields=["date_reception"])
+
             enregistrer_historique(
                 courrier,
                 utilisateur,
-                "RECEPTION PAR LE TRESORIER",
-                ancienne_valeur,
-                ancienne_valeur
+                "RÉCEPTION PAR LE TRÉSORIER",
+                courrier.statut,
+                courrier.statut
             )
 
             messages.success(
@@ -550,10 +572,10 @@ def liste_courriers(request):
                 "La réception du courrier a été confirmée."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
-        # 3. AFFECTER UN COURRIER À UN AGENT : TRÉSORIER
+        # 3. AFFECTER OU RÉAFFECTER UN COURRIER
         # ----------------------------------------------------
 
         elif action == "affecter":
@@ -563,33 +585,53 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
+            )
+
+            # Nom du champ réellement envoyé par liste.html
+            agent_id = request.POST.get(
+                "agent_affecte",
+                request.POST.get("agent_id")
             )
 
             agent = get_object_or_404(
                 Utilisateur,
-                id=request.POST.get("agent_id"),
+                pk=agent_id,
                 role=ROLE_AGENT,
                 actif=True
             )
+
+            observation = request.POST.get(
+                "observation",
+                ""
+            ).strip()
 
             ancienne_valeur = courrier.statut
 
             with transaction.atomic():
 
-                Affectation.objects.update_or_create(
-                    courrier=courrier,
-                    defaults={
-                        "agent": agent,
-                        "affecte_par": utilisateur,
-                        "date_affectation": timezone.now(),
-                        "date_fin": None,
-                        "observation": request.POST.get(
-                            "observation",
-                            ""
-                        ).strip()
-                    }
-                )
+                affectation = Affectation.objects.filter(
+                    courrier=courrier
+                ).first()
+
+                # Si une affectation existe, on la met à jour.
+                if affectation:
+                    affectation.agent = agent
+                    affectation.affecte_par = utilisateur
+                    affectation.date_affectation = timezone.now()
+                    affectation.date_fin = None
+                    affectation.observation = observation
+                    affectation.save()
+
+                else:
+                    Affectation.objects.create(
+                        courrier=courrier,
+                        agent=agent,
+                        affecte_par=utilisateur,
+                        date_affectation=timezone.now(),
+                        date_fin=None,
+                        observation=observation
+                    )
 
                 courrier.statut = STATUT_AFFECTE
                 courrier.date_modification = timezone.now()
@@ -601,13 +643,10 @@ def liste_courriers(request):
                 )
 
                 transmettre_courrier(
-                    courrier=courrier,
-                    expediteur=utilisateur,
-                    destinataire=agent,
-                    observation=request.POST.get(
-                        "observation",
-                        ""
-                    ).strip()
+                    courrier,
+                    utilisateur,
+                    agent,
+                    observation
                 )
 
                 enregistrer_historique(
@@ -620,10 +659,10 @@ def liste_courriers(request):
 
             messages.success(
                 request,
-                f"Le courrier a été affecté à {agent.prenom} {agent.nom}."
+                f"Le courrier a été affecté à {agent.nom} {agent.prenom}."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 4. RÉCEPTION PAR L'AGENT
@@ -636,7 +675,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             affectation = Affectation.objects.filter(
@@ -650,55 +689,162 @@ def liste_courriers(request):
                     request,
                     "Ce courrier ne vous est pas affecté."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             transmission = Transmission.objects.filter(
                 courrier=courrier,
-                destinataire=utilisateur
-            ).order_by("-date_transmission").first()
+                destinataire=utilisateur,
+                statut=TRANSMISSION_EN_ATTENTE
+            ).order_by(
+                "-date_transmission"
+            ).first()
 
             if not transmission:
                 messages.error(
                     request,
-                    "Aucune transmission n'a été trouvée."
+                    "Aucune transmission en attente n'a été trouvée."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
-            transmission.statut = "RECU"
+            # La réception ne démarre PAS automatiquement le traitement.
+            # Le bouton Traiter fera passer le courrier à EN_COURS.
+            transmission.statut = TRANSMISSION_RECU
             transmission.date_reception = timezone.now()
             transmission.save(
                 update_fields=["statut", "date_reception"]
             )
 
-            ancienne_valeur = courrier.statut
-
-            if courrier.statut == STATUT_AFFECTE:
-                courrier.statut = STATUT_EN_COURS
-                courrier.date_modification = timezone.now()
-                courrier.save(
-                    update_fields=[
-                        "statut",
-                        "date_modification"
-                    ]
-                )
-
             enregistrer_historique(
                 courrier,
                 utilisateur,
                 "RÉCEPTION PAR L'AGENT",
-                ancienne_valeur,
+                courrier.statut,
                 courrier.statut
+            )
+
+            notifier_tresoriers(
+                message=(
+                    f"L'agent {utilisateur.nom} {utilisateur.prenom} "
+                    f"a réceptionné le courrier {courrier.reference}."
+                ),
+                courrier=courrier,
+                type_notification="RECEPTION_AGENT"
             )
 
             messages.success(
                 request,
-                "Vous avez confirmé la réception du courrier."
+                "La réception du courrier a été confirmée. Vous pouvez maintenant commencer le traitement."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
-        # 5. AJOUTER UNE OBSERVATION : AGENT
+        # 5. CHANGER LE STATUT : TRAITER / TERMINER
+        # ----------------------------------------------------
+
+        elif action == "changer_statut":
+
+            if role != ROLE_AGENT:
+                return acces_interdit(request)
+
+            courrier = get_object_or_404(
+                Courrier,
+                pk=request.POST.get("courrier_id")
+            )
+
+            # Ton template utilise nouveau_statut
+            nouveau_statut = request.POST.get(
+                "nouveau_statut",
+                request.POST.get("statut", "")
+            ).strip()
+
+            affectation = Affectation.objects.filter(
+                courrier=courrier,
+                agent=utilisateur,
+                date_fin__isnull=True
+            ).first()
+
+            if not affectation:
+                messages.error(
+                    request,
+                    "Ce courrier ne vous est pas affecté."
+                )
+                return redirect("courriers:liste")
+
+            transitions_autorisees = {
+                STATUT_AFFECTE: [STATUT_EN_COURS],
+                STATUT_EN_COURS: [STATUT_TRAITE],
+            }
+
+            if nouveau_statut not in transitions_autorisees.get(
+                courrier.statut,
+                []
+            ):
+                messages.error(
+                    request,
+                    "Ce changement de statut n'est pas autorisé."
+                )
+                return redirect("courriers:liste")
+
+            # Pour démarrer le traitement, l'agent doit avoir réceptionné.
+            if nouveau_statut == STATUT_EN_COURS:
+
+                transmission_recue = Transmission.objects.filter(
+                    courrier=courrier,
+                    destinataire=utilisateur,
+                    statut=TRANSMISSION_RECU
+                ).exists()
+
+                if not transmission_recue:
+                    messages.error(
+                        request,
+                        "Vous devez réceptionner le courrier avant de le traiter."
+                    )
+                    return redirect("courriers:liste")
+
+            ancienne_valeur = courrier.statut
+
+            courrier.statut = nouveau_statut
+            courrier.date_modification = timezone.now()
+            courrier.save(
+                update_fields=[
+                    "statut",
+                    "date_modification"
+                ]
+            )
+
+            if nouveau_statut == STATUT_EN_COURS:
+                action_historique = "DÉBUT DU TRAITEMENT"
+            else:
+                action_historique = "FIN DU TRAITEMENT"
+
+            enregistrer_historique(
+                courrier,
+                utilisateur,
+                action_historique,
+                ancienne_valeur,
+                nouveau_statut
+            )
+
+            if nouveau_statut == STATUT_TRAITE:
+                notifier_tresoriers(
+                    message=(
+                        f"Le courrier {courrier.reference} "
+                        f"a été terminé par {utilisateur.nom} {utilisateur.prenom}."
+                    ),
+                    courrier=courrier,
+                    type_notification="COURRIER_TRAITE"
+                )
+
+            messages.success(
+                request,
+                "Le statut du courrier a été mis à jour."
+            )
+
+            return redirect("courriers:liste")
+
+        # ----------------------------------------------------
+        # 6. AJOUTER UNE OBSERVATION
         # ----------------------------------------------------
 
         elif action == "observation":
@@ -708,7 +854,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             affectation = Affectation.objects.filter(
@@ -720,9 +866,9 @@ def liste_courriers(request):
             if not affectation:
                 messages.error(
                     request,
-                    "Vous ne pouvez pas ajouter une observation à ce courrier."
+                    "Ce courrier ne vous est pas affecté."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             observation = request.POST.get(
                 "observation",
@@ -734,7 +880,7 @@ def liste_courriers(request):
                     request,
                     "Veuillez saisir une observation."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             ancienne_observation = affectation.observation or ""
 
@@ -754,84 +900,7 @@ def liste_courriers(request):
                 "Votre observation a été enregistrée."
             )
 
-            return redirection_liste()
-
-        # ----------------------------------------------------
-        # 6. CHANGER LE STATUT : AGENT
-        # ----------------------------------------------------
-
-        elif action == "changer_statut":
-
-            if role != ROLE_AGENT:
-                return acces_interdit(request)
-
-            courrier = get_object_or_404(
-                Courrier,
-                id=request.POST.get("courrier_id")
-            )
-
-            nouveau_statut = request.POST.get("statut")
-
-            affectation = Affectation.objects.filter(
-                courrier=courrier,
-                agent=utilisateur,
-                date_fin__isnull=True
-            ).first()
-
-            if not affectation:
-                messages.error(
-                    request,
-                    "Ce courrier ne vous est pas affecté."
-                )
-                return redirection_liste()
-
-            transitions_autorisees = {
-                STATUT_EN_COURS: [STATUT_TRAITE],
-            }
-
-            if nouveau_statut not in transitions_autorisees.get(
-                courrier.statut,
-                []
-            ):
-                messages.error(
-                    request,
-                    "Ce changement de statut n'est pas autorisé."
-                )
-                return redirection_liste()
-
-            ancienne_valeur = courrier.statut
-
-            courrier.statut = nouveau_statut
-            courrier.date_modification = timezone.now()
-            courrier.save(
-                update_fields=[
-                    "statut",
-                    "date_modification"
-                ]
-            )
-
-            enregistrer_historique(
-                courrier,
-                utilisateur,
-                "CHANGEMENT DE STATUT",
-                ancienne_valeur,
-                nouveau_statut
-            )
-
-            notifier_tresoriers(
-                message=(
-                    f"Le courrier {courrier.reference} a été traité par l'agent."
-                ),
-                courrier=courrier,
-                type_notification="COURRIER_TRAITE"
-            )
-
-            messages.success(
-                request,
-                "Le statut du courrier a été mis à jour."
-            )
-
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 7. DEMANDER LA CLÔTURE : AGENT
@@ -844,7 +913,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             affectation = Affectation.objects.filter(
@@ -856,32 +925,44 @@ def liste_courriers(request):
             if not affectation:
                 messages.error(
                     request,
-                    "Vous ne pouvez pas demander la clôture de ce courrier."
+                    "Ce courrier ne vous est pas affecté."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             if courrier.statut != STATUT_TRAITE:
                 messages.error(
                     request,
-                    "Le courrier doit être traité avant de demander sa clôture."
+                    "Le courrier doit être terminé avant de demander sa clôture."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             motif = request.POST.get("motif", "").strip()
 
             with transaction.atomic():
 
-                demande, created = DemandeCloture.objects.update_or_create(
-                    courrier=courrier,
-                    defaults={
-                        "demandeur": utilisateur,
-                        "valideur": None,
-                        "decision": DECISION_EN_ATTENTE,
-                        "date_demande": timezone.now(),
-                        "date_decision": None,
-                        "motif": motif
-                    }
-                )
+                demande = DemandeCloture.objects.filter(
+                    courrier=courrier
+                ).first()
+
+                if demande:
+                    demande.demandeur = utilisateur
+                    demande.valideur = None
+                    demande.decision = DECISION_EN_ATTENTE
+                    demande.date_demande = timezone.now()
+                    demande.date_decision = None
+                    demande.motif = motif
+                    demande.save()
+
+                else:
+                    DemandeCloture.objects.create(
+                        courrier=courrier,
+                        demandeur=utilisateur,
+                        valideur=None,
+                        decision=DECISION_EN_ATTENTE,
+                        date_demande=timezone.now(),
+                        date_decision=None,
+                        motif=motif
+                    )
 
                 ancienne_valeur = courrier.statut
 
@@ -904,7 +985,7 @@ def liste_courriers(request):
 
                 notifier_tresoriers(
                     message=(
-                        f"L'agent {utilisateur.prenom} {utilisateur.nom} "
+                        f"{utilisateur.nom} {utilisateur.prenom} "
                         f"demande la clôture du courrier {courrier.reference}."
                     ),
                     courrier=courrier,
@@ -916,7 +997,7 @@ def liste_courriers(request):
                 "Votre demande de clôture a été envoyée au Trésorier."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 8. VALIDER LA CLÔTURE : TRÉSORIER
@@ -929,7 +1010,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             demande = get_object_or_404(
@@ -942,14 +1023,14 @@ def liste_courriers(request):
                     request,
                     "Cette demande a déjà été traitée."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             if courrier.statut != STATUT_EN_ATTENTE_CLOTURE:
                 messages.error(
                     request,
                     "Ce courrier n'est pas en attente de clôture."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             with transaction.atomic():
 
@@ -966,9 +1047,7 @@ def liste_courriers(request):
                     ]
                 )
 
-                # IMPORTANT :
-                # La validation de clôture ne crée PAS d'archive.
-                # L'archivage sera une action séparée.
+                # La clôture est une étape distincte de l'archivage.
                 courrier.statut = STATUT_CLOTURE
                 courrier.date_modification = timezone.now()
                 courrier.save(
@@ -978,7 +1057,6 @@ def liste_courriers(request):
                     ]
                 )
 
-                # Terminer l'affectation active
                 affectation = Affectation.objects.filter(
                     courrier=courrier,
                     date_fin__isnull=True
@@ -1011,7 +1089,7 @@ def liste_courriers(request):
                 "La clôture a été validée. Le courrier peut maintenant être archivé."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 9. REFUSER LA CLÔTURE : TRÉSORIER
@@ -1024,7 +1102,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             demande = get_object_or_404(
@@ -1037,11 +1115,12 @@ def liste_courriers(request):
                     request,
                     "Cette demande a déjà été traitée."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
+            # Ton template envoie name="motif"
             motif_refus = request.POST.get(
-                "motif_refus",
-                ""
+                "motif",
+                request.POST.get("motif_refus", "")
             ).strip()
 
             if not motif_refus:
@@ -1049,7 +1128,7 @@ def liste_courriers(request):
                     request,
                     "Veuillez indiquer le motif du refus."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             with transaction.atomic():
 
@@ -1068,8 +1147,7 @@ def liste_courriers(request):
                     ]
                 )
 
-                # Le courrier retourne à TRAITE.
-                # L'agent pourra demander une nouvelle clôture.
+                # L'agent peut corriger le dossier et redemander la clôture.
                 courrier.statut = STATUT_TRAITE
                 courrier.date_modification = timezone.now()
                 courrier.save(
@@ -1103,7 +1181,7 @@ def liste_courriers(request):
                 "La demande de clôture a été refusée."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         # ----------------------------------------------------
         # 10. ARCHIVER UN COURRIER : TRÉSORIER
@@ -1116,7 +1194,7 @@ def liste_courriers(request):
 
             courrier = get_object_or_404(
                 Courrier,
-                id=request.POST.get("courrier_id")
+                pk=request.POST.get("courrier_id")
             )
 
             if courrier.statut != STATUT_CLOTURE:
@@ -1124,18 +1202,23 @@ def liste_courriers(request):
                     request,
                     "Seul un courrier clôturé peut être archivé."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             if Archive.objects.filter(courrier=courrier).exists():
                 messages.error(
                     request,
                     "Ce courrier est déjà archivé."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             emplacement = request.POST.get(
                 "emplacement",
                 ""
+            ).strip()
+
+            observation_archive = request.POST.get(
+                "observation_archive",
+                request.POST.get("observation", "")
             ).strip()
 
             reference_archive = request.POST.get(
@@ -1143,17 +1226,12 @@ def liste_courriers(request):
                 ""
             ).strip()
 
-            observation_archive = request.POST.get(
-                "observation",
-                ""
-            ).strip()
-
             if not emplacement:
                 messages.error(
                     request,
-                    "Veuillez indiquer l'emplacement physique du courrier."
+                    "Veuillez renseigner l'emplacement de l'archive."
                 )
-                return redirection_liste()
+                return redirect("courriers:liste")
 
             with transaction.atomic():
 
@@ -1191,14 +1269,14 @@ def liste_courriers(request):
                 f"Le courrier {courrier.reference} a été archivé."
             )
 
-            return redirection_liste()
+            return redirect("courriers:liste")
 
         else:
             messages.error(
                 request,
                 "Action non reconnue."
             )
-            return redirection_liste()
+            return redirect("courriers:liste")
 
     # ========================================================
     # AFFICHAGE GET
@@ -1210,13 +1288,18 @@ def liste_courriers(request):
     ).select_related(
         "service",
         "enregistre_par"
-    ).order_by("-date_enregistrement")
+    ).order_by(
+        "-date_enregistrement"
+    )
 
     # --------------------------------------------------------
     # RECHERCHE
     # --------------------------------------------------------
 
-    recherche = request.GET.get("q", "").strip()
+    recherche = request.GET.get(
+        "recherche",
+        ""
+    ).strip()
 
     if recherche:
         courriers = courriers.filter(
@@ -1228,29 +1311,52 @@ def liste_courriers(request):
         )
 
     # --------------------------------------------------------
-    # FILTRE PAR STATUT
+    # FILTRE TYPE
     # --------------------------------------------------------
 
-    filtre_statut = request.GET.get("statut", "").strip()
+    type_filtre = request.GET.get(
+        "type",
+        ""
+    ).strip()
 
-    if filtre_statut:
+    if type_filtre:
         courriers = courriers.filter(
-            statut=filtre_statut
+            type=type_filtre
         )
 
     # --------------------------------------------------------
-    # FILTRE PAR TYPE
+    # FILTRE PRIORITÉ
     # --------------------------------------------------------
 
-    filtre_type = request.GET.get("type", "").strip()
+    priorite_filtre = request.GET.get(
+        "priorite",
+        ""
+    ).strip()
 
-    if filtre_type:
+    if priorite_filtre:
         courriers = courriers.filter(
-            type=filtre_type
+            priorite=priorite_filtre
         )
 
     # --------------------------------------------------------
-    # STATISTIQUES SELON LE RÔLE
+    # FILTRE STATUT
+    # --------------------------------------------------------
+
+    statut_filtre = request.GET.get(
+        "statut",
+        ""
+    ).strip()
+
+    if statut_filtre:
+        courriers = courriers.filter(
+            statut=statut_filtre
+        )
+
+    # Nombre de résultats après filtres et avant pagination
+    total_resultats = courriers.count()
+
+    # --------------------------------------------------------
+    # STATISTIQUES
     # --------------------------------------------------------
 
     base_statistiques = obtenir_courriers_role(
@@ -1260,24 +1366,31 @@ def liste_courriers(request):
 
     statistiques = {
         "total": base_statistiques.count(),
+
         "enregistre": base_statistiques.filter(
             statut=STATUT_ENREGISTRE
         ).count(),
+
         "affecte": base_statistiques.filter(
             statut=STATUT_AFFECTE
         ).count(),
+
         "en_cours": base_statistiques.filter(
             statut=STATUT_EN_COURS
         ).count(),
+
         "traite": base_statistiques.filter(
             statut=STATUT_TRAITE
         ).count(),
-        "en_attente_cloture": base_statistiques.filter(
+
+        "attente_cloture": base_statistiques.filter(
             statut=STATUT_EN_ATTENTE_CLOTURE
         ).count(),
-        "cloture": base_statistiques.filter(
+
+        "clotures": base_statistiques.filter(
             statut=STATUT_CLOTURE
         ).count(),
+
         "archive": base_statistiques.filter(
             statut=STATUT_ARCHIVE
         ).count(),
@@ -1289,16 +1402,16 @@ def liste_courriers(request):
 
     paginator = Paginator(courriers, 10)
 
-    page_number = request.GET.get("page")
-
-    page_obj = paginator.get_page(page_number)
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
 
     courriers_page = preparer_courriers_affichage(
         page_obj.object_list
     )
 
     # --------------------------------------------------------
-    # LISTE DES AGENTS POUR LE TRÉSORIER
+    # AGENTS DISPONIBLES
     # --------------------------------------------------------
 
     agents = []
@@ -1307,19 +1420,33 @@ def liste_courriers(request):
         agents = Utilisateur.objects.filter(
             role=ROLE_AGENT,
             actif=True
-        ).order_by("nom", "prenom")
+        ).order_by(
+            "nom",
+            "prenom"
+        )
+
+    # --------------------------------------------------------
+    # CONTEXTE DU TEMPLATE
+    # --------------------------------------------------------
 
     context = {
         "courriers": courriers_page,
         "page_obj": page_obj,
         "paginator": paginator,
+
         "agents": agents,
+
         "utilisateur_metier": utilisateur,
         "user_role": role,
+
         "statistiques": statistiques,
+
         "recherche": recherche,
-        "filtre_statut": filtre_statut,
-        "filtre_type": filtre_type,
+        "type_filtre": type_filtre,
+        "priorite_filtre": priorite_filtre,
+        "statut_filtre": statut_filtre,
+
+        "total_resultats": total_resultats,
     }
 
     return render(
@@ -1348,7 +1475,7 @@ def detail_courrier(request, courrier_id):
             "service",
             "enregistre_par"
         ),
-        id=courrier_id
+        pk=courrier_id
     )
 
     if not courrier_accessible(
@@ -1365,14 +1492,18 @@ def detail_courrier(request, courrier_id):
     ).select_related(
         "agent",
         "affecte_par"
-    ).order_by("-date_affectation")
+    ).order_by(
+        "-date_affectation"
+    )
 
     transmissions = Transmission.objects.filter(
         courrier=courrier
     ).select_related(
         "expediteur",
         "destinataire"
-    ).order_by("-date_transmission")
+    ).order_by(
+        "-date_transmission"
+    )
 
     demande_cloture = DemandeCloture.objects.filter(
         courrier=courrier
@@ -1389,7 +1520,9 @@ def detail_courrier(request, courrier_id):
         courrier=courrier
     ).select_related(
         "utilisateur"
-    ).order_by("-date_action")
+    ).order_by(
+        "-date_action"
+    )
 
     context = {
         "courrier": courrier,
@@ -1423,23 +1556,25 @@ def liste_clotures(request):
 
     role = obtenir_role(request)
 
+    if role == ROLE_ACCUEIL:
+        return HttpResponseForbidden(
+            "Vous n'avez pas accès aux demandes de clôture."
+        )
+
+    if role not in [ROLE_TRESORIER, ROLE_AGENT]:
+        return HttpResponseForbidden("Accès non autorisé.")
+
     demandes = DemandeCloture.objects.select_related(
         "courrier",
         "demandeur",
         "valideur"
-    ).order_by("-date_demande")
+    ).order_by(
+        "-date_demande"
+    )
 
     if role == ROLE_AGENT:
         demandes = demandes.filter(
             demandeur=utilisateur
-        )
-
-    elif role == ROLE_ACCUEIL:
-        demandes = DemandeCloture.objects.none()
-
-    elif role != ROLE_TRESORIER:
-        return HttpResponseForbidden(
-            "Accès non autorisé."
         )
 
     recherche = request.GET.get("q", "").strip()
@@ -1458,6 +1593,8 @@ def liste_clotures(request):
             decision=decision
         )
 
+    total_demandes = demandes.count()
+
     paginator = Paginator(demandes, 10)
     page_obj = paginator.get_page(request.GET.get("page"))
 
@@ -1469,7 +1606,7 @@ def liste_clotures(request):
         "utilisateur_metier": utilisateur,
         "recherche": recherche,
         "filtre_decision": decision,
-        "total_demandes": demandes.count(),
+        "total_demandes": total_demandes,
         "demandes_en_attente": demandes.filter(
             decision=DECISION_EN_ATTENTE
         ).count(),
@@ -1483,7 +1620,7 @@ def liste_clotures(request):
 
     return render(
         request,
-        "courriers/clotures.html",
+        "core/modules/clotures.html",
         context
     )
 
@@ -1502,17 +1639,42 @@ def liste_archives(request):
 
     role = obtenir_role(request)
 
+    # Seul le Trésorier consulte les archives
     if role != ROLE_TRESORIER:
         return HttpResponseForbidden(
             "Seul le Trésorier peut consulter les archives."
         )
 
-    archives = Archive.objects.select_related(
+    # --------------------------------------------------------
+    # RÉCUPÉRER LES ARCHIVES
+    # --------------------------------------------------------
+
+    base_archives = Archive.objects.select_related(
         "courrier",
+        "courrier__service",
         "courrier__enregistre_par"
-    ).order_by("-date_archivage")
+    ).order_by(
+        "-date_archivage"
+    )
+
+    # Nombre total d'archives, sans tenir compte des filtres
+    total_archives = base_archives.count()
+
+    # Archives enregistrées pendant le mois actuel
+    maintenant = timezone.localtime()
+
+    archives_mois = base_archives.filter(
+        date_archivage__year=maintenant.year,
+        date_archivage__month=maintenant.month
+    ).count()
+
+    # --------------------------------------------------------
+    # RECHERCHE
+    # --------------------------------------------------------
 
     recherche = request.GET.get("q", "").strip()
+
+    archives = base_archives
 
     if recherche:
         archives = archives.filter(
@@ -1520,24 +1682,69 @@ def liste_archives(request):
             | Q(courrier__objet__icontains=recherche)
             | Q(reference_archive__icontains=recherche)
             | Q(emplacement__icontains=recherche)
+            | Q(observation__icontains=recherche)
         )
 
+    # --------------------------------------------------------
+    # FILTRE PAR DATE
+    # --------------------------------------------------------
+
+    date_debut = request.GET.get("date_debut", "").strip()
+    date_fin = request.GET.get("date_fin", "").strip()
+
+    date_debut_obj = parse_date(date_debut) if date_debut else None
+    date_fin_obj = parse_date(date_fin) if date_fin else None
+
+    if date_debut_obj:
+        archives = archives.filter(
+            date_archivage__gte=date_debut_obj
+        )
+
+    if date_fin_obj:
+        archives = archives.filter(
+            date_archivage__lte=date_fin_obj
+        )
+
+    # --------------------------------------------------------
+    # NOMBRE DE RÉSULTATS APRÈS FILTRES
+    # --------------------------------------------------------
+
+    total_resultats = archives.count()
+
+    # --------------------------------------------------------
+    # PAGINATION
+    # --------------------------------------------------------
+
     paginator = Paginator(archives, 10)
-    page_obj = paginator.get_page(request.GET.get("page"))
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    # --------------------------------------------------------
+    # CONTEXTE
+    # --------------------------------------------------------
 
     context = {
         "archives": page_obj.object_list,
         "page_obj": page_obj,
         "paginator": paginator,
+
+        "total_archives": total_archives,
+        "archives_mois": archives_mois,
+        "total_resultats": total_resultats,
+
         "recherche": recherche,
+        "date_debut": date_debut,
+        "date_fin": date_fin,
+
         "user_role": role,
         "utilisateur_metier": utilisateur,
-        "total_archives": archives.count(),
     }
 
     return render(
         request,
-        "courriers/archives.html",
+        "core/modules/archivages.html",
         context
     )
 
@@ -1560,7 +1767,9 @@ def liste_transmissions(request):
         "courrier",
         "expediteur",
         "destinataire"
-    ).order_by("-date_transmission")
+    ).order_by(
+        "-date_transmission"
+    )
 
     if role == ROLE_AGENT:
         transmissions = transmissions.filter(
@@ -1575,9 +1784,7 @@ def liste_transmissions(request):
         )
 
     elif role != ROLE_TRESORIER:
-        return HttpResponseForbidden(
-            "Accès non autorisé."
-        )
+        return HttpResponseForbidden("Accès non autorisé.")
 
     recherche = request.GET.get("q", "").strip()
 
@@ -1603,10 +1810,9 @@ def liste_transmissions(request):
 
     return render(
         request,
-        "courriers/transmissions.html",
+        "core/modules/transmissions.html",
         context
     )
-
 
 # ============================================================
 # LISTE DES HISTORIQUES
@@ -1622,26 +1828,74 @@ def liste_historiques(request):
 
     role = obtenir_role(request)
 
+    # ========================================================
+    # SUPPRESSION D'UN HISTORIQUE : TRÉSORIER UNIQUEMENT
+    # ========================================================
+
+    if request.method == "POST":
+
+        if role != ROLE_TRESORIER:
+            return acces_interdit(request)
+
+        action = request.POST.get("action", "").strip()
+
+        if action == "supprimer_historique":
+
+            historique_id = request.POST.get("historique_id")
+
+            if not historique_id:
+                messages.error(
+                    request,
+                    "Aucun historique sélectionné."
+                )
+                return redirect("courriers:historiques")
+
+            try:
+                with transaction.atomic():
+
+                    historique = get_object_or_404(
+                        Historique.objects.select_for_update(),
+                        pk=historique_id
+                    )
+
+                    historique.delete()
+
+                messages.success(
+                    request,
+                    "L'historique a été supprimé avec succès."
+                )
+
+            except Exception as erreur:
+                messages.error(
+                    request,
+                    f"Erreur lors de la suppression : {erreur}"
+                )
+
+            return redirect("courriers:historiques")
+
+    # ========================================================
+    # AFFICHAGE DES HISTORIQUES
+    # ========================================================
+
     historiques = Historique.objects.select_related(
         "courrier",
         "utilisateur"
     ).order_by("-date_action")
 
-    if role == ROLE_AGENT:
-        historiques = historiques.filter(
-            utilisateur=utilisateur
-        )
+    # Respect des permissions selon le rôle
+    if role in [ROLE_AGENT, ROLE_ACCUEIL]:
 
-    elif role == ROLE_ACCUEIL:
         historiques = historiques.filter(
             utilisateur=utilisateur
         )
 
     elif role != ROLE_TRESORIER:
+
         return HttpResponseForbidden(
             "Accès non autorisé."
         )
 
+    # Recherche
     recherche = request.GET.get("q", "").strip()
 
     if recherche:
@@ -1651,22 +1905,46 @@ def liste_historiques(request):
             | Q(action__icontains=recherche)
             | Q(utilisateur__nom__icontains=recherche)
             | Q(utilisateur__prenom__icontains=recherche)
+            | Q(ancienne_valeur__icontains=recherche)
+            | Q(nouvelle_valeur__icontains=recherche)
         )
 
+    # Filtre par action
+    action_filtre = request.GET.get("action", "").strip()
+
+    if action_filtre:
+        historiques = historiques.filter(
+            action=action_filtre
+        )
+
+    total_historiques = historiques.count()
+
+    # Pagination
     paginator = Paginator(historiques, 15)
-    page_obj = paginator.get_page(request.GET.get("page"))
+
+    page_obj = paginator.get_page(
+        request.GET.get("page")
+    )
+
+    actions = Historique.objects.values_list(
+        "action",
+        flat=True
+    ).distinct().order_by("action")
 
     context = {
         "historiques": page_obj.object_list,
         "page_obj": page_obj,
         "paginator": paginator,
+        "total_historiques": total_historiques,
         "recherche": recherche,
+        "action_filtre": action_filtre,
+        "actions": actions,
         "user_role": role,
         "utilisateur_metier": utilisateur,
     }
 
     return render(
         request,
-        "courriers/historiques.html",
+        "core/modules/historique.html",
         context
     )
