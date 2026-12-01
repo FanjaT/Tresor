@@ -1,224 +1,390 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Créer un compte | OPTresor{% endblock %}
-{% block breadcrumb %}Créer un compte utilisateur{% endblock %}
+{% block title %}OPTresor | Nouvel utilisateur{% endblock %}
+{% block breadcrumb %}Administration / Nouvel utilisateur{% endblock %}
 
 {% block extra_css %}
 <style>
-    .account-page {
-        padding: 10px;
+.user-form-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 15px 5px 35px;
+    color: #26382F;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.form-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+.form-page-header h1 {
+    font-size: 23px;
+    font-weight: 750;
+    color: #174D34;
+    margin-bottom: 6px;
+}
+
+.form-page-header p {
+    color: #85938A;
+    font-size: 12px;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #176B45;
+    background: white;
+    border: 1px solid #DFE8E1;
+    padding: 11px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.back-link:hover {
+    background: #F0F7F2;
+}
+
+.user-form-card {
+    background: white;
+    border: 1px solid #E5ECE7;
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(25,60,40,.035);
+}
+
+.card-heading {
+    padding: 20px 25px;
+    border-bottom: 1px solid #E9EFEB;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.card-heading-icon {
+    width: 42px;
+    height: 42px;
+    background: #EAF5ED;
+    color: #176B45;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.card-heading h2 {
+    font-size: 15px;
+    color: #234634;
+    margin-bottom: 4px;
+}
+
+.card-heading p {
+    font-size: 11px;
+    color: #8A9990;
+}
+
+.form-content {
+    padding: 25px;
+}
+
+.section-title {
+    font-size: 13px;
+    font-weight: 750;
+    color: #176B45;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #EDF1EE;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.field-group label {
+    display: block;
+    color: #3A5143;
+    font-size: 12px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.field-group input,
+.field-group select {
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #DDE6DF;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #34483B;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.field-group input:focus,
+.field-group select:focus {
+    border-color: #176B45;
+    box-shadow: 0 0 0 3px rgba(23,107,69,.08);
+}
+
+.field-error {
+    color: #C0392B;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.form-errors {
+    background: #FFF2F0;
+    color: #B42318;
+    border: 1px solid #F5D0CA;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.info-box {
+    padding: 13px 15px;
+    background: #F1F7F3;
+    border: 1px solid #E1EDE4;
+    border-radius: 8px;
+    color: #567160;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.info-box i {
+    color: #176B45;
+    margin-right: 6px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid #EDF1EE;
+}
+
+.btn-cancel,
+.btn-save {
+    height: 41px;
+    padding: 0 19px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-cancel {
+    background: white;
+    color: #65746B;
+    border: 1px solid #DDE6DF;
+}
+
+.btn-save {
+    background: #176B45;
+    color: white;
+    border: none;
+}
+
+.btn-save:hover {
+    background: #104C32;
+}
+
+@media(max-width:650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 
-    .page-header {
-        margin-bottom: 24px;
+    .form-page-header {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .page-header h2 {
-        font-size: 1.35rem;
-        font-weight: 600;
-        margin-top: 14px;
-        margin-bottom: 5px;
+    .form-content {
+        padding: 18px;
     }
-
-    .account-form {
-        background: #fff;
-        border: 1px solid #e5eae6;
-        border-radius: 8px;
-        padding: 24px;
-        max-width: 900px;
-    }
-
-    .section-title {
-        color: #198754;
-        font-size: 1rem;
-        font-weight: 600;
-        margin-bottom: 18px;
-    }
-
-    .form-label {
-        font-weight: 500;
-        font-size: .9rem;
-    }
-
-    .form-control,
-    .form-select {
-        min-height: 42px;
-    }
-
-    .form-text {
-        font-size: .8rem;
-    }
-
-    .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 22px;
-    }
+}
 </style>
 {% endblock %}
 
-{% block content %}
-<div class="container-fluid account-page">
 
-    <div class="page-header">
-        <a href="{% url 'accounts:users_list' %}"
-           class="text-decoration-none text-success">
-            <i class="bi bi-arrow-left me-1"></i>
+{% block content %}
+
+<div class="user-form-page">
+
+    <div class="form-page-header">
+        <div>
+            <h1>Créer un utilisateur</h1>
+            <p>Ajouter un nouveau compte à la plateforme OPTresor.</p>
+        </div>
+
+        <a href="{% url 'accounts:users_list' %}" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i>
             Retour à la liste
         </a>
-
-        <h2>Créer un compte utilisateur</h2>
-        <p class="text-muted mb-0">
-            Enregistrer un nouvel utilisateur et définir ses accès à OPTresor.
-        </p>
     </div>
 
-    <div class="account-form">
+    <div class="user-form-card">
 
-        <form method="POST" novalidate>
-            {% csrf_token %}
+        <div class="card-heading">
+            <div class="card-heading-icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
 
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {% for error in form.non_field_errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
+            <div>
+                <h2>Informations du nouvel utilisateur</h2>
+                <p>Complétez les informations du compte et son affectation.</p>
+            </div>
+        </div>
 
-            <!-- INFORMATIONS PERSONNELLES -->
-            <h5 class="section-title">
-                <i class="bi bi-person me-2"></i>
-                Informations personnelles
-            </h5>
+        <div class="form-content">
 
-            <div class="row g-3 mb-4">
+            <form method="POST">
+                {% csrf_token %}
 
-                <div class="col-md-6">
-                    <label for="{{ form.last_name.id_for_label }}" class="form-label">
-                        Nom <span class="text-danger">*</span>
-                    </label>
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
 
-                    {{ form.last_name }}
+                <h3 class="section-title">
+                    <i class="fa-solid fa-id-card"></i>
+                    Informations personnelles
+                </h3>
 
-                    {% for error in form.last_name.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
+                <div class="form-grid">
 
-                <div class="col-md-6">
-                    <label for="{{ form.first_name.id_for_label }}" class="form-label">
-                        Prénom
-                    </label>
-
-                    {{ form.first_name }}
-
-                    {% for error in form.first_name.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="col-12">
-                    <label for="{{ form.username.id_for_label }}" class="form-label">
-                        Identifiant de connexion <span class="text-danger">*</span>
-                    </label>
-
-                    {{ form.username }}
-
-                    <div class="form-text">
-                        Cet identifiant sera utilisé pour se connecter à OPTresor.
+                    <div class="field-group">
+                        <label for="{{ form.last_name.id_for_label }}">Nom *</label>
+                        {{ form.last_name }}
+                        {% for error in form.last_name.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
                     </div>
 
-                    {% for error in form.username.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
+                    <div class="field-group">
+                        <label for="{{ form.first_name.id_for_label }}">Prénom *</label>
+                        {{ form.first_name }}
+                        {% for error in form.first_name.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.email.id_for_label }}">Adresse email</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="field-group">
+                        <label for="{{ form.username.id_for_label }}">Identifiant de connexion *</label>
+                        {{ form.username }}
+                        {% for error in form.username.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
                 </div>
 
-            </div>
+                <h3 class="section-title">
+                    <i class="fa-solid fa-building"></i>
+                    Affectation professionnelle
+                </h3>
 
-            <hr class="my-4">
+                <div class="form-grid">
 
-            <!-- ROLE -->
-            <h5 class="section-title">
-                <i class="bi bi-shield-check me-2"></i>
-                Attribution du rôle
-            </h5>
+                    <div class="field-group">
+                        <label for="{{ form.role.id_for_label }}">Rôle dans OPTresor *</label>
+                        {{ form.role }}
+                        {% for error in form.role.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
 
-            <div class="mb-4">
-                <label for="{{ form.role.id_for_label }}" class="form-label">
-                    Rôle <span class="text-danger">*</span>
-                </label>
+                    <div class="field-group">
+                        <label for="{{ form.service.id_for_label }}">Service</label>
 
-                {{ form.role }}
+                        {{ form.service }}
 
-                <div class="form-text">
-                    Le rôle détermine les accès et les fonctionnalités disponibles.
+                        {% for error in form.service.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+
+                        {% if not form.service.field.queryset.exists %}
+                            <div class="field-error">
+                                Aucun service actif disponible. Vérifiez la table service.
+                            </div>
+                        {% endif %}
+                    </div>
+
                 </div>
 
-                {% for error in form.role.errors %}
-                    <div class="text-danger small mt-1">{{ error }}</div>
-                {% endfor %}
-            </div>
+                <h3 class="section-title">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Sécurité du compte
+                </h3>
 
-            <hr class="my-4">
+                <div class="form-grid">
 
-            <!-- SECURITE -->
-            <h5 class="section-title">
-                <i class="bi bi-key me-2"></i>
-                Sécurité du compte
-            </h5>
+                    <div class="field-group">
+                        <label for="{{ form.password.id_for_label }}">Mot de passe *</label>
+                        {{ form.password }}
+                        {% for error in form.password.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
 
-            <div class="row g-3 mb-4">
+                    <div class="field-group">
+                        <label for="{{ form.confirm_password.id_for_label }}">Confirmer le mot de passe *</label>
+                        {{ form.confirm_password }}
+                        {% for error in form.confirm_password.errors %}
+                            <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
 
-                <div class="col-md-6">
-                    <label for="{{ form.password.id_for_label }}" class="form-label">
-                        Mot de passe <span class="text-danger">*</span>
-                    </label>
-
-                    {{ form.password }}
-
-                    {% for error in form.password.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
                 </div>
 
-                <div class="col-md-6">
-                    <label for="{{ form.confirm_password.id_for_label }}" class="form-label">
-                        Confirmer le mot de passe <span class="text-danger">*</span>
-                    </label>
-
-                    {{ form.confirm_password }}
-
-                    {% for error in form.confirm_password.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
+                <div class="info-box">
+                    <i class="fa-solid fa-circle-info"></i>
+                    La création du compte entraîne automatiquement la création
+                    du profil et de l'utilisateur métier correspondant dans OPTresor.
+                    Le service sélectionné sera associé à cet utilisateur.
                 </div>
 
-            </div>
+                <div class="form-actions">
+                    <a href="{% url 'accounts:users_list' %}" class="btn-cancel">
+                        Annuler
+                    </a>
 
-            <div class="alert alert-light border mb-0">
-                <i class="bi bi-info-circle text-success me-2"></i>
-                Le mot de passe doit respecter les règles de sécurité définies dans Django.
-            </div>
+                    <button type="submit" class="btn-save">
+                        <i class="fa-solid fa-user-plus"></i>
+                        Créer le compte
+                    </button>
+                </div>
 
-            <div class="form-actions">
-                <a href="{% url 'accounts:users_list' %}"
-                   class="btn btn-outline-secondary">
-                    Annuler
-                </a>
+            </form>
 
-                <button type="submit" class="btn btn-success">
-                    <i class="bi bi-person-check me-1"></i>
-                    Créer le compte
-                </button>
-            </div>
-
-        </form>
-
+        </div>
     </div>
-
 </div>
+
 {% endblock %}

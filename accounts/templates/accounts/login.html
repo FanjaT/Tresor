@@ -5,403 +5,546 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion | OPTresor</title>
 
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>OPTresor | Connexion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-        :root {
-            --green-dark: #123d2b;
-            --green: #168653;
-            --green-hover: #116b41;
-            --green-light: #e8f5ed;
-            --text: #26382f;
-            --muted: #829087;
-            --border: #e2eae4;
-            --background: #f3f7f4;
-        }
+    :root {
+        --green: #176B45;
+        --dark: #123D2B;
+        --gold: #C5A45B;
+        --text: #24382D;
+        --muted: #87938B;
+        --border: #E6EBE7;
+    }
 
+    body {
+        min-height: 100vh;
+        font-family: 'Inter', sans-serif;
+        background: #F4F7F4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 25px;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* BACKGROUND */
+
+    .background-decoration {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .circle {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid rgba(23,107,69,.07);
+    }
+
+    .circle.one {
+        width: 500px;
+        height: 500px;
+        top: -250px;
+        left: -150px;
+    }
+
+    .circle.two {
+        width: 650px;
+        height: 650px;
+        right: -300px;
+        bottom: -350px;
+    }
+
+    .background-decoration::after {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        background: rgba(23,107,69,.035);
+        border-radius: 50%;
+        right: 8%;
+        top: 10%;
+        filter: blur(3px);
+    }
+
+    /* MAIN CONTAINER */
+
+    .page-wrapper {
+        width: 100%;
+        max-width: 460px;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* BRAND */
+
+    .brand {
+        text-align: center;
+        margin-bottom: 27px;
+    }
+
+    .brand-symbol {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border: 1px solid #E6ECE7;
+        border-radius: 21px;
+        box-shadow: 0 8px 25px rgba(21,65,41,.07);
+    }
+
+    .brand-symbol svg {
+        width: 49px;
+        height: 49px;
+    }
+
+    .brand h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--dark);
+        letter-spacing: -1px;
+    }
+
+    .brand h1 span {
+        color: var(--green);
+    }
+
+    .brand-subtitle {
+        margin-top: 7px;
+        font-size: 10px;
+        color: #87958B;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    /* LOGIN CARD */
+
+    .login-card {
+        width: 100%;
+        background: white;
+        border: 1px solid #E9EEEA;
+        border-radius: 17px;
+        padding: 39px 38px;
+        box-shadow: 0 15px 45px rgba(25,64,41,.065);
+    }
+
+    .form-heading {
+        margin-bottom: 29px;
+    }
+
+    .form-heading h2 {
+        font-size: 23px;
+        color: var(--text);
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .form-heading p {
+        font-size: 12px;
+        line-height: 1.7;
+        color: var(--muted);
+    }
+
+    .heading-line {
+        width: 37px;
+        height: 3px;
+        background: var(--gold);
+        border-radius: 5px;
+        margin-top: 17px;
+    }
+
+    /* ALERT */
+
+    .error-message {
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        background: #FFF1F0;
+        color: #B42318;
+        font-size: 11px;
+        line-height: 1.6;
+        border: 1px solid #F9DDDA;
+    }
+
+    /* INPUTS */
+
+    .form-group {
+        margin-bottom: 21px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #405448;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper > i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94A398;
+        font-size: 13px;
+        pointer-events: none;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        height: 49px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0 43px;
+        background: #FAFCFA;
+        outline: none;
+        color: var(--text);
+        font-size: 12px;
+        transition: .2s;
+    }
+
+    .input-wrapper input::placeholder {
+        color: #AAB5AD;
+    }
+
+    .input-wrapper input:focus {
+        background: white;
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(23,107,69,.07);
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #8D9B91;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 5px;
+    }
+
+    .password-toggle:hover {
+        color: var(--green);
+    }
+
+    /* BUTTON */
+
+    .login-button {
+        width: 100%;
+        height: 49px;
+        margin-top: 8px;
+        background: var(--green);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .2px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        transition: .25s;
+    }
+
+    .login-button:hover {
+        background: var(--dark);
+        box-shadow: 0 6px 15px rgba(23,107,69,.18);
+        transform: translateY(-1px);
+    }
+
+    /* SECURITY */
+
+    .security-note {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 23px;
+        font-size: 10px;
+        color: #8A978E;
+    }
+
+    .security-note i {
+        color: var(--green);
+    }
+
+    /* FOOTER */
+
+    .login-footer {
+        text-align: center;
+        margin-top: 26px;
+        font-size: 10px;
+        line-height: 1.8;
+        color: #A0AAA3;
+    }
+
+    .login-footer span {
+        color: #54715E;
+        font-weight: 600;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 520px) {
         body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 25px;
-            font-family: "Segoe UI", Arial, sans-serif;
-            background:
-                radial-gradient(circle at 10% 15%, rgba(22, 134, 83, .09), transparent 30%),
-                radial-gradient(circle at 90% 85%, rgba(18, 61, 43, .08), transparent 30%),
-                var(--background);
-        }
-
-        .login-container {
-            width: 100%;
-            max-width: 430px;
+            padding: 18px;
         }
 
         .login-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 40px 35px;
-            box-shadow: 0 15px 45px rgba(18, 61, 43, .09);
+            padding: 32px 23px;
         }
 
-        /* LOGO */
-        .logo-container {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 20px;
+        .brand-symbol {
+            width: 64px;
+            height: 64px;
         }
 
-        .logo {
-            width: 68px;
-            height: 68px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 18px;
-            background: var(--green-dark);
-            color: white;
-            font-size: 27px;
-            font-weight: 800;
-            box-shadow: 0 7px 18px rgba(18, 61, 43, .20);
+        .brand h1 {
+            font-size: 25px;
         }
-
-        .logo i {
-            font-size: 27px;
-        }
-
-        /* TITRE */
-        .brand-name {
-            text-align: center;
-            color: var(--green-dark);
-            font-size: 27px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 7px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 30px;
-        }
-
-        .subtitle span {
-            display: block;
-            color: #53665a;
-            font-weight: 600;
-            margin-top: 3px;
-        }
-
-        /* MESSAGES */
-        .message {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            border-radius: 9px;
-            font-size: 12px;
-            line-height: 1.5;
-        }
-
-        .error-message {
-            background: #fff0f0;
-            border: 1px solid #f5d5d5;
-            color: #a83e3e;
-        }
-
-        .success-message {
-            background: #eaf7ef;
-            border: 1px solid #ccebd7;
-            color: #247345;
-        }
-
-        .warning-message {
-            background: #fff8e8;
-            border: 1px solid #f2e2b8;
-            color: #946b19;
-        }
-
-        .info-message {
-            background: #edf5fc;
-            border: 1px solid #d5e6f5;
-            color: #32658d;
-        }
-
-        /* FORMULAIRE */
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            color: #445349;
-            margin-bottom: 9px;
-        }
-
-        .input-wrapper {
-            position: relative;
-        }
-
-        .input-wrapper > i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #87958b;
-            font-size: 14px;
-            pointer-events: none;
-        }
-
-        .input-wrapper input {
-            width: 100%;
-            height: 48px;
-            padding: 0 42px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            outline: none;
-            background: #fbfdfb;
-            color: var(--text);
-            font-size: 13px;
-            transition: .2s ease;
-        }
-
-        .input-wrapper input::placeholder {
-            color: #a6b0a9;
-        }
-
-        .input-wrapper input:focus {
-            border-color: var(--green);
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(22, 134, 83, .10);
-        }
-
-        .password-toggle {
-            position: absolute;
-            right: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: transparent;
-            color: #87958b;
-            cursor: pointer;
-            padding: 5px;
-        }
-
-        .password-toggle:hover {
-            color: var(--green);
-        }
-
-        /* BOUTON */
-        .login-btn {
-            width: 100%;
-            height: 49px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            border: none;
-            border-radius: 9px;
-            background: var(--green);
-            color: white;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: .2s ease;
-        }
-
-        .login-btn:hover {
-            background: var(--green-hover);
-            box-shadow: 0 6px 15px rgba(22, 134, 83, .18);
-            transform: translateY(-1px);
-        }
-
-        .login-btn:active {
-            transform: translateY(0);
-        }
-
-        /* FOOTER */
-        .footer {
-            text-align: center;
-            margin-top: 25px;
-            color: #929e95;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        .footer strong {
-            color: #53665a;
-            font-weight: 700;
-        }
-
-        .footer .security {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            margin-top: 8px;
-            color: #a1aaa4;
-            font-size: 10px;
-        }
-
-        @media (max-width: 480px) {
-            body {
-                padding: 15px;
-            }
-
-            .login-card {
-                padding: 32px 23px;
-            }
-
-            .brand-name {
-                font-size: 24px;
-            }
-        }
+    }
     </style>
 </head>
 
 <body>
 
-<div class="login-container">
+<div class="background-decoration">
+    <div class="circle one"></div>
+    <div class="circle two"></div>
+</div>
+
+<div class="page-wrapper">
+
+    <!-- IDENTITE OPTRESOR -->
+
+    <div class="brand">
+
+        <div class="brand-symbol">
+
+            <svg viewBox="0 0 100 100" fill="none"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path d="M50 7L87 23V48C87 71 70 87 50 95C30 87 13 71 13 48V23L50 7Z"
+                      fill="#176B45"/>
+
+                <path d="M29 36H71V65H29V36Z"
+                      fill="white"/>
+
+                <path d="M29 38L50 54L71 38"
+                      stroke="#176B45"
+                      stroke-width="5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+                <path d="M38 25H62"
+                      stroke="#C5A45B"
+                      stroke-width="5"
+                      stroke-linecap="round"/>
+
+                <path d="M39 74H61"
+                      stroke="#C5A45B"
+                      stroke-width="4"
+                      stroke-linecap="round"/>
+
+            </svg>
+
+        </div>
+
+        <h1>OPT<span>resor</span></h1>
+
+        <div class="brand-subtitle">
+            Trésorerie Générale d'Antsirabe
+        </div>
+
+    </div>
+
+
+    <!-- CARTE DE CONNEXION -->
 
     <div class="login-card">
 
-        <div class="logo-container">
-            <div class="logo">
-                <i class="fa-solid fa-building-columns"></i>
-            </div>
+        <div class="form-heading">
+
+            <h2>Connexion</h2>
+
+            <p>
+                Accédez à votre espace professionnel
+                en renseignant vos identifiants.
+            </p>
+
+            <div class="heading-line"></div>
+
         </div>
 
-        <h1 class="brand-name">OPTresor</h1>
 
-        <p class="subtitle">
-            Plateforme de gestion administrative
-            <span>Trésorerie Générale</span>
-        </p>
-
-        {% if form.errors %}
-            <div class="message error-message">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                <span>
-                    Identifiant ou mot de passe incorrect.
-                    Veuillez vérifier vos informations.
-                </span>
-            </div>
-        {% endif %}
+        <!-- MESSAGES -->
 
         {% if messages %}
             {% for message in messages %}
-                <div class="message
-                    {% if message.tags == 'success' %}success-message
-                    {% elif message.tags == 'warning' %}warning-message
-                    {% elif message.tags == 'info' %}info-message
-                    {% else %}error-message{% endif %}">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>{{ message }}</span>
+                <div class="error-message">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ message }}
                 </div>
             {% endfor %}
         {% endif %}
 
+
+        {% if form.errors %}
+            <div class="error-message">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Identifiant ou mot de passe incorrect.
+                Veuillez vérifier vos informations.
+            </div>
+        {% endif %}
+
+
+        <!-- FORMULAIRE -->
+
         <form method="POST">
+
             {% csrf_token %}
 
             <div class="form-group">
-                <label for="username">Nom d'utilisateur</label>
+
+                <label for="id_username">
+                    Nom d'utilisateur
+                </label>
 
                 <div class="input-wrapper">
+
                     <i class="fa-solid fa-user"></i>
 
                     <input
                         type="text"
                         name="username"
-                        id="username"
+                        id="id_username"
                         placeholder="Saisissez votre identifiant"
+                        autocomplete="username"
                         required
                         autofocus
-                        autocomplete="username"
                     >
+
                 </div>
+
             </div>
 
+
             <div class="form-group">
-                <label for="password">Mot de passe</label>
+
+                <label for="id_password">
+                    Mot de passe
+                </label>
 
                 <div class="input-wrapper">
+
                     <i class="fa-solid fa-lock"></i>
 
                     <input
                         type="password"
                         name="password"
-                        id="password"
+                        id="id_password"
                         placeholder="Saisissez votre mot de passe"
-                        required
                         autocomplete="current-password"
+                        required
                     >
 
                     <button
                         type="button"
                         class="password-toggle"
-                        id="togglePassword"
-                        aria-label="Afficher le mot de passe"
+                        onclick="togglePassword()"
+                        aria-label="Afficher ou masquer le mot de passe"
                     >
-                        <i class="fa-solid fa-eye"></i>
+                        <i class="fa-solid fa-eye" id="eyeIcon"></i>
                     </button>
+
                 </div>
+
             </div>
 
-            <button type="submit" class="login-btn">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                Se connecter
+
+            <button type="submit" class="login-button">
+
+                <span>Se connecter</span>
+
+                <i class="fa-solid fa-arrow-right"></i>
+
             </button>
 
         </form>
 
+
+        <div class="security-note">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            Connexion sécurisée à OPTresor
+
+        </div>
+
     </div>
 
-    <div class="footer">
-        <strong>OPTresor</strong> — Trésorerie Générale
-        <div class="security">
-            <i class="fa-solid fa-shield-halved"></i>
-            Accès sécurisé à la plateforme
-        </div>
+
+    <!-- PIED DE PAGE -->
+
+    <div class="login-footer">
+
+        © 2026 <span>OPTresor</span>
+
+        <br>
+
+        Trésorerie Générale d'Antsirabe
+
     </div>
 
 </div>
 
+
 <script>
-    // Afficher ou masquer le mot de passe
-    const togglePassword = document.getElementById("togglePassword");
-    const passwordInput = document.getElementById("password");
+function togglePassword() {
 
-    togglePassword.addEventListener("click", function () {
-        const isPassword = passwordInput.type === "password";
+    const password = document.getElementById("id_password");
+    const icon = document.getElementById("eyeIcon");
 
-        passwordInput.type = isPassword ? "text" : "password";
+    if (password.type === "password") {
 
-        this.innerHTML = isPassword
-            ? '<i class="fa-solid fa-eye-slash"></i>'
-            : '<i class="fa-solid fa-eye"></i>';
+        password.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
 
-        this.setAttribute(
-            "aria-label",
-            isPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"
-        );
-    });
+    } else {
+
+        password.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+
+    }
+}
 </script>
 
 </body>

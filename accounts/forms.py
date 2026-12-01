@@ -4,13 +4,11 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from .models import UserProfile
+from core.models import Service, Utilisateur as UtilisateurMetier
 
-
-# ==========================================
-# ROLES DISPONIBLES
-# ==========================================
 
 ROLES = [
     ("TG", "Trésorier Général"),
@@ -19,18 +17,72 @@ ROLES = [
 ]
 
 
-# ==========================================
-# FORMULAIRE DE CREATION D'UTILISATEUR
-# ==========================================
+def obtenir_role_metier(role):
+    correspondance = {
+        "TG": "TRESORIER",
+        "TRESORIER": "TRESORIER",
+        "ACCUEIL": "ACCUEIL",
+        "AGENT": "AGENT",
+    }
+    return correspondance.get(role)
+
+
+def synchroniser_utilisateur_metier(user, service=None):
+    """
+    Synchronise le compte Django avec la table métier utilisateur.
+    Le mot de passe reste sous forme de hash Django.
+    """
+    try:
+        profile = user.profile
+    except UserProfile.DoesNotExist:
+        raise ValueError("Le profil de cet utilisateur n'existe pas.")
+
+    role_metier = obtenir_role_metier(profile.role)
+
+    if not role_metier:
+        raise ValueError("Le rôle de cet utilisateur est invalide.")
+
+    utilisateur_metier = UtilisateurMetier.objects.filter(
+        username=user.username
+    ).first()
+
+    donnees = {
+        "username": user.username,
+        "nom": user.last_name or "",
+        "prenom": user.first_name or "",
+        "email": (user.email or "").strip() or None,
+        "password": user.password,
+        "role": role_metier,
+        "actif": user.is_active,
+        "service": service,
+    }
+
+    if utilisateur_metier:
+        for champ, valeur in donnees.items():
+            setattr(utilisateur_metier, champ, valeur)
+
+        utilisateur_metier.save()
+        return utilisateur_metier
+
+    donnees["date_creation"] = timezone.now()
+
+    return UtilisateurMetier.objects.create(**donnees)
+
 
 class UserCreateForm(forms.ModelForm):
 
     role = forms.ChoiceField(
         choices=ROLES,
         label="Rôle",
-        widget=forms.Select(attrs={
-            "class": "form-select"
-        })
+        widget=forms.Select(attrs={"class": "form-select"})
+    )
+
+    service = forms.ModelChoiceField(
+        queryset=Service.objects.filter(actif=True).order_by("nom"),
+        label="Service",
+        required=False,
+        empty_label="Sélectionner un service",
+        widget=forms.Select(attrs={"class": "form-select"})
     )
 
     password = forms.CharField(
@@ -51,12 +103,18 @@ class UserCreateForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["last_name", "first_name", "username"]
+        fields = [
+            "last_name",
+            "first_name",
+            "username",
+            "email",
+        ]
 
         labels = {
             "last_name": "Nom",
             "first_name": "Prénom",
             "username": "Nom d'utilisateur",
+            "email": "Adresse e-mail",
         }
 
         widgets = {
@@ -70,13 +128,13 @@ class UserCreateForm(forms.ModelForm):
             }),
             "username": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Identifiant de connexion"
+                "placeholder": "Identifiant"
+            }),
+            "email": forms.EmailInput(attrs={
+                "class": "form-control",
+                "placeholder": "Adresse e-mail"
             }),
         }
-
-    # ======================================
-    # VALIDATION
-    # ======================================
 
     def clean(self):
         cleaned_data = super().clean()
@@ -85,44 +143,31 @@ class UserCreateForm(forms.ModelForm):
         confirm_password = cleaned_data.get("confirm_password")
         role = cleaned_data.get("role")
 
-        # Vérification de la confirmation
         if password and confirm_password and password != confirm_password:
             self.add_error(
                 "confirm_password",
                 "Les deux mots de passe ne correspondent pas."
             )
 
-        # Validation des règles de sécurité Django
         if password:
             try:
                 validate_password(password)
             except ValidationError as errors:
                 self.add_error("password", errors)
 
-        # Limitation des comptes TG et ACCUEIL
         if role in ["TG", "ACCUEIL"]:
-            role_exists = UserProfile.objects.filter(
-                role=role
-            ).exists()
+            existe = UserProfile.objects.filter(role=role).exists()
 
-            if role_exists:
-                role_label = dict(ROLES).get(role, role)
-
+            if existe:
                 self.add_error(
                     "role",
-                    f"Un compte {role_label} existe déjà. "
-                    "La création d'un autre compte est interdite."
+                    "Un compte avec ce rôle existe déjà."
                 )
 
         return cleaned_data
 
-    # ======================================
-    # ENREGISTREMENT
-    # ======================================
-
     @transaction.atomic
     def save(self, commit=True):
-
         user = super().save(commit=False)
 
         user.set_password(self.cleaned_data["password"])
@@ -133,140 +178,129 @@ class UserCreateForm(forms.ModelForm):
         user.save()
 
         role_name = self.cleaned_data["role"]
+        service = self.cleaned_data.get("service")
 
-        # Création du profil
         UserProfile.objects.create(
             user=user,
             role=role_name
         )
 
-        # Attribution du groupe correspondant au rôle
-        group, _ = Group.objects.get_or_create(
-            name=role_name
-        )
-
+        group, _ = Group.objects.get_or_create(name=role_name)
         user.groups.add(group)
+
+        synchroniser_utilisateur_metier(
+            user=user,
+            service=service
+        )
 
         return user
 
-
-# ==========================================
-# FORMULAIRE DE MODIFICATION D'UTILISATEUR
-# ==========================================
 
 class UserUpdateForm(forms.ModelForm):
 
     role = forms.ChoiceField(
         choices=ROLES,
         label="Rôle",
-        widget=forms.Select(attrs={
-            "class": "form-select"
-        })
+        widget=forms.Select(attrs={"class": "form-select"})
+    )
+
+    service = forms.ModelChoiceField(
+        queryset=Service.objects.filter(actif=True).order_by("nom"),
+        label="Service",
+        required=False,
+        empty_label="Aucun service sélectionné",
+        widget=forms.Select(attrs={"class": "form-select"})
     )
 
     class Meta:
         model = User
-        fields = ["last_name", "first_name", "username"]
+        fields = [
+            "last_name",
+            "first_name",
+            "username",
+            "email",
+        ]
 
         labels = {
             "last_name": "Nom",
             "first_name": "Prénom",
             "username": "Nom d'utilisateur",
+            "email": "Adresse e-mail",
         }
 
         widgets = {
-            "last_name": forms.TextInput(attrs={
-                "class": "form-control"
-            }),
-            "first_name": forms.TextInput(attrs={
-                "class": "form-control"
-            }),
-            "username": forms.TextInput(attrs={
-                "class": "form-control"
-            }),
+            "last_name": forms.TextInput(attrs={"class": "form-control"}),
+            "first_name": forms.TextInput(attrs={"class": "form-control"}),
+            "username": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
         }
-
-    # ======================================
-    # INITIALISATION DU FORMULAIRE
-    # ======================================
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         if self.instance and self.instance.pk:
             try:
-                self.fields["role"].initial = (
-                    self.instance.profile.role
-                )
+                profile = self.instance.profile
+                self.fields["role"].initial = profile.role
             except UserProfile.DoesNotExist:
                 self.fields["role"].initial = "AGENT"
 
-    # ======================================
-    # VALIDATION DU ROLE
-    # ======================================
+            utilisateur_metier = UtilisateurMetier.objects.filter(
+                username=self.instance.username
+            ).first()
+
+            if utilisateur_metier:
+                self.fields["service"].initial = utilisateur_metier.service_id
 
     def clean_role(self):
-        role = self.cleaned_data.get("role")
+        role = self.cleaned_data["role"]
 
         if role in ["TG", "ACCUEIL"]:
-
-            profiles = UserProfile.objects.filter(
+            existe = UserProfile.objects.filter(
                 role=role
-            )
+            ).exclude(
+                user=self.instance
+            ).exists()
 
-            # Exclure le profil de l'utilisateur actuel
-            if self.instance and self.instance.pk:
-                profiles = profiles.exclude(
-                    user=self.instance
-                )
-
-            if profiles.exists():
-                role_label = dict(ROLES).get(role, role)
-
-                raise ValidationError(
-                    f"Un compte {role_label} existe déjà."
+            if existe:
+                raise forms.ValidationError(
+                    "Un compte avec ce rôle existe déjà."
                 )
 
         return role
 
-    # ======================================
-    # ENREGISTREMENT DES MODIFICATIONS
-    # ======================================
-
     @transaction.atomic
     def save(self, commit=True):
-
-        user = super().save(commit=commit)
+        user = super().save(commit=False)
 
         if not commit:
             return user
 
-        role_name = self.cleaned_data["role"]
+        user.save()
 
-        # Récupération ou création du profil
-        profile, created = UserProfile.objects.get_or_create(
+        role_name = self.cleaned_data["role"]
+        service = self.cleaned_data.get("service")
+
+        profile, _ = UserProfile.objects.get_or_create(
             user=user,
-            defaults={
-                "role": role_name
-            }
+            defaults={"role": role_name}
         )
 
-        # Mise à jour du rôle
-        if not created:
-            profile.role = role_name
-            profile.save(update_fields=["role"])
+        profile.role = role_name
+        profile.save()
 
-        # Synchronisation des groupes Django
         role_groups = Group.objects.filter(
             name__in=[role[0] for role in ROLES]
         )
 
         user.groups.remove(*role_groups)
 
-        group, _ = Group.objects.get_or_create(
-            name=role_name
-        )
-
+        group, _ = Group.objects.get_or_create(name=role_name)
         user.groups.add(group)
+
+        synchroniser_utilisateur_metier(
+            user=user,
+            service=service
+        )
 
         return user

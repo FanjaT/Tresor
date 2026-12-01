@@ -6,70 +6,171 @@
 
 {% block extra_css %}
 <style>
+/* =====================================================
+   OPTRESOR — GESTION DES COURRIERS
+   Design institutionnel moderne
+===================================================== */
+
 .courrier-page {
     width: 100%;
     color: #26382F;
     font-family: "Segoe UI", Arial, sans-serif;
+    padding: 4px 0 15px;
 }
 
-.page-heading { margin-bottom: 24px; }
+/* ================= EN-TÊTE ================= */
+
+.page-heading {
+    margin-bottom: 25px;
+}
 
 .page-heading h1 {
-    font-size: 24px;
-    font-weight: 700;
-    color: #183C2B;
+    font-size: 25px;
+    font-weight: 750;
+    color: #164B32;
     margin: 0;
+    letter-spacing: -.5px;
 }
 
 .subtitle {
     font-size: 13px;
-    color: #87938B;
-    margin-top: 7px;
+    color: #829087;
+    margin: 7px 0 0;
+    line-height: 1.6;
 }
 
 .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
     background: #176B45;
-    color: white;
-    padding: 11px 17px;
-    border: 0;
-    border-radius: 8px;
+    color: #fff;
+    padding: 12px 19px;
+    border: none;
+    border-radius: 9px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
     cursor: pointer;
+    box-shadow: 0 4px 10px rgba(23,107,69,.13);
+    transition: .2s ease;
 }
+
+.btn-primary:hover {
+    background: #105637;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(23,107,69,.2);
+}
+
+/* ================= STATISTIQUES ================= */
 
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-.stats-card, .filters, .table-panel {
-    background: white;
-    border: 1px solid #E6ECE8;
+.stats-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-height: 105px;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #E8EEE9;
     border-radius: 12px;
-    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(27,58,40,.035);
+    transition: .2s ease;
 }
 
-.stats-card { padding: 19px; }
+.stats-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(27,58,40,.07);
+}
+
+.stats-icon {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.stats-icon.green {
+    background: #E8F4EC;
+    color: #176B45;
+}
+
+.stats-icon.blue {
+    background: #EAF1FA;
+    color: #4776AE;
+}
+
+.stats-icon.orange {
+    background: #FFF3DF;
+    color: #B47B20;
+}
+
+.stats-icon.purple {
+    background: #F0EBF8;
+    color: #8063A6;
+}
+
+.stats-content {
+    min-width: 0;
+}
 
 .stats-card span {
-    color: #879189;
+    display: block;
+    color: #849087;
     font-size: 11px;
+    font-weight: 550;
+    margin-bottom: 7px;
 }
 
 .stats-card h2 {
+    color: #203D2D;
     font-size: 25px;
-    color: #176B45;
-    margin: 9px 0 0;
+    font-weight: 750;
+    line-height: 1;
+    margin: 0;
 }
 
-.filters { padding: 19px; }
+/* ================= FILTRES ================= */
+
+.filters {
+    background: #fff;
+    border: 1px solid #E7EDE8;
+    border-radius: 12px;
+    padding: 19px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(27,58,40,.025);
+}
+
+.filter-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 17px;
+    color: #254A35;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.filter-heading i {
+    color: #176B45;
+    font-size: 14px;
+}
 
 .filter-form {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+    grid-template-columns: 2fr 1fr 1fr 1.2fr auto auto;
     gap: 11px;
     align-items: end;
 }
@@ -77,171 +178,271 @@
 .field label {
     display: block;
     font-size: 11px;
-    font-weight: 600;
-    color: #657168;
+    font-weight: 650;
+    color: #65736A;
     margin-bottom: 7px;
 }
 
-.field input, .field select {
+.field input,
+.field select {
     width: 100%;
-    height: 40px;
-    padding: 0 11px;
-    border: 1px solid #E1E8E2;
-    border-radius: 7px;
-    background: white;
+    height: 41px;
+    padding: 0 12px;
+    border: 1px solid #E1E9E3;
+    border-radius: 8px;
+    background: #FCFDFC;
     font-size: 12px;
     color: #344238;
+    outline: none;
+    transition: .2s ease;
 }
 
-.btn-filter, .btn-reset {
-    height: 40px;
+.field input:focus,
+.field select:focus {
+    border-color: #55A77A;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(23,107,69,.08);
+}
+
+.field input::placeholder {
+    color: #A5AEA7;
+}
+
+.btn-filter,
+.btn-reset {
+    height: 41px;
     padding: 0 15px;
-    border-radius: 7px;
+    border-radius: 8px;
     font-size: 11px;
-    display: flex;
+    font-weight: 650;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
+    transition: .2s ease;
 }
 
 .btn-filter {
     background: #176B45;
-    color: white;
-    border: 0;
+    color: #fff;
+    border: 1px solid #176B45;
+}
+
+.btn-filter:hover {
+    background: #105637;
 }
 
 .btn-reset {
-    background: white;
-    color: #657168;
-    border: 1px solid #E1E8E2;
+    background: #fff;
+    color: #69766D;
+    border: 1px solid #DDE6DF;
 }
 
-.table-panel { overflow: hidden; }
+.btn-reset:hover {
+    background: #F4F8F5;
+    color: #176B45;
+}
+
+/* ================= TABLEAU ================= */
+
+.table-panel {
+    background: #fff;
+    border: 1px solid #E7EDE8;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(27,58,40,.035);
+}
 
 .table-header {
-    padding: 18px 20px;
-    border-bottom: 1px solid #E6ECE8;
+    min-height: 67px;
+    padding: 17px 21px;
+    border-bottom: 1px solid #E9EFEA;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
 }
 
+.table-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-title-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #EAF4ED;
+    color: #176B45;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
 .table-header h3 {
     font-size: 14px;
+    font-weight: 700;
     margin: 0;
-    color: #26382F;
+    color: #263D30;
 }
 
 .table-header span {
-    font-size: 11px;
-    color: #87938B;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #F0F5F1;
+    color: #557160;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
 }
 
-.table-scroll { overflow-x: auto; }
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
 
 .courrier-table {
     width: 100%;
-    border-collapse: collapse;
-    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 1120px;
 }
 
 .courrier-table th {
-    padding: 14px;
+    padding: 14px 13px;
     text-align: left;
-    font-size: 10px;
-    color: #879189;
-    background: #F8FAF8;
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: .55px;
+    color: #78877D;
+    background: #F7FAF8;
+    border-bottom: 1px solid #E8EEE9;
     white-space: nowrap;
 }
 
 .courrier-table td {
-    padding: 13px;
+    padding: 14px 13px;
     border-bottom: 1px solid #F0F3F0;
     font-size: 11px;
-    color: #45534A;
+    color: #4C5A51;
     vertical-align: middle;
 }
 
-.courrier-table tbody tr:hover { background: #FAFCFA; }
+.courrier-table tbody tr {
+    transition: background .15s ease;
+}
+
+.courrier-table tbody tr:hover {
+    background: #F8FBF9;
+}
+
+.courrier-table tbody tr:last-child td {
+    border-bottom: none;
+}
 
 .reference {
-    color: #176B45;
-    font-weight: 700;
+    color: #176B45 !important;
+    font-weight: 750;
+    white-space: nowrap;
+    letter-spacing: .1px;
 }
 
 .objet {
-    font-weight: 600;
-    max-width: 220px;
+    font-weight: 650;
+    color: #35483B !important;
+    max-width: 230px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* ================= BADGES ================= */
+
 .badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 600;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 700;
     white-space: nowrap;
+    letter-spacing: .1px;
     background: #F0F3F0;
     color: #5E6B61;
 }
 
-.badge-entrant, .badge-normal, .badge-recu,
-.badge-traite, .badge-cloture {
+.badge-entrant,
+.badge-normal,
+.badge-recu,
+.badge-traite,
+.badge-cloture {
     background: #E8F4EC;
     color: #176B45;
 }
 
 .badge-sortant {
-    background: #E7F0FC;
-    color: #2E65A1;
+    background: #E8F0FB;
+    color: #376AAB;
 }
 
-.badge-interne, .badge-en-cours {
-    background: #EDE7F8;
-    color: #7952A0;
+.badge-interne,
+.badge-en-cours {
+    background: #F0EBF8;
+    color: #7959A1;
 }
 
-.badge-urgent, .badge-refuse {
+.badge-urgent,
+.badge-refuse {
     background: #FDECEC;
     color: #C64C4C;
 }
 
-.badge-faible, .badge-archive {
+.badge-faible,
+.badge-archive {
     background: #EDF2F8;
     color: #55718D;
 }
 
-.badge-enregistre, .badge-non-affecte {
+.badge-enregistre,
+.badge-non-affecte {
     background: #F0F3F0;
-    color: #5E6B61;
+    color: #657168;
 }
 
-.badge-affecte, .badge-attente {
+.badge-affecte,
+.badge-attente {
     background: #FFF3DB;
     color: #996714;
 }
+
+/* ================= ACTIONS ================= */
 
 .action-cell {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-    min-width: 150px;
+    min-width: 160px;
 }
 
-.action-cell form { margin: 0; }
+.action-cell form {
+    margin: 0;
+}
 
 .btn-action {
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 6px;
-    padding: 8px 10px;
+    padding: 7px 9px;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 650;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
@@ -249,19 +450,76 @@
     justify-content: center;
     gap: 5px;
     white-space: nowrap;
+    transition: .18s ease;
 }
 
-.btn-details { background: #EDF2F5; color: #476173; }
-.btn-recevoir { background: #E8F4EC; color: #176B45; }
-.btn-affecter { background: #E7F0FC; color: #2E65A1; }
-.btn-traiter { background: #EDE7F8; color: #7952A0; }
-.btn-observation { background: #FFF3DB; color: #996714; }
-.btn-cloture { background: #E5F5E9; color: #23744A; }
-.btn-valider { background: #E5F5E9; color: #23744A; }
-.btn-refuser { background: #FDECEC; color: #C64C4C; }
-.btn-archiver { background: #E9EDF2; color: #506477; }
+.btn-action:hover {
+    filter: brightness(.95);
+    transform: translateY(-1px);
+}
 
-.btn-action:hover { filter: brightness(.94); }
+.btn-details {
+    background: #EFF3F5;
+    color: #476173;
+    border-color: #E5EBEF;
+}
+
+.btn-recevoir {
+    background: #E8F4EC;
+    color: #176B45;
+    border-color: #D9EBDD;
+}
+
+.btn-affecter {
+    background: #E8F0FB;
+    color: #2E65A1;
+    border-color: #DCE8F7;
+}
+
+.btn-traiter {
+    background: #F0EBF8;
+    color: #7952A0;
+    border-color: #E7DFF1;
+}
+
+.btn-observation {
+    background: #FFF3DB;
+    color: #996714;
+    border-color: #F5E8C9;
+}
+
+.btn-cloture,
+.btn-valider {
+    background: #E5F5E9;
+    color: #23744A;
+    border-color: #D5EBDD;
+}
+
+.btn-refuser {
+    background: #FDECEC;
+    color: #C64C4C;
+    border-color: #F5DADA;
+}
+
+.btn-archiver {
+    background: #E9EDF2;
+    color: #506477;
+    border-color: #DFE5EC;
+}
+
+.btn-supprimer {
+    background: #FDECEC;
+    color: #C03939;
+    border-color: #F5D0D0;
+}
+
+.btn-supprimer:hover {
+    background: #C03939;
+    color: white;
+    border-color: #C03939;
+}
+
+/* ================= ÉTAT VIDE ================= */
 
 .empty {
     text-align: center;
@@ -269,25 +527,43 @@
     white-space: normal;
 }
 
-.empty-icon { font-size: 35px; margin-bottom: 12px; }
-.empty h3 { font-size: 14px; color: #536057; }
-.empty p { font-size: 12px; color: #87938B; }
-
-.courrier-footer {
-    padding: 20px;
-    text-align: center;
-    color: #9AA39C;
-    font-size: 10px;
+.empty-icon {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: #EFF6F1;
+    color: #6C9B7B;
+    font-size: 25px;
 }
 
+.empty h3 {
+    font-size: 14px;
+    color: #435449;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.empty p {
+    font-size: 12px;
+    color: #87938B;
+    margin: 0;
+}
+
+/* ================= PAGINATION ================= */
+
 .pagination-container {
-    padding: 17px 20px;
+    padding: 16px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    border-top: 1px solid #E6ECE8;
+    border-top: 1px solid #E9EFEA;
+    background: #FCFDFC;
 }
 
 .pagination-info {
@@ -302,29 +578,35 @@
     flex-wrap: wrap;
 }
 
-.pagination-buttons a, .current-page {
+.pagination-buttons a,
+.current-page {
+    min-width: 33px;
     padding: 8px 11px;
     border: 1px solid #E1E8E2;
-    border-radius: 6px;
+    border-radius: 7px;
     text-decoration: none;
-    font-size: 11px;
+    font-size: 10px;
+    font-weight: 600;
     color: #536057;
-    background: white;
+    background: #fff;
+    text-align: center;
+    transition: .2s ease;
 }
 
-.pagination-buttons a:hover, .current-page {
+.pagination-buttons a:hover,
+.current-page {
     background: #176B45;
     color: white;
     border-color: #176B45;
 }
 
-/* MODALES */
+/* ================= MODALES ================= */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(12,28,20,.55);
-    backdrop-filter: blur(3px);
+    background: rgba(15,35,24,.55);
+    backdrop-filter: blur(4px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -332,28 +614,46 @@
     z-index: 9999;
 }
 
-.modal-overlay.active { display: flex; }
+.modal-overlay.active {
+    display: flex;
+}
 
 .modal-box {
     width: 100%;
     max-width: 600px;
     max-height: 90vh;
     overflow-y: auto;
-    background: white;
-    border-radius: 14px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    background: #fff;
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 15px;
+    box-shadow: 0 22px 65px rgba(0,0,0,.22);
+    animation: modalAppear .2s ease;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .modal-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid #E8EEE9;
+    padding: 21px 24px;
+    border-bottom: 1px solid #E9EFEA;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
+    gap: 15px;
+    background: #FBFDFC;
 }
 
 .modal-header h2 {
-    font-size: 18px;
+    font-size: 17px;
+    font-weight: 750;
     color: #183C2B;
     margin: 0;
 }
@@ -361,26 +661,37 @@
 .modal-header p {
     font-size: 11px;
     color: #87938B;
-    margin: 5px 0 0;
+    margin: 6px 0 0;
 }
 
 .modal-close {
-    border: 0;
+    flex: 0 0 33px;
+    border: 1px solid #E8EEE9;
     background: #F3F6F4;
     color: #647168;
-    width: 34px;
-    height: 34px;
+    width: 33px;
+    height: 33px;
     border-radius: 8px;
-    font-size: 21px;
+    font-size: 20px;
+    line-height: 1;
     cursor: pointer;
+    transition: .2s ease;
 }
 
-.modal-body { padding: 23px; }
+.modal-close:hover {
+    background: #FDECEC;
+    color: #C64C4C;
+    border-color: #F5DADA;
+}
+
+.modal-body {
+    padding: 23px 24px;
+}
 
 .modal-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 17px;
 }
 
 .modal-field {
@@ -389,35 +700,58 @@
     gap: 7px;
 }
 
-.modal-field.full { grid-column: 1/-1; }
+.modal-field.full {
+    grid-column: 1/-1;
+}
 
 .modal-field label {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     color: #405247;
 }
 
-.modal-field input, .modal-field select, .modal-field textarea {
+.modal-field input,
+.modal-field select,
+.modal-field textarea {
     width: 100%;
-    padding: 11px;
+    padding: 11px 12px;
     border: 1px solid #DCE6DF;
     border-radius: 8px;
     font-size: 12px;
     font-family: inherit;
-    background: white;
+    background: #FCFDFC;
+    color: #344238;
+    outline: none;
+    transition: .2s ease;
 }
 
-.modal-field input, .modal-field select { height: 42px; }
-.modal-field textarea { min-height: 90px; resize: vertical; }
+.modal-field input,
+.modal-field select {
+    height: 42px;
+}
+
+.modal-field textarea {
+    min-height: 95px;
+    resize: vertical;
+    line-height: 1.5;
+}
 
 .modal-field input:focus,
 .modal-field select:focus,
 .modal-field textarea:focus {
-    outline: none;
-    border-color: #176B45;
+    border-color: #55A77A;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(23,107,69,.08);
 }
 
-.required { color: #D9534F; }
+.modal-field input::placeholder,
+.modal-field textarea::placeholder {
+    color: #A5AEA7;
+}
+
+.required {
+    color: #D9534F;
+}
 
 .modal-footer {
     display: flex;
@@ -428,52 +762,122 @@
     border-top: 1px solid #E8EEE9;
 }
 
-.btn-cancel, .btn-save {
+.btn-cancel,
+.btn-save {
     padding: 10px 16px;
-    border-radius: 7px;
+    border-radius: 8px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
+    transition: .2s ease;
 }
 
 .btn-cancel {
-    background: white;
+    background: #fff;
     border: 1px solid #DCE5DF;
     color: #647168;
 }
 
+.btn-cancel:hover {
+    background: #F1F5F2;
+}
+
 .btn-save {
     background: #176B45;
-    border: 0;
-    color: white;
+    border: 1px solid #176B45;
+    color: #fff;
 }
 
-@media(max-width:1100px) {
-    .filter-form { grid-template-columns: repeat(2,1fr); }
-    .stats-grid { grid-template-columns: repeat(2,1fr); }
+.btn-save:hover {
+    background: #105637;
+    border-color: #105637;
 }
 
-@media(max-width:650px) {
-    .stats-grid, .filter-form, .modal-grid {
-        grid-template-columns: 1fr;
+/* ================= PIED DE PAGE ================= */
+
+.courrier-footer {
+    padding: 20px 10px 5px;
+    text-align: center;
+    color: #A0AAA2;
+    font-size: 10px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width: 1200px) {
+    .filter-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .modal-field.full { grid-column: auto; }
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 760px) {
+    .page-heading {
+        align-items: flex-start !important;
+    }
+
+    .page-heading h1 {
+        font-size: 21px;
+    }
+
+    .filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filter-form .field:first-child {
+        grid-column: 1/-1;
+    }
+
+    .table-header {
+        padding: 15px;
+    }
 
     .pagination-container {
         align-items: flex-start;
         flex-direction: column;
     }
 }
-.btn-supprimer {
-    background: #FDECEC;
-    color: #C03939;
-    border: 1px solid #F5D0D0;
-}
 
-.btn-supprimer:hover {
-    background: #C03939;
-    color: white;
+@media(max-width: 520px) {
+    .stats-grid,
+    .filter-form,
+    .modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-form .field:first-child {
+        grid-column: auto;
+    }
+
+    .stats-card {
+        min-height: 88px;
+    }
+
+    .modal-field.full {
+        grid-column: auto;
+    }
+
+    .modal-header,
+    .modal-body {
+        padding-left: 17px;
+        padding-right: 17px;
+    }
+
+    .modal-footer {
+        padding: 14px 17px;
+    }
+
+    .modal-footer button {
+        flex: 1;
+    }
+
+    .btn-filter,
+    .btn-reset {
+        width: 100%;
+    }
 }
 </style>
 {% endblock %}
@@ -504,7 +908,8 @@
         {% if role == "ACCUEIL" %}
         <button type="button" class="btn-primary"
                 onclick="ouvrirModal('modalCreation')">
-            ＋ Nouveau courrier
+            <i class="fas fa-plus"></i>
+            Nouveau courrier
         </button>
         {% endif %}
     </div>
@@ -512,30 +917,58 @@
     <!-- STATISTIQUES -->
 
     <div class="stats-grid">
+
         <div class="stats-card">
-            <span>Courriers visibles</span>
-            <h2>{{ statistiques.total|default:0 }}</h2>
+            <div class="stats-icon green">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="stats-content">
+                <span>Courriers visibles</span>
+                <h2>{{ statistiques.total|default:0 }}</h2>
+            </div>
         </div>
 
         <div class="stats-card">
-            <span>En cours de traitement</span>
-            <h2>{{ statistiques.en_cours|default:0 }}</h2>
+            <div class="stats-icon purple">
+                <i class="fas fa-spinner"></i>
+            </div>
+            <div class="stats-content">
+                <span>En cours de traitement</span>
+                <h2>{{ statistiques.en_cours|default:0 }}</h2>
+            </div>
         </div>
 
         <div class="stats-card">
-            <span>En attente de clôture</span>
-            <h2>{{ statistiques.attente_cloture|default:0 }}</h2>
+            <div class="stats-icon orange">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stats-content">
+                <span>En attente de clôture</span>
+                <h2>{{ statistiques.attente_cloture|default:0 }}</h2>
+            </div>
         </div>
 
         <div class="stats-card">
-            <span>Clôturés / Archivés</span>
-            <h2>{{ statistiques.cloture|default:0|add:statistiques.archive|default:0 }}</h2>
+            <div class="stats-icon blue">
+                <i class="fas fa-box-archive"></i>
+            </div>
+            <div class="stats-content">
+                <span>Clôturés / Archivés</span>
+                <h2>{{ statistiques.cloture|default:0|add:statistiques.archive|default:0 }}</h2>
+            </div>
         </div>
+
     </div>
 
     <!-- FILTRES -->
 
     <section class="filters">
+
+        <div class="filter-heading">
+            <i class="fas fa-sliders"></i>
+            Rechercher et filtrer les courriers
+        </div>
+
         <form method="GET" class="filter-form">
 
             <div class="field">
@@ -579,8 +1012,16 @@
                 </select>
             </div>
 
-            <button type="submit" class="btn-filter">Filtrer</button>
-            <a href="{% url 'courriers:liste' %}" class="btn-reset">Réinitialiser</a>
+            <button type="submit" class="btn-filter">
+                <i class="fas fa-search"></i>
+                Filtrer
+            </button>
+
+            <a href="{% url 'courriers:liste' %}" class="btn-reset">
+                <i class="fas fa-rotate-left"></i>
+                Réinitialiser
+            </a>
+
         </form>
     </section>
 
@@ -589,22 +1030,34 @@
     <section class="table-panel">
 
         <div class="table-header">
-            <h3>
-                {% if role == "TRESORIER" or role == "TG" %}
-                    Tous les courriers
-                {% elif role == "ACCUEIL" %}
-                    Mes courriers enregistrés
-                {% elif role == "AGENT" %}
-                    Mes courriers affectés
-                {% else %}
-                    Courriers
-                {% endif %}
-            </h3>
-            <span>{{ total_resultats|default:0 }} résultat(s)</span>
+
+            <div class="table-title">
+                <div class="table-title-icon">
+                    <i class="fas fa-list"></i>
+                </div>
+
+                <h3>
+                    {% if role == "TRESORIER" or role == "TG" %}
+                        Tous les courriers
+                    {% elif role == "ACCUEIL" %}
+                        Mes courriers enregistrés
+                    {% elif role == "AGENT" %}
+                        Mes courriers affectés
+                    {% else %}
+                        Courriers
+                    {% endif %}
+                </h3>
+            </div>
+
+            <span>
+                {{ total_resultats|default:0 }} résultat(s)
+            </span>
+
         </div>
 
         <div class="table-scroll">
             <table class="courrier-table">
+
                 <thead>
                     <tr>
                         <th>RÉFÉRENCE</th>
@@ -613,18 +1066,24 @@
                         <th>EXPÉDITEUR</th>
                         <th>DATE</th>
                         <th>PRIORITÉ</th>
+
                         {% if role == "TRESORIER" or role == "TG" or role == "AGENT" %}
                         <th>AGENT AFFECTÉ</th>
                         {% endif %}
+
                         <th>STATUT</th>
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
 
                 <tbody>
+
                 {% for courrier in courriers %}
                     <tr>
-                        <td class="reference">{{ courrier.reference }}</td>
+
+                        <td class="reference">
+                            {{ courrier.reference }}
+                        </td>
 
                         <td class="objet" title="{{ courrier.objet }}">
                             {{ courrier.objet }}
@@ -643,6 +1102,7 @@
                         </td>
 
                         <td>{{ courrier.expediteur_externe|default:"—" }}</td>
+
                         <td>{{ courrier.date_enregistrement|date:"d/m/Y" }}</td>
 
                         <td>
@@ -695,25 +1155,24 @@
                                    class="btn-action btn-details">
                                     <i class="fas fa-eye"></i> Voir
                                 </a>
-                                {% if user_role == "TRESORIER" %}
+
+                                {% if role == "TRESORIER" %}
                                 <form method="POST"
                                       action="{% url 'courriers:liste' %}"
                                       onsubmit="return confirm('Voulez-vous vraiment supprimer ce courrier ?');">
-                                
+
                                     {% csrf_token %}
-                                
+
                                     <input type="hidden" name="action" value="supprimer">
-                                
-                                    <input type="hidden"
-                                           name="courrier_id"
-                                           value="{{ courrier.pk }}">
-                                
+                                    <input type="hidden" name="courrier_id" value="{{ courrier.pk }}">
+
                                     <button type="submit" class="btn-action btn-supprimer">
                                         <i class="fas fa-trash-alt"></i>
                                         Supprimer
                                     </button>
                                 </form>
                                 {% endif %}
+
                                 <!-- TRÉSORIER -->
 
                                 {% if role == "TRESORIER" or role == "TG" %}
@@ -723,7 +1182,9 @@
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="recevoir_tg">
                                         <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+
                                         <button type="submit" class="btn-action btn-recevoir">
+                                            <i class="fas fa-inbox"></i>
                                             Réceptionner
                                         </button>
                                     </form>
@@ -732,6 +1193,7 @@
                                     {% if courrier.recu_par_tg and not courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" %}
                                     <button type="button" class="btn-action btn-affecter"
                                             onclick="ouvrirAffectation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-user-plus"></i>
                                         Affecter
                                     </button>
                                     {% endif %}
@@ -739,6 +1201,7 @@
                                     {% if courrier.agent_actuel and courrier.statut != "CLOTURE" and courrier.statut != "ARCHIVE" and courrier.statut != "EN_ATTENTE_CLOTURE" %}
                                     <button type="button" class="btn-action btn-affecter"
                                             onclick="ouvrirAffectation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-user-pen"></i>
                                         Réaffecter
                                     </button>
                                     {% endif %}
@@ -746,11 +1209,13 @@
                                     {% if courrier.statut == "EN_ATTENTE_CLOTURE" %}
                                     <button type="button" class="btn-action btn-valider"
                                             onclick="ouvrirDecision('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}','valider_cloture')">
+                                        <i class="fas fa-check"></i>
                                         Valider clôture
                                     </button>
 
                                     <button type="button" class="btn-action btn-refuser"
                                             onclick="ouvrirDecision('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}','refuser_cloture')">
+                                        <i class="fas fa-times"></i>
                                         Refuser
                                     </button>
                                     {% endif %}
@@ -758,6 +1223,7 @@
                                     {% if courrier.statut == "CLOTURE" %}
                                     <button type="button" class="btn-action btn-archiver"
                                             onclick="ouvrirArchivage('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-box-archive"></i>
                                         Archiver
                                     </button>
                                     {% endif %}
@@ -773,9 +1239,11 @@
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="recevoir_agent">
                                         <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
+
                                         <button type="submit" class="btn-action btn-recevoir"
                                                 onclick="return confirm('Confirmer la réception physique ?')">
-                                            <i class="fas fa-inbox"></i> Réceptionner
+                                            <i class="fas fa-inbox"></i>
+                                            Réceptionner
                                         </button>
                                     </form>
                                     {% endif %}
@@ -786,9 +1254,11 @@
                                         <input type="hidden" name="action" value="changer_statut">
                                         <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
                                         <input type="hidden" name="nouveau_statut" value="EN_COURS">
+
                                         <button type="submit" class="btn-action btn-traiter"
                                                 onclick="return confirm('Voulez-vous commencer le traitement ?')">
-                                            <i class="fas fa-play"></i> Traiter
+                                            <i class="fas fa-play"></i>
+                                            Traiter
                                         </button>
                                     </form>
                                     {% endif %}
@@ -796,7 +1266,8 @@
                                     {% if courrier.statut == "EN_COURS" %}
                                     <button type="button" class="btn-action btn-observation"
                                             onclick="ouvrirObservation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
-                                        <i class="fas fa-comment"></i> Observation
+                                        <i class="fas fa-comment"></i>
+                                        Observation
                                     </button>
 
                                     <form method="POST" action="{% url 'courriers:liste' %}">
@@ -804,9 +1275,11 @@
                                         <input type="hidden" name="action" value="changer_statut">
                                         <input type="hidden" name="courrier_id" value="{{ courrier.id }}">
                                         <input type="hidden" name="nouveau_statut" value="TRAITE">
+
                                         <button type="submit" class="btn-action btn-cloture"
                                                 onclick="return confirm('Confirmer la fin du traitement ?')">
-                                            <i class="fas fa-check-circle"></i> Terminer
+                                            <i class="fas fa-check-circle"></i>
+                                            Terminer
                                         </button>
                                     </form>
                                     {% endif %}
@@ -814,11 +1287,13 @@
                                     {% if courrier.statut == "TRAITE" %}
                                     <button type="button" class="btn-action btn-cloture"
                                             onclick="ouvrirDemandeCloture('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
-                                        <i class="fas fa-paper-plane"></i> Demander clôture
+                                        <i class="fas fa-paper-plane"></i>
+                                        Demander clôture
                                     </button>
 
                                     <button type="button" class="btn-action btn-observation"
                                             onclick="ouvrirObservation('{{ courrier.id|escapejs }}','{{ courrier.reference|escapejs }}')">
+                                        <i class="fas fa-comment"></i>
                                         Observation
                                     </button>
                                     {% endif %}
@@ -827,19 +1302,23 @@
 
                             </div>
                         </td>
+
                     </tr>
 
                 {% empty %}
                     <tr>
                         <td colspan="{% if role == 'TRESORIER' or role == 'TG' or role == 'AGENT' %}9{% else %}8{% endif %}">
                             <div class="empty">
-                                <div class="empty-icon">✉</div>
+                                <div class="empty-icon">
+                                    <i class="fas fa-envelope-open"></i>
+                                </div>
                                 <h3>Aucun courrier trouvé</h3>
                                 <p>Aucun courrier ne correspond à votre recherche.</p>
                             </div>
                         </td>
                     </tr>
                 {% endfor %}
+
                 </tbody>
             </table>
         </div>
@@ -855,19 +1334,29 @@
             </div>
 
             <div class="pagination-buttons">
-                {% if page_obj.has_previous %}
-                <a href="?page=1&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">« Première</a>
 
-                <a href="?page={{ page_obj.previous_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">‹ Précédent</a>
+                {% if page_obj.has_previous %}
+                <a href="?page=1&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">
+                    « Première
+                </a>
+
+                <a href="?page={{ page_obj.previous_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">
+                    ‹ Précédent
+                </a>
                 {% endif %}
 
                 <span class="current-page">{{ page_obj.number }}</span>
 
                 {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Suivant ›</a>
+                <a href="?page={{ page_obj.next_page_number }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">
+                    Suivant ›
+                </a>
 
-                <a href="?page={{ page_obj.paginator.num_pages }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">Dernière »</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}&recherche={{ recherche|urlencode }}&type={{ type_filtre|urlencode }}&priorite={{ priorite_filtre|urlencode }}&statut={{ statut_filtre|urlencode }}">
+                    Dernière »
+                </a>
                 {% endif %}
+
             </div>
         </div>
         {% endif %}
@@ -882,9 +1371,10 @@
 
             <div class="modal-header">
                 <div>
-                    <h2>Nouveau courrier</h2>
+                    <h2><i class="fas fa-file-circle-plus"></i> Nouveau courrier</h2>
                     <p>Enregistrer un courrier dans OPTresor.</p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalCreation')">×</button>
             </div>
@@ -956,7 +1446,9 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalCreation')">Annuler</button>
+
                 <button type="submit" form="formCreation" class="btn-save">
+                    <i class="fas fa-save"></i>
                     Enregistrer
                 </button>
             </div>
@@ -977,6 +1469,7 @@
                     <h2>Affecter un courrier</h2>
                     <p id="referenceAffectation"></p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalAffectation')">×</button>
             </div>
@@ -988,7 +1481,7 @@
                     <input type="hidden" name="courrier_id" id="courrierAffectation">
 
                     <div class="modal-field">
-                        <label>Agent responsable</label>
+                        <label>Agent responsable <span class="required">*</span></label>
                         <select name="agent_affecte" required>
                             <option value="">Sélectionner un agent</option>
                             {% for agent in agents %}
@@ -1004,6 +1497,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalAffectation')">Annuler</button>
+
                 <button type="submit" form="formAffectation" class="btn-save">
                     Confirmer
                 </button>
@@ -1020,6 +1514,7 @@
                     <h2 id="titreDecision">Décision de clôture</h2>
                     <p id="referenceDecision"></p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalDecision')">×</button>
             </div>
@@ -1041,6 +1536,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalDecision')">Annuler</button>
+
                 <button type="submit" form="formDecision" class="btn-save">
                     Confirmer
                 </button>
@@ -1057,6 +1553,7 @@
                     <h2>Archiver un courrier</h2>
                     <p id="referenceArchivage"></p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalArchivage')">×</button>
             </div>
@@ -1068,6 +1565,7 @@
                     <input type="hidden" name="courrier_id" id="courrierArchivage">
 
                     <div class="modal-grid">
+
                         <div class="modal-field full">
                             <label>Emplacement d'archive <span class="required">*</span></label>
                             <input type="text" name="emplacement" required
@@ -1078,6 +1576,7 @@
                             <label>Observation</label>
                             <textarea name="observation_archive"></textarea>
                         </div>
+
                     </div>
                 </form>
             </div>
@@ -1085,7 +1584,9 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalArchivage')">Annuler</button>
+
                 <button type="submit" form="formArchivage" class="btn-save">
+                    <i class="fas fa-box-archive"></i>
                     Confirmer l'archivage
                 </button>
             </div>
@@ -1107,6 +1608,7 @@
                     <h2>Ajouter une observation</h2>
                     <p id="referenceObservation"></p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalObservation')">×</button>
             </div>
@@ -1118,7 +1620,7 @@
                     <input type="hidden" name="courrier_id" id="courrierObservation">
 
                     <div class="modal-field">
-                        <label>Observation</label>
+                        <label>Observation <span class="required">*</span></label>
                         <textarea name="observation" required
                                   placeholder="Décrire l'avancement du traitement..."></textarea>
                     </div>
@@ -1128,6 +1630,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalObservation')">Annuler</button>
+
                 <button type="submit" form="formObservation" class="btn-save">
                     Enregistrer
                 </button>
@@ -1144,6 +1647,7 @@
                     <h2>Demande de clôture</h2>
                     <p id="referenceCloture"></p>
                 </div>
+
                 <button type="button" class="modal-close"
                         onclick="fermerModal('modalDemandeCloture')">×</button>
             </div>
@@ -1165,7 +1669,9 @@
             <div class="modal-footer">
                 <button type="button" class="btn-cancel"
                         onclick="fermerModal('modalDemandeCloture')">Annuler</button>
+
                 <button type="submit" form="formDemandeCloture" class="btn-save">
+                    <i class="fas fa-paper-plane"></i>
                     Envoyer la demande
                 </button>
             </div>
@@ -1182,6 +1688,8 @@
 </div>
 
 <script>
+/* ================= OUVERTURE / FERMETURE MODALES ================= */
+
 function ouvrirModal(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
@@ -1201,6 +1709,8 @@ function fermerModal(id) {
     }
 }
 
+/* ================= AFFECTATION ================= */
+
 function ouvrirAffectation(id, reference) {
     const champ = document.getElementById("courrierAffectation");
     const texte = document.getElementById("referenceAffectation");
@@ -1212,6 +1722,8 @@ function ouvrirAffectation(id, reference) {
 
     ouvrirModal("modalAffectation");
 }
+
+/* ================= DÉCISION CLÔTURE ================= */
 
 function ouvrirDecision(id, reference, action) {
     const courrier = document.getElementById("courrierDecision");
@@ -1241,31 +1753,49 @@ function ouvrirDecision(id, reference, action) {
     ouvrirModal("modalDecision");
 }
 
+/* ================= ARCHIVAGE ================= */
+
 function ouvrirArchivage(id, reference) {
-    document.getElementById("courrierArchivage").value = id;
-    document.getElementById("referenceArchivage").textContent =
-        "Courrier " + reference;
+    const champ = document.getElementById("courrierArchivage");
+    const texte = document.getElementById("referenceArchivage");
+
+    if (!champ || !texte) return;
+
+    champ.value = id;
+    texte.textContent = "Courrier " + reference;
 
     ouvrirModal("modalArchivage");
 }
 
+/* ================= OBSERVATION ================= */
+
 function ouvrirObservation(id, reference) {
-    document.getElementById("courrierObservation").value = id;
-    document.getElementById("referenceObservation").textContent =
-        "Courrier " + reference;
+    const champ = document.getElementById("courrierObservation");
+    const texte = document.getElementById("referenceObservation");
+
+    if (!champ || !texte) return;
+
+    champ.value = id;
+    texte.textContent = "Courrier " + reference;
 
     ouvrirModal("modalObservation");
 }
 
+/* ================= DEMANDE CLÔTURE ================= */
+
 function ouvrirDemandeCloture(id, reference) {
-    document.getElementById("courrierCloture").value = id;
-    document.getElementById("referenceCloture").textContent =
-        "Courrier " + reference;
+    const champ = document.getElementById("courrierCloture");
+    const texte = document.getElementById("referenceCloture");
+
+    if (!champ || !texte) return;
+
+    champ.value = id;
+    texte.textContent = "Courrier " + reference;
 
     ouvrirModal("modalDemandeCloture");
 }
 
-/* Champs conditionnels pour le courrier sortant */
+/* ================= CHAMPS CONDITIONNELS ================= */
 
 const typeCourrier = document.getElementById("typeCourrier");
 
@@ -1294,7 +1824,7 @@ if (typeCourrier) {
     actualiserTypeCourrier();
 }
 
-/* Fermeture en cliquant sur le fond */
+/* ================= FERMETURE EN CLIQUANT SUR LE FOND ================= */
 
 document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     modal.addEventListener("click", function(event) {
@@ -1304,7 +1834,7 @@ document.querySelectorAll(".modal-overlay").forEach(function(modal) {
     });
 });
 
-/* Fermeture avec Échap */
+/* ================= FERMETURE AVEC ÉCHAP ================= */
 
 document.addEventListener("keydown", function(event) {
     if (event.key === "Escape") {
