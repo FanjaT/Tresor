@@ -12,6 +12,10 @@
     font-family: "Segoe UI", Arial, sans-serif;
 }
 
+/* ==============================
+   EN-TETE
+============================== */
+
 .archive-header {
     display: flex;
     justify-content: space-between;
@@ -33,6 +37,10 @@
     font-size: 13px;
 }
 
+/* ==============================
+   STATISTIQUES
+============================== */
+
 .archive-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(180px, 1fr));
@@ -45,6 +53,12 @@
     border: 1px solid #e6ece8;
     border-radius: 10px;
     padding: 18px;
+    transition: .2s;
+}
+
+.stat-card:hover {
+    border-color: #b8d9c5;
+    box-shadow: 0 4px 12px rgba(20, 80, 45, .05);
 }
 
 .stat-card span {
@@ -59,6 +73,10 @@
     color: #168653;
 }
 
+/* ==============================
+   PANNEAUX
+============================== */
+
 .archive-panel {
     background: #fff;
     border: 1px solid #e6ece8;
@@ -66,6 +84,10 @@
     padding: 18px;
     margin-bottom: 20px;
 }
+
+/* ==============================
+   FILTRES
+============================== */
 
 .archive-filters {
     display: grid;
@@ -89,11 +111,14 @@
     padding: 0 10px;
     font-size: 13px;
     box-sizing: border-box;
+    background: #fff;
+    color: #26382F;
 }
 
 .archive-filters input:focus {
     outline: none;
     border-color: #168653;
+    box-shadow: 0 0 0 3px rgba(22, 134, 83, .08);
 }
 
 .btn-filter,
@@ -110,6 +135,7 @@
     gap: 7px;
     font-size: 13px;
     white-space: nowrap;
+    transition: .2s;
 }
 
 .btn-filter {
@@ -130,25 +156,32 @@
     background: #e0e8e2;
 }
 
+/* ==============================
+   TABLEAU
+============================== */
+
 .table-container {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #edf1ee;
+    border-radius: 8px;
 }
 
 .archive-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1100px;
+    min-width: 1250px;
 }
 
 .archive-table th {
     background: #f4f7f5;
     color: #526359;
     text-align: left;
-    padding: 12px 10px;
+    padding: 13px 10px;
     font-size: 11px;
     text-transform: uppercase;
     white-space: nowrap;
+    font-weight: 700;
 }
 
 .archive-table td {
@@ -156,6 +189,10 @@
     border-bottom: 1px solid #edf1ee;
     font-size: 12px;
     vertical-align: middle;
+}
+
+.archive-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .archive-table tbody tr:hover {
@@ -169,27 +206,151 @@
 }
 
 .badge-archive {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 5px 9px;
     background: #e8f5ed;
     color: #168653;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .empty-state {
     text-align: center;
-    padding: 35px 15px !important;
+    padding: 40px 15px !important;
     color: #829087;
 }
 
 .empty-state i {
     display: block;
-    font-size: 25px;
+    font-size: 27px;
     margin-bottom: 10px;
     color: #aab8ae;
 }
+
+/* ==============================
+   ACTIONS
+============================== */
+
+.actions-column {
+    text-align: center !important;
+    min-width: 175px;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.action-buttons form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.btn-action {
+    width: 33px;
+    height: 33px;
+    border: none;
+    border-radius: 6px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 13px;
+    transition: all .2s ease;
+}
+
+.btn-view {
+    background: #e8f1ff;
+    color: #2563a6;
+}
+
+.btn-view:hover {
+    background: #2563a6;
+    color: #fff;
+}
+
+.btn-pdf {
+    background: #fff0ed;
+    color: #d64b3f;
+}
+
+.btn-pdf:hover {
+    background: #d64b3f;
+    color: white;
+}
+
+.btn-restore {
+    background: #e8f5ed;
+    color: #168653;
+}
+
+.btn-restore:hover {
+    background: #168653;
+    color: white;
+}
+
+.btn-delete {
+    background: #fdecec;
+    color: #d93636;
+}
+
+.btn-delete:hover {
+    background: #d93636;
+    color: white;
+}
+
+.btn-action:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   MESSAGES
+============================== */
+
+.archive-messages {
+    margin-bottom: 18px;
+}
+
+.archive-alert {
+    padding: 12px 15px;
+    border-radius: 7px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.archive-alert.success {
+    background: #e8f5ed;
+    color: #176b45;
+    border: 1px solid #c8e5d2;
+}
+
+.archive-alert.error {
+    background: #fdecec;
+    color: #b83232;
+    border: 1px solid #f4caca;
+}
+
+.archive-alert.warning {
+    background: #fff7e5;
+    color: #946b16;
+    border: 1px solid #f1e1b6;
+}
+
+/* ==============================
+   PAGINATION
+============================== */
 
 .archive-pagination {
     display: flex;
@@ -227,6 +388,10 @@
     border-color: #168653;
 }
 
+/* ==============================
+   RESPONSIVE
+============================== */
+
 @media(max-width: 1100px) {
     .archive-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -255,43 +420,111 @@
         width: 100%;
         box-sizing: border-box;
     }
+
+    .archive-header h1 {
+        font-size: 20px;
+    }
+
+    .archive-panel {
+        padding: 12px;
+    }
 }
 </style>
 {% endblock %}
 
+
 {% block content %}
+
 <div class="archive-page">
 
-    <!-- EN-TETE -->
+    <!-- =====================================
+         EN-TETE
+    ====================================== -->
+
     <div class="archive-header">
         <div>
-            <h1>Archives des courriers</h1>
-            <p>Consultez les courriers clôturés et archivés.</p>
+            <h1>
+                <i class="fas fa-box-archive" style="color:#168653;"></i>
+                Archives des courriers
+            </h1>
+
+            <p>
+                Consultez, restaurez et gérez les courriers archivés.
+            </p>
         </div>
     </div>
 
-    <!-- STATISTIQUES -->
+
+    <!-- =====================================
+         MESSAGES DJANGO
+    ====================================== -->
+
+    {% if messages %}
+    <div class="archive-messages">
+
+        {% for message in messages %}
+
+            <div class="archive-alert
+                {% if message.tags == 'success' %}success
+                {% elif message.tags == 'error' %}error
+                {% else %}warning{% endif %}">
+
+                {% if message.tags == 'success' %}
+                    <i class="fas fa-circle-check"></i>
+                {% elif message.tags == 'error' %}
+                    <i class="fas fa-circle-exclamation"></i>
+                {% else %}
+                    <i class="fas fa-triangle-exclamation"></i>
+                {% endif %}
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+
+    <!-- =====================================
+         STATISTIQUES
+    ====================================== -->
+
     <div class="archive-stats">
 
         <div class="stat-card">
-            <span>Nombre total d'archives</span>
+            <span>
+                <i class="fas fa-box-archive"></i>
+                Nombre total d'archives
+            </span>
+
             <strong>{{ total_archives|default:0 }}</strong>
         </div>
 
         <div class="stat-card">
-            <span>Archives de ce mois</span>
+            <span>
+                <i class="fas fa-calendar-check"></i>
+                Archives de ce mois
+            </span>
+
             <strong>{{ archives_mois|default:0 }}</strong>
         </div>
 
     </div>
 
-    <!-- FILTRES -->
+
+    <!-- =====================================
+         FILTRES
+    ====================================== -->
+
     <div class="archive-panel">
 
         <form method="GET" class="archive-filters">
 
             <div>
                 <label for="q">Rechercher</label>
+
                 <input
                     type="text"
                     id="q"
@@ -303,6 +536,7 @@
 
             <div>
                 <label for="date_debut">Date de début</label>
+
                 <input
                     type="date"
                     id="date_debut"
@@ -313,6 +547,7 @@
 
             <div>
                 <label for="date_fin">Date de fin</label>
+
                 <input
                     type="date"
                     id="date_fin"
@@ -326,7 +561,7 @@
                 Rechercher
             </button>
 
-            <a href="{% url 'courriers:archives' %}" class="btn-reset">
+            <a href="{% url 'core:archives' %}" class="btn-reset">
                 <i class="fas fa-rotate-left"></i>
                 Réinitialiser
             </a>
@@ -335,12 +570,24 @@
 
     </div>
 
-    <!-- TABLEAU DES ARCHIVES -->
+
+    <!-- =====================================
+         TABLEAU DES ARCHIVES
+    ====================================== -->
+
     <div class="archive-panel">
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            flex-wrap:wrap;
+            margin-bottom:15px;
+        ">
 
             <h3 style="font-size:15px;margin:0;">
+                <i class="fas fa-list" style="color:#168653;"></i>
                 Liste des archives
             </h3>
 
@@ -349,6 +596,7 @@
             </span>
 
         </div>
+
 
         <div class="table-container">
 
@@ -367,8 +615,10 @@
                         <th>Date archivage</th>
                         <th>Observation</th>
                         <th>Statut</th>
+                        <th class="actions-column">Actions</th>
                     </tr>
                 </thead>
+
 
                 <tbody>
 
@@ -376,26 +626,39 @@
 
                     <tr>
 
+                        <!-- NUMERO -->
                         <td>
                             {{ forloop.counter0|add:page_obj.start_index }}
                         </td>
 
+
+                        <!-- REFERENCE ARCHIVE -->
                         <td class="reference">
                             {{ archive.reference_archive|default:"Non renseignée" }}
                         </td>
 
+
+                        <!-- REFERENCE COURRIER -->
                         <td>
-                            {{ archive.courrier.reference|default:"-" }}
+                            <strong>
+                                {{ archive.courrier.reference|default:"-" }}
+                            </strong>
                         </td>
 
+
+                        <!-- OBJET -->
                         <td>
-                            {{ archive.courrier.objet|default:"-" }}
+                            {{ archive.courrier.objet|default:"-"|truncatechars:45 }}
                         </td>
 
+
+                        <!-- TYPE -->
                         <td>
                             {{ archive.courrier.type|default:"-" }}
                         </td>
 
+
+                        <!-- SERVICE -->
                         <td>
                             {% if archive.courrier.service %}
                                 {{ archive.courrier.service.nom }}
@@ -404,10 +667,14 @@
                             {% endif %}
                         </td>
 
+
+                        <!-- EMPLACEMENT -->
                         <td>
                             {{ archive.emplacement|default:"-" }}
                         </td>
 
+
+                        <!-- DATE ENREGISTREMENT -->
                         <td>
                             {% if archive.courrier.date_enregistrement %}
                                 {{ archive.courrier.date_enregistrement|date:"d/m/Y" }}
@@ -416,6 +683,8 @@
                             {% endif %}
                         </td>
 
+
+                        <!-- DATE ARCHIVAGE -->
                         <td>
                             {% if archive.date_archivage %}
                                 {{ archive.date_archivage|date:"d/m/Y" }}
@@ -424,10 +693,14 @@
                             {% endif %}
                         </td>
 
+
+                        <!-- OBSERVATION -->
                         <td>
-                            {{ archive.observation|default:"-"|truncatechars:60 }}
+                            {{ archive.observation|default:"-"|truncatechars:45 }}
                         </td>
 
+
+                        <!-- STATUT -->
                         <td>
                             <span class="badge-archive">
                                 <i class="fas fa-box-archive"></i>
@@ -435,16 +708,99 @@
                             </span>
                         </td>
 
+
+                        <!-- =================================
+                             ACTIONS
+                        ================================== -->
+
+                        <td class="actions-column">
+
+                            <div class="action-buttons">
+
+                                <!-- VOIR -->
+                                <a
+                                    href="{% url 'core:voir_archive' archive.id %}"
+                                    class="btn-action btn-view"
+                                    title="Voir les détails"
+                                    aria-label="Voir les détails"
+                                >
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+
+                                <!-- PDF -->
+                                <button
+                                    type="button"
+                                    class="btn-action btn-pdf"
+                                    disabled
+                                    title="Téléchargement PDF non configuré"
+                                    aria-label="PDF non disponible"
+                                >
+                                    <i class="fas fa-file-pdf"></i>
+                                </button>
+
+
+                                <!-- RESTAURER -->
+                                <form
+                                    method="POST"
+                                    action="{% url 'core:restaurer_archive' archive.id %}"
+                                    onsubmit="return confirm('Voulez-vous vraiment restaurer cette archive ? Le courrier retrouvera le statut CLOTURE.');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn-action btn-restore"
+                                        title="Restaurer l'archive"
+                                        aria-label="Restaurer l'archive"
+                                    >
+                                        <i class="fas fa-rotate-left"></i>
+                                    </button>
+
+                                </form>
+
+
+                                <!-- SUPPRIMER -->
+                                <form
+                                    method="POST"
+                                    action="{% url 'core:supprimer_archive' archive.id %}"
+                                    onsubmit="return confirm('ATTENTION ! Voulez-vous vraiment supprimer cet enregistrement d’archive ? Le courrier original sera conservé.');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn-action btn-delete"
+                                        title="Supprimer l'archive"
+                                        aria-label="Supprimer l'archive"
+                                    >
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
                     </tr>
+
 
                     {% empty %}
 
                     <tr>
-                        <td colspan="11" class="empty-state">
+                        <td colspan="12" class="empty-state">
+
                             <i class="fas fa-box-open"></i>
+
                             <strong>Aucune archive trouvée.</strong>
+
                             <br>
+
                             Les courriers archivés apparaîtront ici.
+
                         </td>
                     </tr>
 
@@ -456,7 +812,11 @@
 
         </div>
 
-        <!-- PAGINATION -->
+
+        <!-- =====================================
+             PAGINATION
+        ====================================== -->
+
         {% if page_obj.paginator.num_pages > 1 %}
 
         <div class="archive-pagination">
@@ -467,32 +827,39 @@
                 sur {{ total_resultats }} résultat(s)
             </span>
 
+
             <div class="pagination-links">
 
                 {% if page_obj.has_previous %}
 
                     <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page=1">
+                        <i class="fas fa-angles-left"></i>
                         Première
                     </a>
 
                     <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.previous_page_number }}">
+                        <i class="fas fa-angle-left"></i>
                         Précédente
                     </a>
 
                 {% endif %}
 
+
                 <span class="current">
-                    {{ page_obj.number }}
+                    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
                 </span>
+
 
                 {% if page_obj.has_next %}
 
                     <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.next_page_number }}">
                         Suivante
+                        <i class="fas fa-angle-right"></i>
                     </a>
 
                     <a href="?q={{ recherche|urlencode }}&date_debut={{ date_debut|urlencode }}&date_fin={{ date_fin|urlencode }}&page={{ page_obj.paginator.num_pages }}">
                         Dernière
+                        <i class="fas fa-angles-right"></i>
                     </a>
 
                 {% endif %}
@@ -506,4 +873,5 @@
     </div>
 
 </div>
+
 {% endblock %}

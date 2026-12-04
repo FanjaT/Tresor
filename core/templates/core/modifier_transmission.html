@@ -2,65 +2,207 @@
 {% extends 'base.html' %}
 
 {% block title %}OPTresor | Modifier une transmission{% endblock %}
-{% block breadcrumb %}Modifier une transmission{% endblock %}
+{% block breadcrumb %}Gestion des transmissions / Modification{% endblock %}
 
 {% block extra_css %}
 <style>
 .modification-page {
-    max-width: 750px;
+    max-width: 850px;
     margin: 25px auto;
-    padding: 25px;
-    background: white;
-    border-radius: 12px;
     color: #26382F;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-.modification-page h2 {
-    margin-bottom: 22px;
+.form-card {
+    background: #fff;
+    border: 1px solid #e3ebe5;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(20, 60, 40, .06);
+}
+
+.form-header {
+    margin-bottom: 25px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e8eee9;
+}
+
+.form-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+    font-size: 21px;
+    color: #176B45;
+}
+
+.form-header p {
+    margin: 0;
+    color: #77847b;
+    font-size: 13px;
+}
+
+.info-box {
+    padding: 17px;
+    margin-bottom: 25px;
+    background: #f4f8f5;
+    border: 1px solid #e1ebe3;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.info-box strong {
+    color: #176B45;
 }
 
 .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 21px;
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
     font-weight: 600;
+    font-size: 13px;
+    color: #344238;
+}
+
+.form-group label i {
+    margin-right: 5px;
+    color: #176B45;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
     width: 100%;
-    padding: 11px;
-    border: 1px solid #dce5df;
-    border-radius: 7px;
+    padding: 12px 14px;
+    border: 1px solid #dce5de;
+    border-radius: 8px;
+    background: #fff;
+    color: #26382F;
+    font-family: inherit;
+    font-size: 13px;
     box-sizing: border-box;
+    transition: .2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #176B45;
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, .09);
+}
+
+.form-group textarea {
+    min-height: 115px;
+    resize: vertical;
+}
+
+/* STATUT */
+.status-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 15px;
+    background: #f4f8f5;
+    border: 1px solid #dce9df;
+    border-radius: 8px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #d69e28;
+    flex-shrink: 0;
+}
+
+.status-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #176B45;
+}
+
+.status-info {
+    margin-top: 8px;
+    color: #77847b;
+    font-size: 12px;
+}
+
+.alert {
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #f1f6f2;
+    border: 1px solid #dce9df;
+    color: #345640;
 }
 
 .form-actions {
     display: flex;
+    justify-content: flex-end;
     gap: 10px;
-    margin-top: 25px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #edf1ee;
+    flex-wrap: wrap;
 }
 
-.btn-save, .btn-cancel {
-    padding: 11px 18px;
-    border-radius: 7px;
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 8px;
     text-decoration: none;
     border: none;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
+    transition: .2s;
 }
 
-.btn-save {
-    background: #168653;
+.btn-primary {
+    background: #176B45;
     color: white;
 }
 
-.btn-cancel {
-    background: #e9eeeb;
-    color: #26382F;
+.btn-primary:hover {
+    background: #104C32;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: #edf1ee;
+    color: #405047;
+}
+
+.btn-secondary:hover {
+    background: #dfe7e1;
+}
+
+@media(max-width: 600px) {
+    .modification-page {
+        margin: 12px auto;
+    }
+
+    .form-card {
+        padding: 18px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
 </style>
 {% endblock %}
@@ -68,77 +210,151 @@
 {% block content %}
 <div class="modification-page">
 
-    <h2>
-        <i class="fa-solid fa-pen-to-square"></i>
-        Modifier la transmission
-    </h2>
+    <div class="form-card">
 
-    <form method="POST">
-        {% csrf_token %}
+        <div class="form-header">
+            <h2>
+                <i class="fa-solid fa-pen-to-square"></i>
+                Modifier la transmission
+            </h2>
 
-        <div class="form-group">
-            <label>Courrier</label>
-            <input type="text"
-                   value="{{ transmission.courrier.reference }} - {{ transmission.courrier.objet }}"
-                   disabled>
+            <p>
+                Modifiez le destinataire et les observations de cette transmission.
+                Le statut actuel est conservé automatiquement.
+            </p>
         </div>
 
-        <div class="form-group">
-            <label>Expéditeur</label>
-            <input type="text"
-                   value="{{ transmission.expediteur }}"
-                   disabled>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">
+                    <i class="fa-solid fa-circle-info"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- INFORMATIONS DU COURRIER -->
+        <div class="info-box">
+
+            <div>
+                <strong>Référence :</strong>
+                {{ transmission.courrier.reference|default:"Non renseignée" }}
+            </div>
+
+            <div>
+                <strong>Objet :</strong>
+                {{ transmission.courrier.objet|default:"Non renseigné" }}
+            </div>
+
+            <div>
+                <strong>Expéditeur :</strong>
+                {{ transmission.expediteur.nom }}
+                {{ transmission.expediteur.prenom|default:"" }}
+            </div>
+
+            <div>
+                <strong>Date de transmission :</strong>
+                {{ transmission.date_transmission|date:"d/m/Y H:i" }}
+            </div>
+
         </div>
 
-        <div class="form-group">
-            <label>Destinataire</label>
-            <select name="destinataire" required>
-                {% for utilisateur in utilisateurs %}
-                <option value="{{ utilisateur.id }}"
-                    {% if utilisateur.id == transmission.destinataire_id %}selected{% endif %}>
-                    {{ utilisateur.nom }} {{ utilisateur.prenom }}
-                </option>
-                {% endfor %}
-            </select>
-        </div>
+        <!-- FORMULAIRE -->
+        <form method="POST">
+            {% csrf_token %}
 
-        <div class="form-group">
-            <label>Statut</label>
-            <select name="statut" required>
-                <option value="En attente"
-                    {% if transmission.statut == "En attente" %}selected{% endif %}>
-                    En attente
-                </option>
+            <!-- DESTINATAIRE -->
+            <div class="form-group">
 
-                <option value="Transmis"
-                    {% if transmission.statut == "Transmis" %}selected{% endif %}>
-                    Transmis
-                </option>
+                <label for="destinataire">
+                    <i class="fa-solid fa-user"></i>
+                    Destinataire
+                </label>
 
-                <option value="Reçu"
-                    {% if transmission.statut == "Reçu" %}selected{% endif %}>
-                    Reçu
-                </option>
-            </select>
-        </div>
+                <select name="destinataire" id="destinataire" required>
+                    <option value="">
+                        -- Sélectionner un destinataire --
+                    </option>
 
-        <div class="form-group">
-            <label>Observation</label>
-            <textarea name="observation" rows="4">{{ transmission.observation|default_if_none:"" }}</textarea>
-        </div>
+                    {% for utilisateur in utilisateurs %}
+                        <option
+                            value="{{ utilisateur.id }}"
+                            {% if transmission.destinataire_id == utilisateur.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ utilisateur.nom }}
+                            {{ utilisateur.prenom|default:"" }}
+                            ({{ utilisateur.role }})
+                        </option>
+                    {% endfor %}
+                </select>
 
-        <div class="form-actions">
-            <button type="submit" class="btn-save">
-                <i class="fa-solid fa-save"></i>
-                Enregistrer
-            </button>
+            </div>
 
-            <a href="{% url 'core:module' 'transmissions' %}"
-               class="btn-cancel">
-                Annuler
-            </a>
-        </div>
+            <!-- STATUT AUTOMATIQUE -->
+            <div class="form-group">
 
-    </form>
+                <label>
+                    <i class="fa-solid fa-circle-check"></i>
+                    Statut actuel de la transmission
+                </label>
+
+                <div class="status-display">
+
+                    <span class="status-dot"></span>
+
+                    <span class="status-text">
+                        {{ transmission.statut|default:"Non défini" }}
+                    </span>
+
+                </div>
+
+                <div class="status-info">
+                    <i class="fa-solid fa-lock"></i>
+                    Le statut est conservé automatiquement et ne peut pas
+                    être modifié depuis ce formulaire.
+                </div>
+
+            </div>
+
+            <!-- OBSERVATION -->
+            <div class="form-group">
+
+                <label for="observation">
+                    <i class="fa-solid fa-comment"></i>
+                    Observation
+                </label>
+
+                <textarea
+                    name="observation"
+                    id="observation"
+                    placeholder="Ajouter une observation sur cette transmission..."
+                >{{ transmission.observation|default:"" }}</textarea>
+
+            </div>
+
+            <!-- BOUTONS -->
+            <div class="form-actions">
+
+                <a
+                    href="{% url 'core:module' 'transmissions' %}"
+                    class="btn btn-secondary"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Annuler
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Enregistrer les modifications
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </div>
 {% endblock %}

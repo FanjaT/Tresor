@@ -2,15 +2,16 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Notifications | OPTresor{% endblock %}
-{% block breadcrumb %}Notifications{% endblock %}
+{% block title %}OPTresor | Notifications{% endblock %}
+{% block breadcrumb %}Centre de notifications{% endblock %}
 
 {% block extra_css %}
 <style>
 .notifications-page {
+    width: 100%;
     padding: 10px;
     color: #344238;
-    font-size: 13px;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .page-header {
@@ -18,80 +19,161 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
-.page-header h2 {
+.page-heading h2 {
     color: #244b35;
-    font-size: 21px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 700;
     margin: 0;
 }
 
-.page-header p {
+.page-heading p {
     color: #849188;
     font-size: 12px;
-    margin: 5px 0 0;
+    margin: 6px 0 0;
 }
 
 .notification-counter {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    background: #f2f7f3;
+    border: 1px solid #dce9df;
+    border-radius: 7px;
     color: #526358;
     font-size: 12px;
-    background: #f4f7f5;
+}
+
+.notification-counter i {
+    color: #176b45;
+    font-size: 15px;
+}
+
+.notification-counter strong {
+    color: #176b45;
+    font-size: 16px;
+}
+
+.notification-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: #fff;
     border: 1px solid #e5eae6;
-    padding: 8px 12px;
-    border-radius: 5px;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.summary-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #edf5ef;
+    color: #176b45;
+    font-size: 16px;
+}
+
+.summary-card.unread-card .summary-icon {
+    background: #fff5e8;
+    color: #b7791f;
+}
+
+.summary-info span {
+    display: block;
+    color: #849188;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.summary-info strong {
+    color: #294b36;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.notifications-panel {
+    background: #fff;
+    border: 1px solid #e5eae6;
+    border-radius: 8px;
+    overflow: hidden;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #edf0ed;
 }
 
 .section-header h3 {
-    font-size: 15px;
-    font-weight: 600;
     color: #31523c;
+    font-size: 14px;
+    font-weight: 700;
     margin: 0;
 }
 
 .section-header span {
     color: #849188;
-    font-size: 12px;
+    font-size: 11px;
+}
+
+.notification-list {
+    padding: 8px 16px;
 }
 
 .notification-item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 13px;
-    padding: 14px;
-    margin-bottom: 9px;
-    background: white;
-    border: 1px solid #e5eae6;
-    border-radius: 6px;
+    padding: 15px 8px;
+    border-bottom: 1px solid #edf0ed;
+    transition: background .2s;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background: #fafcfb;
 }
 
 .notification-item.unread {
     background: #f7fbf8;
-    border-left: 3px solid #176b45;
 }
 
 .notification-icon {
-    width: 35px;
-    height: 35px;
-    min-width: 35px;
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
     display: flex;
     justify-content: center;
     align-items: center;
     background: #edf5ef;
     color: #176b45;
-    border-radius: 5px;
+    border-radius: 8px;
     font-size: 15px;
+}
+
+.notification-item.unread .notification-icon {
+    background: #dff0e4;
 }
 
 .notification-content {
@@ -102,7 +184,8 @@
 .notification-message {
     color: #344238;
     font-size: 13px;
-    margin: 0 0 6px;
+    font-weight: 500;
+    margin: 0 0 8px;
     line-height: 1.5;
 }
 
@@ -110,7 +193,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 13px;
     color: #849188;
     font-size: 11px;
 }
@@ -118,6 +201,24 @@
 .notification-reference {
     color: #176b45;
     font-weight: 600;
+}
+
+.unread-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #176b45;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.unread-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: #176b45;
+    border-radius: 50%;
 }
 
 .notification-action {
@@ -134,6 +235,9 @@
 
 .read-btn,
 .delete-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 7px 10px;
     border-radius: 5px;
     font-size: 11px;
@@ -150,6 +254,7 @@
 
 .read-btn:hover {
     background: #edf5ef;
+    border-color: #176b45;
 }
 
 .delete-btn {
@@ -166,43 +271,83 @@
 .read-status {
     color: #849188;
     font-size: 11px;
-    margin-right: 5px;
+    white-space: nowrap;
 }
 
 .empty-message {
     text-align: center;
-    background: white;
-    border: 1px solid #e5eae6;
-    border-radius: 6px;
-    padding: 35px 15px;
+    padding: 45px 15px;
     color: #849188;
 }
 
 .empty-message i {
-    font-size: 25px;
-    margin-bottom: 10px;
+    display: block;
+    font-size: 30px;
+    color: #a9b8ad;
+    margin-bottom: 12px;
 }
 
 .empty-message strong {
     display: block;
     color: #526358;
-    margin-bottom: 5px;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.empty-message p {
+    font-size: 12px;
+    margin: 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 15px;
+    border-top: 1px solid #edf0ed;
+}
+
+.pagination a,
+.pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid #e1e8e3;
+    border-radius: 5px;
+    color: #526358;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+.pagination a:hover,
+.pagination .current {
+    background: #176b45;
+    color: #fff;
+    border-color: #176b45;
 }
 
 @media(max-width: 700px) {
+    .notification-summary {
+        grid-template-columns: 1fr;
+    }
+
     .notification-item {
         flex-wrap: wrap;
-        align-items: flex-start;
     }
 
     .notification-content {
-        width: calc(100% - 50px);
+        width: calc(100% - 55px);
         flex: none;
     }
 
     .notification-action {
         width: 100%;
-        justify-content: flex-end;
+        justify-content: flex-start;
+        padding-left: 52px;
     }
 }
 </style>
@@ -212,9 +357,9 @@
 <div class="notifications-page">
 
     <div class="page-header">
-        <div>
-            <h2><i class="fas fa-bell"></i> Notifications</h2>
-            <p>Consultez les notifications et les activités de OPTresor.</p>
+        <div class="page-heading">
+            <h2><i class="fas fa-bell"></i> Centre de notifications</h2>
+            <p>Consultez les notifications et les activités de votre compte OPTresor.</p>
         </div>
 
         <div class="notification-counter">
@@ -224,100 +369,176 @@
         </div>
     </div>
 
-    <div class="section-header">
-        <h3>Historique des notifications</h3>
-        <span>{{ notifications|length }} élément(s)</span>
+    <div class="notification-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="summary-info">
+                <span>Total des notifications</span>
+                <strong>{{ paginator.count|default:notifications|length }}</strong>
+            </div>
+        </div>
+
+        <div class="summary-card unread-card">
+            <div class="summary-icon">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <div class="summary-info">
+                <span>Notifications non lues</span>
+                <strong>{{ nombre_non_lues|default:0 }}</strong>
+            </div>
+        </div>
+
     </div>
 
-    {% if notifications %}
+    <div class="notifications-panel">
 
-        {% for notification in notifications %}
+        <div class="section-header">
+            <h3><i class="fas fa-history"></i> Historique des notifications</h3>
+            <span>
+                {% if paginator %}
+                    {{ paginator.count }} élément(s)
+                {% else %}
+                    {{ notifications|length }} élément(s)
+                {% endif %}
+            </span>
+        </div>
 
-            <div class="notification-item {% if not notification.lue %}unread{% endif %}">
+        {% if notifications %}
 
-                <div class="notification-icon">
-                    {% if notification.type == "AFFECTATION" %}
-                        <i class="fas fa-thumbtack"></i>
-                    {% elif notification.type == "TRANSMISSION" %}
-                        <i class="fas fa-exchange-alt"></i>
-                    {% elif notification.type == "ENTRANT" %}
-                        <i class="fas fa-inbox"></i>
-                    {% elif notification.type == "SORTANT" %}
-                        <i class="fas fa-paper-plane"></i>
-                    {% else %}
-                        <i class="fas fa-bell"></i>
-                    {% endif %}
-                </div>
+            <div class="notification-list">
 
-                <div class="notification-content">
+                {% for notification in notifications %}
 
-                    <p class="notification-message">
-                        {{ notification.message }}
-                    </p>
+                    <div class="notification-item {% if not notification.lue %}unread{% endif %}">
 
-                    <div class="notification-meta">
-                        <span>
-                            <i class="far fa-clock"></i>
-                            {{ notification.date_creation|date:"d/m/Y à H:i" }}
-                        </span>
+                        <div class="notification-icon">
+                            {% if notification.type == "AFFECTATION" %}
+                                <i class="fas fa-thumbtack"></i>
+                            {% elif notification.type == "TRANSMISSION" %}
+                                <i class="fas fa-exchange-alt"></i>
+                            {% elif notification.type == "ENTRANT" %}
+                                <i class="fas fa-inbox"></i>
+                            {% elif notification.type == "SORTANT" %}
+                                <i class="fas fa-paper-plane"></i>
+                            {% else %}
+                                <i class="fas fa-bell"></i>
+                            {% endif %}
+                        </div>
 
-                        {% if notification.courrier %}
-                            <span class="notification-reference">
-                                <i class="fas fa-file-alt"></i>
-                                {{ notification.courrier.reference }}
-                            </span>
-                        {% endif %}
+                        <div class="notification-content">
+
+                            {% if not notification.lue %}
+                                <span class="unread-label">Nouvelle notification</span>
+                            {% endif %}
+
+                            <p class="notification-message">
+                                {{ notification.message }}
+                            </p>
+
+                            <div class="notification-meta">
+
+                                <span>
+                                    <i class="far fa-clock"></i>
+                                    {{ notification.date_creation|date:"d/m/Y à H:i" }}
+                                </span>
+
+                                {% if notification.courrier %}
+                                    <span class="notification-reference">
+                                        <i class="fas fa-file-alt"></i>
+                                        {{ notification.courrier.reference }}
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <div class="notification-action">
+
+                            {% if not notification.lue %}
+
+                                <form method="POST"
+                                      action="{% url 'core:marquer_notification_lue' notification.pk %}">
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="read-btn">
+                                        <i class="fas fa-check"></i>
+                                        Marquer comme lue
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <span class="read-status">
+                                    <i class="fas fa-check-circle"></i>
+                                    Déjà lue
+                                </span>
+
+                            {% endif %}
+
+                            <form method="POST"
+                                  action="{% url 'core:supprimer_notification' notification.pk %}"
+                                  onsubmit="return confirm('Voulez-vous vraiment supprimer cette notification ?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="delete-btn">
+                                    <i class="fas fa-trash-alt"></i>
+                                    Supprimer
+                                </button>
+
+                            </form>
+
+                        </div>
+
                     </div>
 
-                </div>
-
-                <div class="notification-action">
-
-                    {% if not notification.lue %}
-                        <form method="POST"
-                              action="{% url 'core:marquer_notification_lue' notification.pk %}">
-                            {% csrf_token %}
-                            <button type="submit" class="read-btn">
-                                <i class="fas fa-check"></i>
-                                Marquer comme lue
-                            </button>
-                        </form>
-                    {% else %}
-                        <span class="read-status">
-                            <i class="fas fa-check-circle"></i>
-                            Déjà lue
-                        </span>
-                    {% endif %}
-
-                    <!-- SUPPRIMER -->
-                    <form method="POST"
-                          action="{% url 'core:supprimer_notification' notification.pk %}"
-                          onsubmit="return confirm('Voulez-vous vraiment supprimer cette notification ?');">
-
-                        {% csrf_token %}
-
-                        <button type="submit" class="delete-btn">
-                            <i class="fas fa-trash-alt"></i>
-                            Supprimer
-                        </button>
-
-                    </form>
-
-                </div>
+                {% endfor %}
 
             </div>
 
-        {% endfor %}
+            {% if page_obj and page_obj.has_other_pages %}
+                <div class="pagination">
 
-    {% else %}
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" title="Première page">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}" title="Page précédente">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    {% endif %}
 
-        <div class="empty-message">
-            <i class="far fa-bell-slash"></i>
-            <strong>Aucune notification</strong>
-            Aucune notification disponible pour le moment.
-        </div>
+                    <span class="current">
+                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                    </span>
 
-    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" title="Page suivante">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}" title="Dernière page">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    {% endif %}
+
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="empty-message">
+                <i class="far fa-bell-slash"></i>
+                <strong>Aucune notification</strong>
+                <p>Vous n'avez aucune notification pour le moment.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
 
 </div>
 {% endblock %}

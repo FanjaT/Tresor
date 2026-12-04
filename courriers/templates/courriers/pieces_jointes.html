@@ -1,0 +1,261 @@
+
+{% extends 'base.html' %}
+
+{% block title %}OPTresor | Pièces jointes{% endblock %}
+{% block breadcrumb %}Documents du courrier{% endblock %}
+
+{% block extra_css %}
+<style>
+.pieces-page {
+    color: #26382F;
+    padding: 5px 0 20px;
+}
+
+.pieces-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.pieces-header h1 {
+    color: #164B32;
+    font-size: 23px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.pieces-header p {
+    font-size: 12px;
+    color: #829087;
+    margin: 7px 0 0;
+}
+
+.back-link {
+    text-decoration: none;
+    color: #176B45;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 14px;
+    background: #EAF4ED;
+    border-radius: 8px;
+}
+
+.document-info,
+.documents-panel {
+    background: white;
+    border: 1px solid #E7EDE8;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 17px;
+}
+
+.document-info h3 {
+    font-size: 13px;
+    color: #176B45;
+    margin: 0 0 12px;
+}
+
+.document-info p {
+    font-size: 12px;
+    color: #647168;
+    margin: 7px 0;
+}
+
+.documents-panel h3 {
+    font-size: 14px;
+    color: #263D30;
+    margin: 0 0 18px;
+}
+
+.document-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #E9EFEA;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.document-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FDECEC;
+    color: #C64C4C;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.document-details {
+    flex: 1;
+    min-width: 150px;
+}
+
+.document-details strong {
+    display: block;
+    font-size: 12px;
+    color: #35483B;
+    overflow-wrap: anywhere;
+}
+
+.document-details small {
+    display: block;
+    color: #87938B;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.document-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.document-actions a {
+    padding: 8px 11px;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.btn-open {
+    background: #EAF4ED;
+    color: #176B45;
+}
+
+.btn-download {
+    background: #EAF1FA;
+    color: #376AAB;
+}
+
+.empty-documents {
+    padding: 40px 15px;
+    text-align: center;
+    color: #87938B;
+    font-size: 12px;
+}
+
+.empty-documents i {
+    font-size: 30px;
+    color: #A9C5B0;
+    margin-bottom: 12px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="pieces-page">
+
+    <div class="pieces-header">
+        <div>
+            <h1>Pièces jointes</h1>
+            <p>Consultation des documents numériques du courrier.</p>
+        </div>
+
+        <a href="{% url 'courriers:liste' %}" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux courriers
+        </a>
+    </div>
+
+    <div class="document-info">
+
+        <h3>
+            <i class="fas fa-envelope"></i>
+            Informations du courrier
+        </h3>
+
+        <p>
+            <strong>Référence :</strong>
+            {{ courrier.reference }}
+        </p>
+
+        <p>
+            <strong>Objet :</strong>
+            {{ courrier.objet }}
+        </p>
+
+        <p>
+            <strong>Type :</strong>
+            {{ courrier.get_type_display|default:courrier.type }}
+        </p>
+
+    </div>
+
+    <div class="documents-panel">
+
+        <h3>
+            <i class="fas fa-paperclip"></i>
+            Documents associés ({{ pieces|length }})
+        </h3>
+
+        {% for piece in pieces %}
+
+        <div class="document-item">
+
+            <div class="document-icon">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+
+            <div class="document-details">
+
+                <strong>{{ piece.nom_original }}</strong>
+
+                <small>
+                    {{ piece.taille|filesizeformat }}
+                    ·
+                    {{ piece.date_ajout|date:"d/m/Y H:i" }}
+                    ·
+                    Ajouté par {{ piece.ajoute_par.nom }}
+                </small>
+
+            </div>
+
+            <div class="document-actions">
+
+                <a class="btn-open"
+                   href="{% url 'courriers:ouvrir_piece_jointe' piece.id %}"
+                   target="_blank">
+
+                    <i class="fas fa-eye"></i>
+                    Consulter
+
+                </a>
+
+                <a class="btn-download"
+                   href="{% url 'courriers:ouvrir_piece_jointe' piece.id %}?download=1">
+
+                    <i class="fas fa-download"></i>
+                    Télécharger
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-documents">
+
+            <i class="fas fa-folder-open"></i>
+
+            <p>Aucune pièce jointe pour ce courrier.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

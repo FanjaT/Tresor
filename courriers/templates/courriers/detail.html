@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}OPTresor | Détail du courrier{% endblock %}
@@ -6,62 +7,92 @@
 {% block extra_css %}
 <style>
 .detail-page {
-    color: #26382f;
+    --green: #176B45;
+    --green-dark: #104C32;
+    --green-light: #EAF5EE;
+    --text: #26382F;
+    --muted: #819087;
+    --border: #E6ECE8;
+    color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px;
-    padding-bottom: 25px;
+    padding: 4px 0 30px;
 }
 
+/* EN-TÊTE */
 .detail-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 22px;
+    gap: 18px;
+    margin-bottom: 23px;
+}
+
+.detail-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.detail-heading-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    background: var(--green-light);
+    border: 1px solid #D9EBDD;
+    border-radius: 13px;
+    font-size: 20px;
 }
 
 .detail-title h2 {
-    color: #123d2b;
+    color: var(--green-dark);
     font-size: 21px;
     font-weight: 750;
-    margin: 0 0 6px;
+    margin: 0 0 5px;
 }
 
 .detail-title p {
-    color: #829087;
+    color: var(--muted);
     margin: 0;
     line-height: 1.7;
 }
 
-.detail-title strong { color: #168653; }
+.detail-title strong { color: var(--green); }
 
 .btn-back {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 10px 15px;
-    background: white;
-    color: #168653;
-    border: 1px solid #dce8df;
-    border-radius: 8px;
+    gap: 9px;
+    padding: 11px 16px;
+    background: #fff;
+    color: var(--green);
+    border: 1px solid #DCE8DF;
+    border-radius: 9px;
     text-decoration: none;
     font-size: 12px;
     font-weight: 700;
-    transition: .2s;
+    transition: .2s ease;
 }
 
 .btn-back:hover {
-    background: #e8f5ed;
-    color: #123d2b;
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+    transform: translateY(-1px);
 }
 
+/* CARTES */
 .detail-card {
     background: #fff;
-    border: 1px solid #e6ece8;
-    border-radius: 11px;
-    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 21px;
     margin-bottom: 17px;
     box-shadow: 0 3px 12px rgba(20, 60, 40, .035);
 }
@@ -69,159 +100,178 @@
 .section-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    color: #123d2b;
+    gap: 11px;
+    color: var(--green-dark);
     font-size: 14px;
     font-weight: 750;
-    padding-bottom: 13px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid #edf1ee;
+    padding-bottom: 15px;
+    margin-bottom: 19px;
+    border-bottom: 1px solid #EDF1EE;
 }
 
 .section-title i {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 30px;
-    height: 30px;
-    background: #e8f5ed;
-    color: #168653;
-    border-radius: 8px;
-    font-size: 13px;
+    width: 33px;
+    height: 33px;
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 9px;
+    font-size: 14px;
 }
 
+/* INFORMATIONS */
 .info-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px 25px;
+    gap: 23px 27px;
 }
 
 .info-item { min-width: 0; }
 
 .info-label {
     display: block;
-    color: #829087;
+    color: var(--muted);
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 750;
     text-transform: uppercase;
-    letter-spacing: .45px;
+    letter-spacing: .55px;
     margin-bottom: 7px;
 }
 
 .info-value {
     display: block;
-    color: #26382f;
+    color: var(--text);
     font-size: 13px;
     font-weight: 600;
     overflow-wrap: anywhere;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
-.status, .priority {
+/* BADGES */
+.status,
+.priority {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
+    padding: 6px 11px;
     border-radius: 20px;
     font-size: 10px;
     font-weight: 750;
+    white-space: nowrap;
 }
 
 .status {
-    background: #e8f5ed;
+    background: #E8F5ED;
     color: #168653;
 }
 
-.priority {
-    background: #fff3df;
-    color: #a46b10;
-}
-
 .status.pending {
-    background: #fff3df;
-    color: #a46b10;
+    background: #FFF3DF;
+    color: #A46B10;
 }
 
 .status.refused {
-    background: #fdebea;
-    color: #bd3939;
+    background: #FDEBEA;
+    color: #BD3939;
 }
 
 .status.archived {
-    background: #e9edfa;
-    color: #4056a1;
+    background: #E9EDFA;
+    color: #4056A1;
+}
+
+.status.neutral {
+    background: #EFF2F0;
+    color: #68786E;
+}
+
+.priority {
+    background: #FFF3DF;
+    color: #A46B10;
+}
+
+/* OBJET ET DESCRIPTION */
+.object-value {
+    font-size: 15px;
+    color: var(--green-dark);
+    font-weight: 750;
+    line-height: 1.7;
+    margin-bottom: 20px;
 }
 
 .description {
-    background: #f7faf8;
-    border: 1px solid #edf1ee;
-    border-radius: 8px;
-    padding: 14px;
-    color: #53645a;
-    line-height: 1.8;
+    background: #F7FAF8;
+    border: 1px solid #EDF1EE;
+    border-radius: 9px;
+    padding: 15px;
+    color: #53645A;
+    line-height: 1.9;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    min-height: 55px;
 }
 
-.object-value {
-    font-size: 14px;
-    color: #26382f;
-    font-weight: 700;
-    line-height: 1.6;
-    margin-bottom: 18px;
-}
-
+/* TABLEAUX */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
+    border: 1px solid #EDF1EE;
+    border-radius: 9px;
 }
 
 .detail-table {
     width: 100%;
-    min-width: 600px;
+    min-width: 620px;
     border-collapse: collapse;
 }
 
 .detail-table th {
-    background: #f5f8f6;
-    color: #68786e;
+    background: #F5F8F6;
+    color: #68786E;
     font-size: 10px;
     font-weight: 750;
     text-transform: uppercase;
-    letter-spacing: .35px;
+    letter-spacing: .4px;
     text-align: left;
-    padding: 13px 12px;
+    padding: 14px 13px;
     white-space: nowrap;
 }
 
 .detail-table td {
     color: #445349;
     font-size: 12px;
-    padding: 13px 12px;
-    border-bottom: 1px solid #edf1ee;
+    padding: 14px 13px;
+    border-bottom: 1px solid #EDF1EE;
     vertical-align: middle;
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
-.detail-table tbody tr:hover { background: #f9fcfa; }
+.detail-table tbody tr {
+    transition: background .15s ease;
+}
+
+.detail-table tbody tr:hover { background: #F8FBF9; }
 .detail-table tbody tr:last-child td { border-bottom: none; }
 
 .empty-message {
-    color: #829087;
+    color: var(--muted);
     text-align: center;
-    padding: 22px !important;
+    padding: 24px !important;
     font-size: 12px;
 }
 
+/* HISTORIQUE */
 .timeline {
-    border-left: 2px solid #dcebe1;
-    margin-left: 9px;
-    padding-left: 23px;
+    border-left: 2px solid #DCEBE1;
+    margin-left: 10px;
+    padding-left: 25px;
 }
 
 .timeline-item {
     position: relative;
-    padding-bottom: 22px;
+    padding-bottom: 25px;
 }
 
 .timeline-item:last-child { padding-bottom: 0; }
@@ -229,67 +279,81 @@
 .timeline-item::before {
     content: "";
     position: absolute;
-    left: -30px;
-    top: 3px;
-    width: 12px;
-    height: 12px;
-    background: #168653;
-    border: 3px solid #e8f5ed;
+    left: -33px;
+    top: 2px;
+    width: 13px;
+    height: 13px;
+    background: var(--green);
+    border: 3px solid #E8F5ED;
     border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;
 }
 
 .timeline-action {
-    color: #123d2b;
+    color: var(--green-dark);
     font-size: 13px;
     font-weight: 750;
-    margin-bottom: 5px;
+    margin-bottom: 7px;
 }
 
 .timeline-user {
-    color: #53645a;
+    color: #53645A;
     font-size: 12px;
 }
 
 .timeline-date {
-    color: #829087;
+    color: var(--muted);
     font-size: 10px;
-    margin-top: 6px;
+    margin-top: 7px;
 }
 
 .timeline-values {
-    background: #f7faf8;
-    padding: 9px 11px;
-    border-radius: 6px;
-    margin-top: 9px;
-    color: #68786e;
+    background: #F7FAF8;
+    border: 1px solid #EDF1EE;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin-top: 10px;
+    color: #68786E;
     font-size: 11px;
-    line-height: 1.7;
+    line-height: 1.8;
     overflow-wrap: anywhere;
 }
 
+/* NOTIFICATIONS DE DÉCISION */
 .decision-notice {
-    padding: 14px;
-    border-radius: 8px;
-    margin-top: 18px;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 19px;
     line-height: 1.7;
 }
 
+.decision-notice strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.decision-notice p {
+    margin: 5px 0 0;
+    font-size: 12px;
+}
+
 .decision-notice.pending {
-    background: #fff8e9;
-    border: 1px solid #f2dfb9;
-    color: #8b641c;
+    background: #FFF8E9;
+    border: 1px solid #F2DFB9;
+    color: #8B641C;
 }
 
 .decision-notice.success {
-    background: #eaf7ef;
-    border: 1px solid #cce9d5;
-    color: #236a3e;
+    background: #EAF7EF;
+    border: 1px solid #CCE9D5;
+    color: #236A3E;
 }
 
 .decision-notice.danger {
-    background: #fff0ef;
-    border: 1px solid #f1d0cd;
-    color: #a33b35;
+    background: #FFF0EF;
+    border: 1px solid #F1D0CD;
+    color: #A33B35;
 }
 
 .btn-action {
@@ -302,41 +366,75 @@
     text-decoration: none;
     font-size: 12px;
     font-weight: 700;
-    margin-top: 14px;
-    transition: .2s;
+    margin-top: 13px;
+    transition: .2s ease;
 }
 
 .btn-green {
-    color: white;
-    background: #168653;
-    border: 1px solid #168653;
+    color: #fff;
+    background: var(--green);
+    border: 1px solid var(--green);
 }
 
 .btn-green:hover {
-    color: white;
-    background: #123d2b;
+    color: #fff;
+    background: var(--green-dark);
+    border-color: var(--green-dark);
 }
 
+/* NOTE DE RÔLE */
 .role-note {
-    background: #f7faf8;
-    border: 1px solid #e6ece8;
-    border-radius: 8px;
-    padding: 12px 14px;
-    color: #68786e;
-    margin-top: 15px;
-    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    background: #F2F8F4;
+    border: 1px solid #DDECE1;
+    border-radius: 10px;
+    padding: 15px 17px;
+    color: #53645A;
+    margin-top: 20px;
+    line-height: 1.8;
+    font-size: 12px;
 }
 
+.role-note > i {
+    color: var(--green);
+    font-size: 16px;
+    margin-top: 2px;
+}
+
+.role-note strong { color: var(--green-dark); }
+
+/* RESPONSIVE */
 @media(max-width: 1000px) {
-    .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-@media(max-width: 600px) {
-    .detail-header { align-items: flex-start; }
+@media(max-width: 650px) {
+    .detail-header {
+        align-items: flex-start;
+    }
+
+    .detail-heading-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
     .detail-title h2 { font-size: 19px; }
-    .info-grid { grid-template-columns: 1fr; gap: 17px; }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
     .detail-card { padding: 15px; }
+
     .btn-back { width: 100%; }
+
+    .role-note { padding: 13px; }
 }
 </style>
 {% endblock %}
@@ -345,28 +443,31 @@
 {% block content %}
 <div class="detail-page">
 
-    <!-- EN-TETE -->
+    <!-- EN-TÊTE -->
     <div class="detail-header">
-        <div class="detail-title">
-            <h2>
+        <div class="detail-heading">
+            <div class="detail-heading-icon">
                 <i class="fas fa-file-alt"></i>
-                Détail du courrier
-            </h2>
+            </div>
 
-            <p>
-                Référence :
-                <strong>{{ courrier.reference|default:"—" }}</strong>
-            </p>
+            <div class="detail-title">
+                <h2>Détail du courrier</h2>
 
-            <p>
-                {% if user_role == "TRESORIER" %}
-                    Consultation complète du dossier
-                {% elif user_role == "ACCUEIL" %}
-                    Consultation du courrier enregistré
-                {% elif user_role == "AGENT" %}
-                    Consultation du courrier affecté
-                {% endif %}
-            </p>
+                <p>
+                    Référence :
+                    <strong>{{ courrier.reference|default:"—" }}</strong>
+                </p>
+
+                <p>
+                    {% if user_role == "TRESORIER" %}
+                        Consultation complète du dossier
+                    {% elif user_role == "ACCUEIL" %}
+                        Consultation du courrier enregistré
+                    {% elif user_role == "AGENT" %}
+                        Consultation du courrier affecté
+                    {% endif %}
+                </p>
+            </div>
         </div>
 
         <a href="{% url 'courriers:liste' %}" class="btn-back">
@@ -376,7 +477,7 @@
     </div>
 
 
-    <!-- INFORMATIONS GENERALES -->
+    <!-- INFORMATIONS GÉNÉRALES -->
     <div class="detail-card">
         <div class="section-title">
             <i class="fas fa-info-circle"></i>
@@ -412,6 +513,10 @@
                         <span class="status archived">{{ courrier.statut }}</span>
                     {% elif courrier.statut == "EN_ATTENTE_CLOTURE" %}
                         <span class="status pending">{{ courrier.statut }}</span>
+                    {% elif courrier.statut == "CLOTURE" %}
+                        <span class="status archived">{{ courrier.statut }}</span>
+                    {% elif courrier.statut == "EN_ATTENTE" %}
+                        <span class="status pending">{{ courrier.statut }}</span>
                     {% else %}
                         <span class="status">{{ courrier.statut|default:"Non défini" }}</span>
                     {% endif %}
@@ -428,7 +533,7 @@
             <div class="info-item">
                 <span class="info-label">Date d'enregistrement</span>
                 <span class="info-value">
-                    {{ courrier.date_enregistrement|date:"d/m/Y"|default:"—" }}
+                    {{ courrier.date_enregistrement|date:"d/m/Y H:i"|default:"—" }}
                 </span>
             </div>
 
@@ -501,7 +606,7 @@
     </div>
 
 
-    <!-- EXPEDITEUR ET DESTINATAIRE -->
+    <!-- EXPÉDITEUR ET DESTINATAIRE -->
     <div class="detail-card">
         <div class="section-title">
             <i class="fas fa-exchange-alt"></i>
@@ -533,6 +638,66 @@
     </div>
 
 
+    <!-- PIÈCES JOINTES -->
+    {% if pieces_jointes %}
+    <div class="detail-card">
+        <div class="section-title">
+            <i class="fas fa-paperclip"></i>
+            Pièces jointes
+        </div>
+
+        <div class="table-responsive">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Nom du fichier</th>
+                        <th>Type</th>
+                        <th>Taille</th>
+                        <th>Date d'ajout</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for piece in pieces_jointes %}
+                    <tr>
+                        <td>
+                            <i class="fas fa-file-alt" style="color:#176B45;"></i>
+                            {{ piece.nom_original|default:piece.fichier.name }}
+                        </td>
+
+                        <td>{{ piece.type_mime|default:"—" }}</td>
+
+                        <td>
+                            {% if piece.taille %}
+                                {{ piece.taille|filesizeformat }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ piece.date_ajout|date:"d/m/Y H:i"|default:"—" }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'courriers:ouvrir_piece_jointe' piece.id %}"
+                               target="_blank"
+                               class="btn-action btn-green"
+                               style="margin-top:0;padding:7px 10px;">
+                                <i class="fas fa-eye"></i>
+                                Consulter
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+
     <!-- AFFECTATIONS -->
     {% if user_role == "TRESORIER" or user_role == "AGENT" %}
     <div class="detail-card">
@@ -550,9 +715,11 @@
                 <thead>
                     <tr>
                         <th>Agent</th>
+
                         {% if user_role == "TRESORIER" %}
                         <th>Affecté par</th>
                         {% endif %}
+
                         <th>Date d'affectation</th>
                         <th>Date de fin</th>
                         <th>Observation</th>
@@ -595,7 +762,8 @@
 
                     {% empty %}
                     <tr>
-                        <td colspan="{% if user_role == 'TRESORIER' %}5{% else %}4{% endif %}" class="empty-message">
+                        <td colspan="{% if user_role == 'TRESORIER' %}5{% else %}4{% endif %}"
+                            class="empty-message">
                             Aucune affectation enregistrée.
                         </td>
                     </tr>
@@ -650,15 +818,21 @@
                         </td>
 
                         <td>
-                            {{ transmission.date_transmission|date:"d/m/Y"|default:"—" }}
+                            {{ transmission.date_transmission|date:"d/m/Y H:i"|default:"—" }}
                         </td>
 
                         <td>
-                            {{ transmission.date_reception|date:"d/m/Y"|default:"—" }}
+                            {{ transmission.date_reception|date:"d/m/Y H:i"|default:"—" }}
                         </td>
 
                         <td>
-                            <span class="status">{{ transmission.statut|default:"—" }}</span>
+                            {% if transmission.statut == "EN_ATTENTE" %}
+                                <span class="status pending">{{ transmission.statut }}</span>
+                            {% elif transmission.statut == "REFUSEE" %}
+                                <span class="status refused">{{ transmission.statut }}</span>
+                            {% else %}
+                                <span class="status">{{ transmission.statut|default:"—" }}</span>
+                            {% endif %}
                         </td>
 
                         <td>{{ transmission.observation|default:"—" }}</td>
@@ -678,7 +852,7 @@
     {% endif %}
 
 
-    <!-- DEMANDE DE CLOTURE -->
+    <!-- DEMANDE DE CLÔTURE -->
     {% if user_role == "TRESORIER" or user_role == "AGENT" %}
     <div class="detail-card">
         <div class="section-title">
@@ -755,6 +929,7 @@
                     <i class="fas fa-exclamation-circle"></i>
                     Décision nécessaire
                 </strong>
+
                 <p>
                     Ce courrier attend votre validation ou votre rejet.
                     Vérifiez les informations et le traitement avant de prendre
@@ -773,6 +948,7 @@
                     <i class="fas fa-clock"></i>
                     Demande en attente
                 </strong>
+
                 <p>
                     Votre demande a été envoyée au Trésorier.
                     Vous serez informé de sa décision.
@@ -786,9 +962,10 @@
                     <i class="fas fa-check-circle"></i>
                     Clôture validée
                 </strong>
+
                 <p>
                     La demande a été acceptée par le Trésorier.
-                    Le courrier doit être archivé.
+                    Le courrier peut maintenant être archivé.
                 </p>
             </div>
 
@@ -798,6 +975,7 @@
                     <i class="fas fa-times-circle"></i>
                     Clôture refusée
                 </strong>
+
                 <p>
                     La demande a été rejetée.
                     {% if demande_cloture.motif %}
@@ -872,6 +1050,7 @@
     <div class="detail-card">
         <div class="section-title">
             <i class="fas fa-history"></i>
+
             {% if user_role == "TRESORIER" %}
                 Historique complet des actions
             {% else %}
@@ -921,7 +1100,7 @@
 
                 <div class="timeline-date">
                     <i class="far fa-clock"></i>
-                    {{ historique.date_action|date:"d/m/Y"|default:"—" }}
+                    {{ historique.date_action|date:"d/m/Y H:i"|default:"—" }}
                 </div>
             </div>
             {% endfor %}
@@ -938,28 +1117,34 @@
     {% endif %}
 
 
-    <!-- NOTE SELON LE ROLE -->
+    <!-- NOTE SELON LE RÔLE -->
     <div class="role-note">
 
         {% if user_role == "TRESORIER" %}
             <i class="fas fa-user-shield"></i>
-            <strong>Trésorier :</strong>
-            vous disposez d'une vue complète du dossier et supervisez
-            les affectations, les transmissions, les clôtures et les archives.
+            <div>
+                <strong>Trésorier :</strong>
+                vous disposez d'une vue complète du dossier et supervisez
+                les affectations, les transmissions, les clôtures et les archives.
+            </div>
 
         {% elif user_role == "ACCUEIL" %}
             <i class="fas fa-user"></i>
-            <strong>Accueil :</strong>
-            vous pouvez consulter les informations du courrier que vous avez
-            enregistré. Les décisions de clôture et les archives sont gérées
-            par le Trésorier.
+            <div>
+                <strong>Accueil :</strong>
+                vous pouvez consulter les informations du courrier que vous avez
+                enregistré. Les décisions de clôture et les archives sont gérées
+                par le Trésorier.
+            </div>
 
         {% elif user_role == "AGENT" %}
             <i class="fas fa-user-tie"></i>
-            <strong>Agent :</strong>
-            vous pouvez consulter les informations du courrier qui vous est
-            affecté, suivre les transmissions et consulter votre traitement.
-            La décision de clôture appartient au Trésorier.
+            <div>
+                <strong>Agent :</strong>
+                vous pouvez consulter les informations du courrier qui vous est
+                affecté, suivre les transmissions et consulter votre traitement.
+                La décision de clôture appartient au Trésorier.
+            </div>
         {% endif %}
 
     </div>

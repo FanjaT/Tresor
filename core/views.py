@@ -1,22 +1,17 @@
-from django.views.decorators.http import require_http_methods
-from django.shortcuts import (
-    render,
-    redirect,
-    get_object_or_404,
-)
-from django.http import (
-    Http404,
-    HttpResponseForbidden,
-    JsonResponse,
-)
+
+import unicodedata
+
+from django.views.decorators.http import require_http_methods, require_POST
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import Http404, HttpResponseForbidden, JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from django.views.decorators.http import require_POST
 from django.utils.dateparse import parse_date
+
 from core.models import (
     Affectation,
     Courrier,
@@ -86,13 +81,59 @@ MODULES = {
 
 
 # ============================================================
+# NORMALISATION DES ROLES
+# ============================================================
+
+def normaliser_role(role):
+    """
+    Supprime les accents, espaces, tirets et différences
+    entre majuscules et minuscules.
+
+    Exemples :
+    TG                  -> TG
+    TRESORIER           -> TRESORIER
+    Trésorier Général   -> TRESORIERGENERAL
+    TRÉSORIER GÉNÉRAL   -> TRESORIERGENERAL
+    """
+
+    if not role:
+        return ""
+
+    role = str(role).strip().upper()
+
+    role = unicodedata.normalize("NFKD", role)
+
+    role = "".join(
+        caractere
+        for caractere in role
+        if not unicodedata.combining(caractere)
+    )
+
+    return "".join(
+        caractere
+        for caractere in role
+        if caractere.isalnum()
+    )
+
+
+# ============================================================
 # CORRESPONDANCE DES ROLES
 # ============================================================
 
+# TG, TRESORIER et TRESORIER GENERAL représentent
+# exactement le même rôle dans OPTresor.
+
 CORRESPONDANCE_ROLES = {
+
+    # TRESORIER GENERAL
     "TG": "TRESORIER",
     "TRESORIER": "TRESORIER",
+    "TRESORIERGENERAL": "TRESORIER",
+
+    # ACCUEIL
     "ACCUEIL": "ACCUEIL",
+
+    # AGENT
     "AGENT": "AGENT",
 }
 
@@ -102,35 +143,62 @@ CORRESPONDANCE_ROLES = {
 # ============================================================
 
 def obtenir_utilisateur_metier(request):
+    """
+    Identifie le compte métier associé au compte Django.
+
+    Les rôles TG, TRESORIER et Trésorier général
+    sont tous reconnus comme TRESORIER.
+
+    La recherche du compte métier accepte les différences :
+    - majuscules/minuscules ;
+    - accents ;
+    - espaces ;
+    - tirets.
+    """
 
     if not request.user.is_authenticated:
         return None, None
 
     try:
         profil = request.user.profile
-        role_brut = (profil.role or "").strip().upper()
+        role_brut = profil.role
 
     except Exception:
         return None, None
 
-    role = CORRESPONDANCE_ROLES.get(role_brut)
+    # Normalisation du rôle du profil Django
+    role_normalise = normaliser_role(role_brut)
+
+    # Correspondance avec le rôle métier
+    role = CORRESPONDANCE_ROLES.get(role_normalise)
 
     if not role:
         return None, None
 
-    roles_metier = {
-        "TRESORIER": ["TG", "TRESORIER"],
-        "ACCUEIL": ["ACCUEIL"],
-        "AGENT": ["AGENT"],
-    }
-
-    utilisateur = Utilisateur.objects.filter(
+    # Retrouver le compte métier correspondant
+    # sans dépendre de la casse ou des accents du rôle.
+    utilisateurs = Utilisateur.objects.filter(
         username=request.user.username,
-        role__in=roles_metier[role],
-        actif=True
-    ).first()
+        actif=True,
+    ).order_by("pk")
 
-    return utilisateur, role
+    utilisateur_metier = None
+
+    for utilisateur in utilisateurs:
+
+        role_base = normaliser_role(utilisateur.role)
+
+        role_base = CORRESPONDANCE_ROLES.get(role_base)
+
+        if role_base == role:
+
+            utilisateur_metier = utilisateur
+            break
+
+    if not utilisateur_metier:
+        return None, None
+
+    return utilisateur_metier, role
 
 
 # ============================================================
@@ -172,13 +240,13 @@ def module_view(request, module):
             "ou votre rôle n'est pas reconnu."
         )
 
-        return redirect("login")
+        return redirect("accounts:login")
 
     context["role_utilisateur"] = role_utilisateur
     context["utilisateur_metier"] = utilisateur_metier
 
     # ========================================================
-    # MODULE : GESTION DES AFFECTATIONS
+    # MODULE : AFFECTATIONS
     # ========================================================
 
     if module == "affectations":
@@ -199,6 +267,7 @@ def module_view(request, module):
         )
 
         if role_utilisateur == "AGENT":
+
             affectations_base = affectations_base.filter(
                 agent=utilisateur_metier
             )
@@ -218,6 +287,7 @@ def module_view(request, module):
         affectations = affectations_base
 
         if recherche:
+
             affectations = affectations.filter(
                 Q(courrier__reference__icontains=recherche)
                 | Q(courrier__objet__icontains=recherche)
@@ -226,16 +296,16 @@ def module_view(request, module):
                 | Q(agent__service__nom__icontains=recherche)
             )
 
-        service_filtre = request.GET.get(
-            "service", ""
-        ).strip()
+        service_filtre = request.GET.get("service", "").strip()
 
         if role_utilisateur == "TRESORIER" and service_filtre:
 
             if service_filtre.isdigit():
+
                 affectations = affectations.filter(
                     agent__service_id=int(service_filtre)
                 )
+
             else:
                 service_filtre = ""
 
@@ -251,9 +321,11 @@ def module_view(request, module):
         )
 
         if role_utilisateur == "TRESORIER":
+
             services = Service.objects.filter(
                 actif=True
             ).order_by("nom")
+
         else:
             services = Service.objects.none()
 
@@ -283,7 +355,7 @@ def module_view(request, module):
         })
 
     # ========================================================
-    # MODULE : GESTION DES TRANSMISSIONS
+    # MODULE : TRANSMISSIONS
     # ========================================================
 
     elif module == "transmissions":
@@ -342,16 +414,16 @@ def module_view(request, module):
         transmissions = transmissions_base
 
         if recherche:
+
             transmissions = transmissions.filter(
                 Q(courrier__reference__icontains=recherche)
                 | Q(courrier__objet__icontains=recherche)
             )
 
-        statut_filtre = request.GET.get(
-            "statut", ""
-        ).strip()
+        statut_filtre = request.GET.get("statut", "").strip()
 
         if statut_filtre:
+
             transmissions = transmissions.filter(
                 statut=statut_filtre
             )
@@ -387,17 +459,16 @@ def module_view(request, module):
             "peut_demander_cloture": role_utilisateur == "AGENT",
             "peut_superviser": role_utilisateur == "TRESORIER",
             "peut_consulter_tous": role_utilisateur == "TRESORIER",
+
+            "peut_modifier_transmission": role_utilisateur == "TRESORIER",
+            "peut_supprimer_transmission": role_utilisateur == "TRESORIER",
         })
 
     # ========================================================
-    # MODULE : GESTION DES CLOTURES
+    # MODULE : CLOTURES
     # ========================================================
 
     elif module == "clotures":
-
-        # ----------------------------------------------------
-        # 1. AUTORISATIONS
-        # ----------------------------------------------------
 
         if role_utilisateur not in (
             "TRESORIER",
@@ -408,26 +479,15 @@ def module_view(request, module):
                 "Vous n'avez pas accès à ce module."
             )
 
-        # ----------------------------------------------------
-        # 2. RECUPERATION DES DEMANDES
-        # ----------------------------------------------------
-
         demandes_base = DemandeCloture.objects.select_related(
             "courrier",
             "demandeur",
             "valideur"
         )
 
-        # ----------------------------------------------------
-        # 3. FILTRAGE SELON LE ROLE
-        # ----------------------------------------------------
+        # FILTRAGE SELON LE ROLE
 
-        if role_utilisateur == "TRESORIER":
-
-            # Le trésorier consulte toutes les demandes.
-            pass
-
-        elif role_utilisateur == "ACCUEIL":
+        if role_utilisateur == "ACCUEIL":
 
             demandes_base = demandes_base.filter(
                 courrier__enregistre_par=utilisateur_metier
@@ -439,12 +499,10 @@ def module_view(request, module):
                 courrier__affectation__agent=utilisateur_metier
             ).distinct()
 
-        # ----------------------------------------------------
-        # 4. STATISTIQUES
-        # Calculées avant les filtres de recherche.
-        # ----------------------------------------------------
+        # STATISTIQUES
 
         statistiques = {
+
             "total": demandes_base.count(),
 
             "attente": demandes_base.filter(
@@ -460,15 +518,14 @@ def module_view(request, module):
             ).count(),
         }
 
-        # ----------------------------------------------------
-        # 5. RECHERCHE
-        # ----------------------------------------------------
+        # RECHERCHE
 
         recherche = request.GET.get("q", "").strip()
 
         demandes = demandes_base
 
         if recherche:
+
             demandes = demandes.filter(
                 Q(courrier__reference__icontains=recherche)
                 | Q(courrier__objet__icontains=recherche)
@@ -476,13 +533,9 @@ def module_view(request, module):
                 | Q(demandeur__prenom__icontains=recherche)
             )
 
-        # ----------------------------------------------------
-        # 6. FILTRE PAR DECISION
-        # ----------------------------------------------------
+        # FILTRE PAR DECISION
 
-        decision = request.GET.get(
-            "decision", ""
-        ).strip()
+        decision = request.GET.get("decision", "").strip()
 
         decisions_valides = [
             "EN_ATTENTE",
@@ -491,23 +544,17 @@ def module_view(request, module):
         ]
 
         if decision in decisions_valides:
+
             demandes = demandes.filter(
                 decision=decision
             )
-
-        # ----------------------------------------------------
-        # 7. TRI
-        # ----------------------------------------------------
 
         demandes = demandes.order_by(
             "-date_demande",
             "-id"
         )
 
-        # ----------------------------------------------------
-        # 8. COURRIERS POUVANT ETRE CLOTURES
-        # AGENT UNIQUEMENT
-        # ----------------------------------------------------
+        # COURRIERS A CLOTURER
 
         courriers_a_cloturer = Courrier.objects.none()
 
@@ -524,10 +571,7 @@ def module_view(request, module):
                 "-date_modification"
             )
 
-        # ----------------------------------------------------
-        # 9. COURRIERS ENREGISTRES
-        # ACCUEIL UNIQUEMENT
-        # ----------------------------------------------------
+        # COURRIERS DE L'ACCUEIL
 
         courriers_accueil = Courrier.objects.none()
 
@@ -541,19 +585,13 @@ def module_view(request, module):
                 "-date_enregistrement"
             )
 
-        # ----------------------------------------------------
-        # 10. PAGINATION
-        # ----------------------------------------------------
+        # PAGINATION
 
         paginator = Paginator(demandes, 10)
 
         page_obj = paginator.get_page(
             request.GET.get("page")
         )
-
-        # ----------------------------------------------------
-        # 11. CONTEXTE
-        # ----------------------------------------------------
 
         context.update({
 
@@ -571,17 +609,9 @@ def module_view(request, module):
 
             "role": role_utilisateur,
 
-            "peut_demander_cloture": (
-                role_utilisateur == "AGENT"
-            ),
-
-            "peut_valider_cloture": (
-                role_utilisateur == "TRESORIER"
-            ),
-
-            "peut_consulter_toutes_clotures": (
-                role_utilisateur == "TRESORIER"
-            ),
+            "peut_demander_cloture": role_utilisateur == "AGENT",
+            "peut_valider_cloture": role_utilisateur == "TRESORIER",
+            "peut_consulter_toutes_clotures": role_utilisateur == "TRESORIER",
         })
 
     # ========================================================
@@ -590,6 +620,12 @@ def module_view(request, module):
 
     elif module == "notifications":
 
+        # Chaque utilisateur voit les notifications
+        # destinées à son compte métier.
+        #
+        # TG, TRESORIER et Trésorier général
+        # arrivent tous ici avec le rôle TRESORIER.
+
         notifications = Notification.objects.filter(
             utilisateur=utilisateur_metier
         ).select_related(
@@ -597,6 +633,10 @@ def module_view(request, module):
         ).order_by(
             "-date_creation"
         )
+
+        nombre_non_lues = notifications.filter(
+            lue=False
+        ).count()
 
         paginator = Paginator(notifications, 10)
 
@@ -610,9 +650,154 @@ def module_view(request, module):
             "page_obj": page_obj,
             "paginator": paginator,
 
-            "nombre_non_lues": notifications.filter(
-                lue=False
-            ).count(),
+            "nombre_non_lues": nombre_non_lues,
+
+        })
+
+    # ========================================================
+    # MODULE : HISTORIQUE
+    # ========================================================
+
+    elif module == "historique":
+
+        historiques_base = Historique.objects.select_related(
+            "courrier",
+            "utilisateur"
+        )
+
+        if role_utilisateur == "ACCUEIL":
+
+            historiques_base = historiques_base.filter(
+                courrier__enregistre_par=utilisateur_metier
+            )
+
+        elif role_utilisateur == "AGENT":
+
+            historiques_base = historiques_base.filter(
+                courrier__affectation__agent=utilisateur_metier
+            ).distinct()
+
+        # Le trésorier consulte tous les historiques.
+
+        recherche = request.GET.get("q", "").strip()
+
+        historiques = historiques_base
+
+        if recherche:
+
+            historiques = historiques.filter(
+                Q(courrier__reference__icontains=recherche)
+                | Q(courrier__objet__icontains=recherche)
+                | Q(utilisateur__nom__icontains=recherche)
+                | Q(utilisateur__prenom__icontains=recherche)
+                | Q(action__icontains=recherche)
+            )
+
+        total_historiques = historiques_base.count()
+
+        historiques = historiques.order_by(
+            "-date_action",
+            "-id"
+        )
+
+        paginator = Paginator(historiques, 15)
+
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
+
+        context.update({
+
+            "historiques": page_obj,
+            "page_obj": page_obj,
+            "paginator": paginator,
+
+            "total_historiques": total_historiques,
+            "recherche": recherche,
+
+        })
+
+    # ========================================================
+    # MODULE : ARCHIVAGES
+    # TRESORIER UNIQUEMENT
+    # ========================================================
+
+    elif module == "archivages":
+
+        if role_utilisateur != "TRESORIER":
+
+            return HttpResponseForbidden(
+                "Seul le Trésorier Général peut consulter les archives."
+            )
+
+        archives_base = Archive.objects.select_related(
+            "courrier",
+            "courrier__service"
+        ).order_by(
+            "-date_archivage",
+            "-id"
+        )
+
+        archives = archives_base
+
+        recherche = request.GET.get("q", "").strip()
+        date_debut = request.GET.get("date_debut", "").strip()
+        date_fin = request.GET.get("date_fin", "").strip()
+
+        if recherche:
+
+            archives = archives.filter(
+                Q(reference_archive__icontains=recherche)
+                | Q(courrier__reference__icontains=recherche)
+                | Q(courrier__objet__icontains=recherche)
+                | Q(emplacement__icontains=recherche)
+            )
+
+        debut = parse_date(date_debut) if date_debut else None
+        fin = parse_date(date_fin) if date_fin else None
+
+        if debut:
+            archives = archives.filter(
+                date_archivage__gte=debut
+            )
+
+        if fin:
+            archives = archives.filter(
+                date_archivage__lte=fin
+            )
+
+        aujourd_hui = timezone.localdate()
+
+        total_archives = archives_base.count()
+
+        archives_mois = archives_base.filter(
+            date_archivage__year=aujourd_hui.year,
+            date_archivage__month=aujourd_hui.month
+        ).count()
+
+        total_resultats = archives.count()
+
+        paginator = Paginator(archives, 10)
+
+        page_obj = paginator.get_page(
+            request.GET.get("page")
+        )
+
+        context.update({
+
+            "archives": page_obj.object_list,
+            "page_obj": page_obj,
+            "paginator": paginator,
+
+            "total_archives": total_archives,
+            "archives_mois": archives_mois,
+
+            "total_resultats": total_resultats,
+
+            "recherche": recherche,
+            "date_debut": date_debut,
+            "date_fin": date_fin,
+
         })
 
     # ========================================================
@@ -638,13 +823,16 @@ def demander_cloture(request):
     utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
     if not utilisateur_metier:
+
         messages.error(
             request,
             "Utilisateur métier introuvable."
         )
-        return redirect("login")
+
+        return redirect("accounts:login")
 
     if role != "AGENT":
+
         return HttpResponseForbidden(
             "Seuls les agents peuvent demander une clôture."
         )
@@ -653,10 +841,12 @@ def demander_cloture(request):
     motif = request.POST.get("motif", "").strip()
 
     if not courrier_id:
+
         messages.error(
             request,
             "Veuillez sélectionner un courrier."
         )
+
         return redirect(
             "core:module",
             module="clotures"
@@ -669,18 +859,18 @@ def demander_cloture(request):
             pk=courrier_id
         )
 
-        # Vérification de l'affectation.
         affectation = Affectation.objects.filter(
             courrier=courrier,
-            agent=utilisateur_metier
+            agent=utilisateur_metier,
+            date_fin__isnull=True
         ).first()
 
         if not affectation:
+
             return HttpResponseForbidden(
-                "Ce courrier ne vous est pas affecté."
+                "Ce courrier ne vous est pas affecté actuellement."
             )
 
-        # Vérification du statut.
         if courrier.statut != "TRAITE":
 
             messages.error(
@@ -693,7 +883,6 @@ def demander_cloture(request):
                 module="clotures"
             )
 
-        # Vérification d'une demande existante.
         if DemandeCloture.objects.filter(
             courrier=courrier
         ).exists():
@@ -712,7 +901,6 @@ def demander_cloture(request):
 
         ancien_statut = courrier.statut
 
-        # Création de la demande.
         DemandeCloture.objects.create(
             courrier=courrier,
             demandeur=utilisateur_metier,
@@ -721,7 +909,6 @@ def demander_cloture(request):
             motif=motif or None
         )
 
-        # Changement du statut du courrier.
         courrier.statut = "EN_ATTENTE_CLOTURE"
         courrier.date_modification = maintenant
 
@@ -732,7 +919,6 @@ def demander_cloture(request):
             ]
         )
 
-        # Historique.
         Historique.objects.create(
             courrier=courrier,
             utilisateur=utilisateur_metier,
@@ -741,6 +927,29 @@ def demander_cloture(request):
             nouvelle_valeur="EN_ATTENTE_CLOTURE",
             date_action=maintenant
         )
+
+        # Notification aux trésoriers actifs
+        tresoriers = Utilisateur.objects.filter(
+            actif=True
+        )
+
+        for tresorier in tresoriers:
+
+            if CORRESPONDANCE_ROLES.get(
+                normaliser_role(tresorier.role)
+            ) == "TRESORIER":
+
+                Notification.objects.create(
+                    utilisateur=tresorier,
+                    courrier=courrier,
+                    type="TRANSMISSION",
+                    message=(
+                        f"L'agent {utilisateur_metier.prenom} "
+                        f"{utilisateur_metier.nom} a demandé "
+                        f"la clôture du courrier "
+                        f"{courrier.reference}."
+                    )
+                )
 
     messages.success(
         request,
@@ -765,13 +974,16 @@ def traiter_demande_cloture(request, demande_id):
     utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
     if not utilisateur_metier:
+
         messages.error(
             request,
             "Utilisateur métier introuvable."
         )
-        return redirect("login")
+
+        return redirect("accounts:login")
 
     if role != "TRESORIER":
+
         return HttpResponseForbidden(
             "Seul le trésorier peut traiter les demandes de clôture."
         )
@@ -862,7 +1074,6 @@ def traiter_demande_cloture(request, demande_id):
 
             demande.decision = "REFUSEE"
 
-            # Conservation du motif initial de l'agent.
             demande.motif = (
                 f"{ancien_motif}\n\nMotif du refus : {motif_refus}"
             ).strip()
@@ -873,7 +1084,6 @@ def traiter_demande_cloture(request, demande_id):
 
             message = "La demande de clôture a été refusée."
 
-        # Mise à jour du courrier.
         courrier.statut = nouveau_statut
         courrier.date_modification = maintenant
 
@@ -893,7 +1103,6 @@ def traiter_demande_cloture(request, demande_id):
             ]
         )
 
-        # Enregistrement de l'historique.
         Historique.objects.create(
             courrier=courrier,
             utilisateur=utilisateur_metier,
@@ -909,10 +1118,19 @@ def traiter_demande_cloture(request, demande_id):
             date_action=maintenant
         )
 
-    messages.success(
-        request,
-        message
-    )
+        # Informer le demandeur de la décision
+        Notification.objects.create(
+            utilisateur=demande.demandeur,
+            courrier=courrier,
+            type="TRANSMISSION",
+            message=(
+                f"La demande de clôture du courrier "
+                f"{courrier.reference} a été "
+                f"{'validée' if action == 'valider' else 'refusée'}."
+            )
+        )
+
+    messages.success(request, message)
 
     return redirect(
         "core:module",
@@ -928,16 +1146,16 @@ def traiter_demande_cloture(request, demande_id):
 @require_POST
 def marquer_notification_lue(request, notification_id):
 
-    utilisateur_metier, role_utilisateur = (
-        obtenir_utilisateur_metier(request)
-    )
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
     if not utilisateur_metier:
+
         messages.error(
             request,
             "Utilisateur métier introuvable."
         )
-        return redirect("login")
+
+        return redirect("accounts:login")
 
     notification = get_object_or_404(
         Notification,
@@ -970,16 +1188,16 @@ def marquer_notification_lue(request, notification_id):
 @require_POST
 def supprimer_notification(request, notification_id):
 
-    utilisateur_metier, role_utilisateur = (
-        obtenir_utilisateur_metier(request)
-    )
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
     if not utilisateur_metier:
+
         messages.error(
             request,
             "Utilisateur métier introuvable."
         )
-        return redirect("login")
+
+        return redirect("accounts:login")
 
     notification = get_object_or_404(
         Notification,
@@ -999,23 +1217,22 @@ def supprimer_notification(request, notification_id):
         module="notifications"
     )
 
+
 # ============================================================
-# ANCIENNE ROUTE DES NOTIFICATIONS
-# CONSERVEE POUR COMPATIBILITE
+# LISTE DES NOTIFICATIONS
 # ============================================================
 
 @login_required
 def liste_notifications(request):
 
-    return redirect(
-        "core:module",
-        module="notifications"
+    return module_view(
+        request,
+        "notifications"
     )
 
 
 # ============================================================
 # ANCIENNE ROUTE DES TRANSMISSIONS
-# CONSERVEE POUR COMPATIBILITE
 # ============================================================
 
 @login_required
@@ -1027,97 +1244,157 @@ def liste_transmissions(request):
     )
 
 
+# ============================================================
+# SUPPRIMER UNE TRANSMISSION
+# TRESORIER UNIQUEMENT
+# ============================================================
+
 @login_required
 @require_POST
 def supprimer_transmission(request, id):
-    # Vérifier le rôle de l'utilisateur connecté
-    role = request.session.get('role')
 
-    if role != 'TG':
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur_metier:
+
         messages.error(
             request,
-            "Vous n'avez pas l'autorisation de supprimer cette transmission."
+            "Utilisateur métier introuvable."
         )
-        return redirect('core:module', module='transmissions')
 
-    transmission = get_object_or_404(Transmission, id=id)
+        return redirect("accounts:login")
+
+    if role != "TRESORIER":
+
+        return HttpResponseForbidden(
+            "Seul le Trésorier Général peut supprimer une transmission."
+        )
+
+    transmission = get_object_or_404(
+        Transmission,
+        pk=id
+    )
 
     try:
-        transmission.delete()
+
+        with transaction.atomic():
+
+            transmission.delete()
 
         messages.success(
             request,
             "La transmission a été supprimée avec succès."
         )
 
-    except Exception:
+    except Exception as erreur:
+
         messages.error(
             request,
-            "Impossible de supprimer cette transmission."
+            f"Impossible de supprimer cette transmission : {erreur}"
         )
 
-    return redirect('core:module', module='transmissions')
+    return redirect(
+        "core:module",
+        module="transmissions"
+    )
 
 
+# ============================================================
+# MODIFIER UNE TRANSMISSION
+# TRESORIER UNIQUEMENT
+# ============================================================
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def modifier_transmission(request, id):
 
-    role = request.session.get('role')
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
-    if role != 'TG':
+    if not utilisateur_metier:
+
         messages.error(
             request,
+            "Utilisateur métier introuvable."
+        )
+
+        return redirect("accounts:login")
+
+    if role != "TRESORIER":
+
+        return HttpResponseForbidden(
             "Vous n'avez pas l'autorisation de modifier cette transmission."
         )
-        return redirect('core:module', module='transmissions')
 
-    transmission = get_object_or_404(Transmission, id=id)
+    transmission = get_object_or_404(
+        Transmission.objects.select_related(
+            "courrier",
+            "expediteur",
+            "destinataire"
+        ),
+        pk=id
+    )
 
-    if request.method == 'POST':
-        destinataire_id = request.POST.get('destinataire')
-        statut = request.POST.get('statut')
-        observation = request.POST.get('observation', '').strip()
+    utilisateurs = Utilisateur.objects.filter(
+        actif=True
+    ).order_by(
+        "nom",
+        "prenom"
+    )
 
-        destinataire = get_object_or_404(
-            Utilisateur,
-            id=destinataire_id,
-            actif=True
-        )
+    if request.method == "POST":
 
-        if not statut:
-            messages.error(request, "Veuillez sélectionner un statut.")
-            return redirect(
-                'core:modifier_transmission',
-                id=transmission.id
+        destinataire_id = request.POST.get("destinataire")
+        observation = request.POST.get("observation", "").strip()
+
+        if not destinataire_id:
+
+            messages.error(
+                request,
+                "Veuillez sélectionner un destinataire."
             )
 
-        transmission.destinataire = destinataire
-        transmission.statut = statut
-        transmission.observation = observation
+        else:
 
-        transmission.save()
+            destinataire = get_object_or_404(
+                Utilisateur,
+                pk=destinataire_id,
+                actif=True
+            )
 
-        messages.success(
-            request,
-            "La transmission a été modifiée avec succès."
-        )
+            transmission.destinataire = destinataire
+            transmission.observation = observation
 
-        return redirect('core:module', module='transmissions')
+            transmission.save(
+                update_fields=[
+                    "destinataire",
+                    "observation"
+                ]
+            )
 
-    utilisateurs = Utilisateur.objects.filter(actif=True)
+            messages.success(
+                request,
+                "La transmission a été modifiée avec succès."
+            )
+
+            return redirect(
+                "core:module",
+                module="transmissions"
+            )
 
     context = {
-        'transmission': transmission,
-        'utilisateurs': utilisateurs,
+        "transmission": transmission,
+        "utilisateurs": utilisateurs,
+        "role_utilisateur": role,
+        "utilisateur_metier": utilisateur_metier,
     }
 
     return render(
         request,
-        'core/modifier_transmission.html',
+        "core/modifier_transmission.html",
         context
     )
+
+
 # ============================================================
 # COMPTEUR DES NOTIFICATIONS NON LUES
 # ============================================================
@@ -1125,11 +1402,10 @@ def modifier_transmission(request, id):
 @login_required
 def compteur_notifications(request):
 
-    utilisateur_metier, role_utilisateur = (
-        obtenir_utilisateur_metier(request)
-    )
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
 
     if not utilisateur_metier:
+
         return JsonResponse({
             "nombre": 0
         })
@@ -1142,86 +1418,221 @@ def compteur_notifications(request):
     return JsonResponse({
         "nombre": nombre
     })
+
+
 # ============================================================
 # LISTE DES ARCHIVES
+# ROUTE COMPATIBLE AVEC L'ANCIENNE URL
 # ============================================================
 
 @login_required
 def liste_archives(request):
 
-    # 1. Récupération des archives
-    archives_base = Archive.objects.select_related(
-        "courrier",
-        "courrier__service"
-    ).order_by(
-        "-date_archivage",
-        "-id"
-    )
-
-    archives = archives_base
-
-    # 2. Paramètres de recherche
-    recherche = request.GET.get("q", "").strip()
-    date_debut = request.GET.get("date_debut", "").strip()
-    date_fin = request.GET.get("date_fin", "").strip()
-
-    # 3. Recherche
-    if recherche:
-        archives = archives.filter(
-            Q(reference_archive__icontains=recherche)
-            | Q(courrier__reference__icontains=recherche)
-            | Q(courrier__objet__icontains=recherche)
-            | Q(emplacement__icontains=recherche)
-        )
-
-    # 4. Filtrage par dates
-    debut = parse_date(date_debut) if date_debut else None
-    fin = parse_date(date_fin) if date_fin else None
-
-    if debut:
-        archives = archives.filter(
-            date_archivage__gte=debut
-        )
-
-    if fin:
-        archives = archives.filter(
-            date_archivage__lte=fin
-        )
-
-    # 5. Statistiques générales
-    aujourd_hui = timezone.localdate()
-
-    total_archives = archives_base.count()
-
-    archives_mois = archives_base.filter(
-        date_archivage__year=aujourd_hui.year,
-        date_archivage__month=aujourd_hui.month
-    ).count()
-    total_resultats = archives.count()
-    # 6. Pagination
-    paginator = Paginator(archives, 10)
-
-    page_obj = paginator.get_page(
-        request.GET.get("page")
-    )
-
-    # 7. Contexte
-    context = {
-        "archives": page_obj.object_list,
-        "page_obj": page_obj,
-        "paginator": paginator,
-
-        "total_archives": total_archives,
-        "archives_mois": archives_mois,
-
-        "recherche": recherche,
-        "date_debut": date_debut,
-        "date_fin": date_fin,
-        "total_resultats": total_resultats,
-    }
-
-    return render(
+    return module_view(
         request,
-        "core/modules/archivages.html",
-        context
+        "archivages"
     )
+
+
+# ============================================================
+# OUTIL : VERIFIER LE ROLE TRESORIER
+# ============================================================
+
+def verifier_tresorier(request):
+
+    utilisateur_metier, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur_metier:
+        return None, None
+
+    if role != "TRESORIER":
+        return utilisateur_metier, None
+
+    return utilisateur_metier, role
+
+
+# ============================================================
+# VOIR UN COURRIER ARCHIVE
+# ============================================================
+
+@login_required
+def voir_archive(request, id):
+
+    utilisateur, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur:
+        return redirect("accounts:login")
+
+    if role != "TRESORIER":
+
+        return HttpResponseForbidden(
+            "Seul le Trésorier Général peut consulter les archives."
+        )
+
+    archive = get_object_or_404(
+        Archive.objects.select_related(
+            "courrier",
+            "courrier__service",
+            "courrier__enregistre_par"
+        ),
+        pk=id
+    )
+
+    return redirect(
+        "courriers:detail",
+        id=archive.courrier_id
+    )
+
+
+# ============================================================
+# RESTAURER UNE ARCHIVE
+# TRESORIER UNIQUEMENT
+# ============================================================
+
+@login_required
+@require_POST
+def restaurer_archive(request, id):
+
+    utilisateur, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur:
+        return redirect("accounts:login")
+
+    if role != "TRESORIER":
+
+        return HttpResponseForbidden(
+            "Seul le Trésorier Général peut restaurer une archive."
+        )
+
+    with transaction.atomic():
+
+        archive = get_object_or_404(
+            Archive.objects.select_for_update(),
+            pk=id
+        )
+
+        courrier = get_object_or_404(
+            Courrier.objects.select_for_update(),
+            pk=archive.courrier_id
+        )
+
+        ancien_emplacement = archive.emplacement
+        ancienne_reference = archive.reference_archive
+
+        maintenant = timezone.now()
+
+        courrier.statut = "CLOTURE"
+        courrier.date_modification = maintenant
+
+        courrier.save(
+            update_fields=[
+                "statut",
+                "date_modification"
+            ]
+        )
+
+        archive.delete()
+
+        Historique.objects.create(
+            courrier=courrier,
+            utilisateur=utilisateur,
+            action="ARCHIVE_RESTAUREE",
+            ancienne_valeur=(
+                f"Archive : {ancienne_reference or '-'} | "
+                f"Emplacement : {ancien_emplacement}"
+            ),
+            nouvelle_valeur="Courrier restauré - Statut CLOTURE",
+            date_action=maintenant
+        )
+
+    messages.success(
+        request,
+        f"Le courrier {courrier.reference} a été restauré avec succès."
+    )
+
+    return redirect(
+        "core:module",
+        module="archivages"
+    )
+
+
+# ============================================================
+# SUPPRIMER UNE ARCHIVE
+# TRESORIER UNIQUEMENT
+# ============================================================
+
+@login_required
+@require_POST
+def supprimer_archive(request, id):
+
+    utilisateur, role = obtenir_utilisateur_metier(request)
+
+    if not utilisateur:
+        return redirect("accounts:login")
+
+    if role != "TRESORIER":
+
+        return HttpResponseForbidden(
+            "Seul le Trésorier Général peut supprimer une archive."
+        )
+
+    with transaction.atomic():
+
+        archive = get_object_or_404(
+            Archive.objects.select_for_update(),
+            pk=id
+        )
+
+        courrier = archive.courrier
+
+        reference_courrier = courrier.reference
+        reference_archive = archive.reference_archive
+
+        maintenant = timezone.now()
+
+        Historique.objects.create(
+            courrier=courrier,
+            utilisateur=utilisateur,
+            action="ARCHIVE_SUPPRIMEE",
+            ancienne_valeur=(
+                f"Archive : {reference_archive or '-'}"
+            ),
+            nouvelle_valeur="Enregistrement d'archive supprimé",
+            date_action=maintenant
+        )
+
+        # Le courrier original est conservé.
+        archive.delete()
+
+    messages.success(
+        request,
+        f"L'archive du courrier {reference_courrier} a été supprimée. "
+        "Le courrier original est conservé."
+    )
+
+    return redirect(
+        "core:module",
+        module="archivages"
+    )
+def obtenir_tresoriers_actifs():
+    """
+    Retourne tous les trésoriers actifs,
+    quelle que soit l'écriture de leur rôle.
+    """
+
+    tresoriers = []
+
+    utilisateurs = Utilisateur.objects.filter(
+        actif=True
+    )
+
+    for utilisateur in utilisateurs:
+
+        role_normalise = normaliser_role(utilisateur.role)
+
+        role_metier = CORRESPONDANCE_ROLES.get(role_normalise)
+
+        if role_metier == "TRESORIER":
+            tresoriers.append(utilisateur)
+
+    return tresoriers

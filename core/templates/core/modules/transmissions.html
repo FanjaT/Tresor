@@ -1,5 +1,6 @@
 
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}OPTresor | Transmissions{% endblock %}
 {% block breadcrumb %}Gestion des transmissions{% endblock %}
@@ -7,158 +8,172 @@
 {% block extra_css %}
 <style>
 .transmission-page {
+    width: 100%;
     padding: 10px;
-    color: #344238;
-    font-size: 13px;
+    color: #26382F;
+    font-family: "Segoe UI", Arial, sans-serif;
 }
 
-/* EN-TETE */
 .page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 15px;
+    margin-bottom: 24px;
 }
 
-.page-header h2 {
-    font-size: 21px;
-    font-weight: 600;
-    color: #244b35;
+.page-header h1 {
     margin: 0;
+    color: #176B45;
+    font-size: 25px;
+    font-weight: 700;
 }
 
 .page-header p {
-    color: #849188;
-    margin: 5px 0 0;
-    font-size: 12px;
+    margin: 6px 0 0;
+    color: #718078;
+    font-size: 13px;
 }
 
-/* ACTIONS */
-.action-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.header-count {
+    background: #E8F3ED;
+    color: #176B45;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid #E5ECE7;
+    border-radius: 12px;
+    padding: 17px;
+    box-shadow: 0 3px 10px rgba(20, 60, 40, .04);
+}
+
+.stat-card span {
+    display: block;
+    color: #718078;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.stat-card strong {
+    color: #176B45;
+    font-size: 25px;
+}
+
+.filter-card {
+    background: #fff;
+    border: 1px solid #E5ECE7;
+    border-radius: 12px;
+    padding: 17px;
     margin-bottom: 20px;
 }
 
-.action-btn {
+.filter-form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #526158;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    height: 39px;
+    padding: 8px 11px;
+    border: 1px solid #DCE5DF;
+    border-radius: 7px;
+    outline: none;
+    font-size: 13px;
+    background: #fff;
+    color: #26382F;
+    box-sizing: border-box;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: #176B45;
+    box-shadow: 0 0 0 3px rgba(23, 107, 69, .09);
+}
+
+.btn-filter,
+.btn-reset {
+    height: 39px;
+    padding: 0 16px;
+    border-radius: 7px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
-    padding: 9px 13px;
-    border-radius: 5px;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 500;
-    border: 1px solid #dce5df;
-    background: white;
-    color: #315b40;
 }
 
-.action-btn:hover {
-    background: #edf5ef;
-    color: #176b45;
-}
-
-.action-btn.primary {
-    background: #176b45;
-    border-color: #176b45;
+.btn-filter {
+    background: #176B45;
     color: white;
 }
 
-.action-btn.primary:hover {
-    background: #105235;
-    color: white;
+.btn-filter:hover {
+    background: #104C32;
 }
 
-/* TABLEAU */
-.table-container {
-    background: white;
-    border: 1px solid #e5eae6;
-    border-radius: 7px;
-    padding: 15px;
+.btn-reset {
+    background: #EDF1EE;
+    color: #526158;
+}
+
+.table-card {
+    background: #fff;
+    border: 1px solid #E5ECE7;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(20, 60, 40, .04);
 }
 
 .table-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
+    padding: 17px 20px;
+    border-bottom: 1px solid #E8EEE9;
     gap: 10px;
-    margin-bottom: 15px;
-}
-
-.table-header h3 {
-    font-size: 15px;
-    font-weight: 600;
-    color: #31523c;
-    margin: 0;
-}
-
-.total-count {
-    color: #718078;
-    font-size: 12px;
-}
-
-/* RECHERCHE */
-.filter-form {
-    display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 15px;
 }
 
-.filter-form input,
-.filter-form select {
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid #dce5df;
-    border-radius: 5px;
-    font-size: 12px;
-    outline: none;
+.table-header h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #176B45;
 }
 
-.filter-form input {
-    flex: 1;
-    min-width: 200px;
-}
-
-.filter-form select {
-    min-width: 150px;
-}
-
-.filter-form input:focus,
-.filter-form select:focus {
-    border-color: #39845a;
-}
-
-.search-btn {
-    border: none;
-    border-radius: 5px;
-    padding: 0 13px;
-    height: 36px;
-    background: #176b45;
-    color: white;
-    cursor: pointer;
-    font-size: 12px;
-}
-
-.reset-btn {
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    padding: 0 12px;
-    border: 1px solid #dce5df;
-    border-radius: 5px;
-    text-decoration: none;
-    color: #526358;
-    background: white;
-    font-size: 12px;
-}
-
-/* TABLE */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -167,317 +182,300 @@
 .transmission-table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 950px;
 }
 
 .transmission-table th {
-    background: #f4f7f5;
-    color: #53675a;
+    background: #F4F8F5;
+    color: #526158;
     font-size: 11px;
-    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    padding: 14px 13px;
     text-align: left;
-    padding: 12px 10px;
-    border-bottom: 1px solid #e5eae6;
     white-space: nowrap;
 }
 
 .transmission-table td {
-    padding: 12px 10px;
-    border-bottom: 1px solid #edf0ee;
-    color: #526358;
+    padding: 14px 13px;
+    border-bottom: 1px solid #EDF1EE;
     font-size: 12px;
+    color: #394A40;
+    vertical-align: middle;
 }
 
 .transmission-table tbody tr:hover {
-    background: #f9fbf9;
+    background: #FAFCFA;
+}
+
+.transmission-table tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .reference {
-    color: #176b45;
+    color: #176B45;
+    font-weight: 700;
+}
+
+.objet {
     font-weight: 600;
+    color: #26382F;
+    max-width: 220px;
 }
 
-.statut {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    background: #fff3d9;
-    color: #98701c;
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.statut.recu {
-    background: #e6f4e9;
-    color: #267344;
+.status-en-attente {
+    background: #FFF3D9;
+    color: #A66B00;
 }
 
-.muted {
-    color: #929c95;
-    font-size: 11px;
+.status-recue {
+    background: #E2F3E9;
+    color: #176B45;
 }
 
-/* AUCUN RESULTAT */
-.empty-message {
+.status-transmise {
+    background: #E7EEFF;
+    color: #315DA8;
+}
+
+.status-autre {
+    background: #EDF0EE;
+    color: #59665E;
+}
+
+.actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.actions-cell form {
+    margin: 0;
+}
+
+.action-btn {
+    width: 31px;
+    height: 31px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 7px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.edit-transmission-btn {
+    background: #FFF3D9;
+    color: #A66B00;
+}
+
+.edit-transmission-btn:hover {
+    background: #FFE7B3;
+}
+
+.delete-transmission-btn {
+    background: #FCE8E7;
+    color: #C0392B;
+}
+
+.delete-transmission-btn:hover {
+    background: #F8D5D2;
+}
+
+.empty-state {
     text-align: center;
-    padding: 30px 10px !important;
-    color: #89958d;
+    padding: 45px 15px !important;
+    color: #89958D !important;
 }
 
-/* PAGINATION */
+.empty-state i {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 10px;
+    color: #B7C5BC;
+}
+
 .pagination-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.pagination-info {
-    color: #849188;
+    gap: 12px;
+    padding: 16px 20px;
+    border-top: 1px solid #E8EEE9;
     font-size: 12px;
+    color: #718078;
 }
 
-.pagination-links {
+.pagination {
     display: flex;
+    align-items: center;
     gap: 5px;
 }
 
-.pagination-links a,
-.pagination-links span {
-    padding: 7px 11px;
-    border: 1px solid #dce5df;
-    border-radius: 4px;
-    color: #526358;
+.pagination a,
+.pagination span {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
     text-decoration: none;
-    font-size: 12px;
+    color: #526158;
+    background: #F1F5F2;
 }
 
-.pagination-links .active {
-    background: #176b45;
-    color: white;
-    border-color: #176b45;
+.pagination .current {
+    background: #176B45;
+    color: #fff;
 }
 
-.pagination-links .disabled {
-    opacity: .4;
-}
-
-/* RESPONSIVE */
-@media(max-width: 600px) {
-    .filter-form {
-        flex-direction: column;
+@media (max-width: 650px) {
+    .transmission-page {
+        padding: 5px;
     }
 
-    .filter-form input,
-    .filter-form select,
-    .filter-form button,
-    .filter-form a {
+    .page-header h1 {
+        font-size: 21px;
+    }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .btn-filter,
+    .btn-reset {
         width: 100%;
         box-sizing: border-box;
     }
-
-    .table-container {
-        padding: 10px;
-    }
-
-    .pagination-container {
-        align-items: flex-start;
-    }
 }
-/* ACTIONS DU TABLEAU */
-.actions-cell {
-    white-space: nowrap;
-    text-align: center;
-}
-
-.delete-transmission-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 10px;
-    background: #fff;
-    border: 1px solid #efcccc;
-    color: #c0392b;
-    border-radius: 5px;
-    font-size: 11px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.delete-transmission-btn:hover {
-    background: #fff0ef;
-    border-color: #c0392b;
-}
-
 </style>
 {% endblock %}
 
-
 {% block content %}
-
-{% with role=role_utilisateur %}
 
 <div class="transmission-page">
 
-    <!-- EN-TETE -->
+    {% with role=role_utilisateur|default:""|upper %}
+
+    <!-- EN-TÊTE -->
     <div class="page-header">
         <div>
-            <h2><i class="fas fa-exchange-alt"></i> Transmissions</h2>
+            <h1>
+                <i class="fa-solid fa-share-nodes"></i>
+                Gestion des transmissions
+            </h1>
+            <p>Suivi des mouvements et de la circulation des courriers.</p>
+        </div>
 
-            <p>
-                {% if role == "TRESORIER" %}
-                    Suivi général des transmissions de courriers.
-                {% elif role == "ACCUEIL" %}
-                    Suivi des transmissions de vos courriers.
-                {% elif role == "AGENT" %}
-                    Suivi des courriers qui vous sont affectés.
-                {% endif %}
-            </p>
+        <div class="header-count">
+            <i class="fa-solid fa-list"></i>
+            {{ total_transmissions|default:0 }} transmission(s)
         </div>
     </div>
 
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
 
-    <!-- ACTIONS SELON LE ROLE -->
+        <div class="stat-card">
+            <span>Total des transmissions</span>
+            <strong>{{ total_transmissions|default:0 }}</strong>
+        </div>
 
-    <div class="action-buttons">
+        <div class="stat-card">
+            <span>En attente</span>
+            <strong>{{ transmissions_en_attente|default:0 }}</strong>
+        </div>
 
-        {% if role == "TRESORIER" %}
-
-            {% if url_affecter_courrier %}
-                <a href="{{ url_affecter_courrier }}"
-                   class="action-btn primary">
-                    <i class="fas fa-user-plus"></i>
-                    Affecter un courrier
-                </a>
-            {% endif %}
-
-            {% if url_historiques %}
-                <a href="{{ url_historiques }}" class="action-btn">
-                    <i class="fas fa-history"></i>
-                    Historiques
-                </a>
-            {% endif %}
-
-            {% if url_demandes_cloture %}
-                <a href="{{ url_demandes_cloture }}" class="action-btn">
-                    <i class="fas fa-clipboard-check"></i>
-                    Demandes de clôture
-                </a>
-            {% endif %}
-
-            {% if url_archives %}
-                <a href="{{ url_archives }}" class="action-btn">
-                    <i class="fas fa-archive"></i>
-                    Archives
-                </a>
-            {% endif %}
-
-
-        {% elif role == "ACCUEIL" %}
-
-            {% if url_nouveau_courrier %}
-                <a href="{{ url_nouveau_courrier }}"
-                   class="action-btn primary">
-                    <i class="fas fa-plus"></i>
-                    Nouveau courrier
-                </a>
-            {% endif %}
-
-            {% if url_liste_courriers %}
-                <a href="{{ url_liste_courriers }}" class="action-btn">
-                    <i class="fas fa-folder"></i>
-                    Mes courriers
-                </a>
-            {% endif %}
-
-
-        {% elif role == "AGENT" %}
-
-            {% if url_mes_courriers %}
-                <a href="{{ url_mes_courriers }}"
-                   class="action-btn primary">
-                    <i class="fas fa-inbox"></i>
-                    Mes courriers affectés
-                </a>
-            {% endif %}
-
-            {% if url_historiques %}
-                <a href="{{ url_historiques }}" class="action-btn">
-                    <i class="fas fa-history"></i>
-                    Mon historique
-                </a>
-            {% endif %}
-
-            {% if url_demandes_cloture %}
-                <a href="{{ url_demandes_cloture }}" class="action-btn">
-                    <i class="fas fa-clipboard-check"></i>
-                    Mes demandes de clôture
-                </a>
-            {% endif %}
-
-        {% endif %}
+        <div class="stat-card">
+            <span>En cours</span>
+            <strong>{{ transmissions_en_cours|default:0 }}</strong>
+        </div>
 
     </div>
 
-
-    <!-- LISTE DES TRANSMISSIONS -->
-
-    <div class="table-container">
-
-        <div class="table-header">
-
-            <h3>
-                {% if role == "TRESORIER" %}
-                    Toutes les transmissions
-                {% elif role == "ACCUEIL" %}
-                    Transmissions de mes courriers
-                {% elif role == "AGENT" %}
-                    Transmissions de mes courriers affectés
-                {% endif %}
-            </h3>
-
-            <span class="total-count">
-                {{ total_transmissions|default:0 }} résultat(s)
-            </span>
-
-        </div>
-
-
-        <!-- FILTRES -->
-
+    <!-- FILTRES -->
+    <div class="filter-card">
         <form method="GET" class="filter-form">
 
-            <input
-                type="text"
-                name="q"
-                placeholder="Rechercher une référence ou un objet..."
-                value="{{ recherche|default:'' }}"
-            >
+            <div class="filter-group">
+                <label for="recherche">Rechercher</label>
+                <input
+                    type="text"
+                    id="recherche"
+                    name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="Référence ou objet du courrier..."
+                >
+            </div>
 
-            <select name="statut">
-                <option value="">Tous les statuts</option>
+            <div class="filter-group">
+                <label for="statut">Statut</label>
+                <select name="statut" id="statut">
 
-                {% for valeur, libelle in statuts_transmission %}
-                    <option value="{{ valeur }}"
-                        {% if statut_filtre == valeur %}selected{% endif %}>
-                        {{ libelle }}
+                    <option value="">Tous les statuts</option>
+
+                    <option value="EN_ATTENTE"
+                        {% if request.GET.statut == "EN_ATTENTE" %}selected{% endif %}>
+                        En attente
                     </option>
-                {% endfor %}
-            </select>
 
-            <button type="submit" class="search-btn">
-                <i class="fas fa-search"></i> Rechercher
+                    <option value="RECUE"
+                        {% if request.GET.statut == "RECUE" %}selected{% endif %}>
+                        Réceptionnée
+                    </option>
+
+                    <option value="TRANSMISE"
+                        {% if request.GET.statut == "TRANSMISE" %}selected{% endif %}>
+                        Transmise
+                    </option>
+
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filter">
+                <i class="fa-solid fa-filter"></i>
+                Filtrer
             </button>
 
-            <a href="{{ request.path }}" class="reset-btn">
+            <a href="{% url 'core:module' 'transmissions' %}" class="btn-reset">
+                <i class="fa-solid fa-rotate-left"></i>
                 Réinitialiser
             </a>
 
         </form>
+    </div>
 
+    <!-- TABLEAU -->
+    <div class="table-card">
 
-        <!-- TABLEAU -->
+        <div class="table-header">
+            <h2>
+                <i class="fa-solid fa-table-list"></i>
+                Liste des transmissions
+            </h2>
+        </div>
 
         <div class="table-responsive">
 
@@ -486,13 +484,17 @@
                 <thead>
                     <tr>
                         <th>Référence</th>
-                        <th>Objet</th>
+                        <th>Objet du courrier</th>
                         <th>Expéditeur</th>
                         <th>Destinataire</th>
                         <th>Date transmission</th>
                         <th>Date réception</th>
                         <th>Statut</th>
-                        <th>Actions</th>
+                        <th>Observation</th>
+
+                        {% if role == "TG" or role == "TRESORIER" or role == "TRÉSORIER GÉNÉRAL" or role == "TRESORIER GENERAL" %}
+                            <th>Actions</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -504,94 +506,116 @@
 
                         <td>
                             <span class="reference">
-                                {{ transmission.courrier.reference|default:"-" }}
+                                {{ transmission.courrier.reference|default:"—" }}
                             </span>
                         </td>
 
                         <td>
-                            {{ transmission.courrier.objet|truncatechars:40|default:"-" }}
+                            <div class="objet">
+                                {{ transmission.courrier.objet|default:"Sans objet" }}
+                            </div>
                         </td>
 
                         <td>
-                            {{ transmission.expediteur|default:"-" }}
+                            {{ transmission.expediteur.nom|default:transmission.expediteur.username|default:"—" }}
                         </td>
 
                         <td>
-                            {{ transmission.destinataire|default:"-" }}
+                            {{ transmission.destinataire.nom|default:transmission.destinataire.username|default:"—" }}
                         </td>
 
                         <td>
-                            {{ transmission.date_transmission|date:"d/m/Y H:i"|default:"-" }}
+                            {% if transmission.date_transmission %}
+                                {{ transmission.date_transmission|date:"d/m/Y H:i" }}
+                            {% else %}
+                                —
+                            {% endif %}
                         </td>
 
                         <td>
                             {% if transmission.date_reception %}
                                 {{ transmission.date_reception|date:"d/m/Y H:i" }}
                             {% else %}
-                                <span class="muted">Non réceptionné</span>
+                                —
                             {% endif %}
                         </td>
 
                         <td>
-                            {% with statut=transmission.get_statut_display|default:transmission.statut %}
-                                {% if transmission.date_reception %}
-                                    <span class="statut recu">
-                                        {{ statut }}
+                            {% with statut=transmission.statut|upper %}
+
+                                {% if statut == "EN_ATTENTE" %}
+                                    <span class="status-badge status-en-attente">
+                                        En attente
                                     </span>
+
+                                {% elif statut == "RECUE" or statut == "RECEPTIONNEE" %}
+                                    <span class="status-badge status-recue">
+                                        Réceptionnée
+                                    </span>
+
+                                {% elif statut == "TRANSMISE" %}
+                                    <span class="status-badge status-transmise">
+                                        Transmise
+                                    </span>
+
                                 {% else %}
-                                    <span class="statut">
-                                        {{ statut }}
+                                    <span class="status-badge status-autre">
+                                        {{ transmission.get_statut_display|default:transmission.statut|default:"—" }}
                                     </span>
                                 {% endif %}
+
                             {% endwith %}
                         </td>
-                        <td class="actions-cell">
 
-                            {% if role == "TRESORIER" %}
-                        
-                                <!-- MODIFIER -->
-                                <a href="{% url 'core:modifier_transmission' transmission.pk %}"
-                                   class="btn-edit"
-                                   title="Modifier cette transmission">
-                        
-                                    <i class="fas fa-pen-to-square"></i>
-                                    Modifier
-                        
+                        <td>
+                            {{ transmission.observation|default:"—"|truncatechars:45 }}
+                        </td>
+
+                        {% if role == "TG" or role == "TRESORIER" or role == "TRÉSORIER GÉNÉRAL" or role == "TRESORIER GENERAL" %}
+
+                        <td>
+                            <div class="actions-cell">
+
+                                <a
+                                    href="{% url 'core:modifier_transmission' transmission.id %}"
+                                    class="action-btn edit-transmission-btn"
+                                    title="Modifier la transmission"
+                                >
+                                    <i class="fa-solid fa-pen-to-square"></i>
                                 </a>
-                        
-                                <!-- SUPPRIMER -->
-                                <form method="POST"
-                                      action="{% url 'core:supprimer_transmission' transmission.pk %}"
-                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette transmission ?');"
-                                      style="display:inline;">
-                        
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'core:supprimer_transmission' transmission.id %}"
+                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette transmission ?');"
+                                >
                                     {% csrf_token %}
-                        
-                                    <button type="submit" class="delete-transmission-btn">
-                                        <i class="fas fa-trash-alt"></i>
-                                        Supprimer
+
+                                    <button
+                                        type="submit"
+                                        class="action-btn delete-transmission-btn"
+                                        title="Supprimer la transmission"
+                                    >
+                                        <i class="fa-solid fa-trash"></i>
                                     </button>
-                        
+
                                 </form>
-                        
-                            {% else %}
-                        
-                                <span class="muted">Aucune action disponible</span>
-                        
-                            {% endif %}
-                        
+
+                            </div>
                         </td>
-                        
-                        </td>
-                        
+
+                        {% endif %}
+
                     </tr>
 
                     {% empty %}
 
                     <tr>
-                        <td colspan="8" class="empty-message">
-                            <i class="fas fa-inbox"></i>
-                            <br>
+                        <td
+                            colspan="{% if role == 'TG' or role == 'TRESORIER' or role == 'TRÉSORIER GÉNÉRAL' or role == 'TRESORIER GENERAL' %}9{% else %}8{% endif %}"
+                            class="empty-state"
+                        >
+                            <i class="fa-regular fa-folder-open"></i>
                             Aucune transmission trouvée.
                         </td>
                     </tr>
@@ -604,43 +628,44 @@
 
         </div>
 
-
         <!-- PAGINATION -->
-
-        {% if page_obj.has_other_pages %}
+        {% if transmissions.has_other_pages %}
 
         <div class="pagination-container">
 
-            <div class="pagination-info">
-                Affichage de {{ page_obj.start_index }}
-                à {{ page_obj.end_index }}
-                sur {{ page_obj.paginator.count }} transmissions
-            </div>
+            <span>
+                Page {{ transmissions.number }}
+                sur {{ transmissions.paginator.num_pages }}
+            </span>
 
-            <div class="pagination-links">
+            <div class="pagination">
 
-                {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}&q={{ recherche|urlencode }}&statut={{ statut_filtre|urlencode }}">
-                        <i class="fas fa-chevron-left"></i>
+                {% if transmissions.has_previous %}
+
+                    <a href="?page=1&q={{ request.GET.q|urlencode }}&statut={{ request.GET.statut|urlencode }}">
+                        <i class="fa-solid fa-angles-left"></i>
                     </a>
-                {% else %}
-                    <span class="disabled">
-                        <i class="fas fa-chevron-left"></i>
-                    </span>
+
+                    <a href="?page={{ transmissions.previous_page_number }}&q={{ request.GET.q|urlencode }}&statut={{ request.GET.statut|urlencode }}">
+                        <i class="fa-solid fa-angle-left"></i>
+                    </a>
+
                 {% endif %}
 
-                <span class="active">
-                    {{ page_obj.number }}
+                <span class="current">
+                    {{ transmissions.number }}
                 </span>
 
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}&q={{ recherche|urlencode }}&statut={{ statut_filtre|urlencode }}">
-                        <i class="fas fa-chevron-right"></i>
+                {% if transmissions.has_next %}
+
+                    <a href="?page={{ transmissions.next_page_number }}&q={{ request.GET.q|urlencode }}&statut={{ request.GET.statut|urlencode }}">
+                        <i class="fa-solid fa-angle-right"></i>
                     </a>
-                {% else %}
-                    <span class="disabled">
-                        <i class="fas fa-chevron-right"></i>
-                    </span>
+
+                    <a href="?page={{ transmissions.paginator.num_pages }}&q={{ request.GET.q|urlencode }}&statut={{ request.GET.statut|urlencode }}">
+                        <i class="fa-solid fa-angles-right"></i>
+                    </a>
+
                 {% endif %}
 
             </div>
@@ -651,8 +676,8 @@
 
     </div>
 
-</div>
+    {% endwith %}
 
-{% endwith %}
+</div>
 
 {% endblock %}

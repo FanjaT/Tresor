@@ -6,27 +6,51 @@
 
 {% block extra_css %}
 <style>
+/* ==========================================
+   OPTRESOR - GESTION DES CLÔTURES
+========================================== */
+
 .clotures-page {
-    padding: 12px;
+    padding: 18px;
     color: #263a2e;
     font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px;
 }
 
+/* EN-TÊTE */
 .clotures-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
     flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 22px;
+    margin-bottom: 25px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-icon {
+    width: 49px;
+    height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f4ec;
+    color: #176b45;
+    border-radius: 13px;
+    font-size: 21px;
 }
 
 .clotures-title {
     margin: 0;
-    font-size: 21px;
-    font-weight: 700;
     color: #174b35;
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -.4px;
 }
 
 .clotures-subtitle {
@@ -39,130 +63,208 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 10px 15px;
-    background: #168653;
-    color: white;
-    border: 1px solid #168653;
-    border-radius: 7px;
+    gap: 9px;
+    padding: 11px 17px;
+    background: #176b45;
+    color: #fff;
+    border: 1px solid #176b45;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
-    transition: .2s;
+    transition: all .2s ease;
+    box-shadow: 0 3px 8px rgba(23,107,69,.12);
 }
 
 .btn-primary-custom:hover {
-    background: #123d2b;
-    color: white;
+    background: #104c32;
+    border-color: #104c32;
+    color: #fff;
+    transform: translateY(-1px);
 }
 
+/* STATISTIQUES */
 .clotures-summary {
     display: grid;
-    grid-template-columns: repeat(3, minmax(150px, 1fr));
-    gap: 14px;
-    margin-bottom: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
 }
 
 .summary-card {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 13px;
-    padding: 16px;
+    gap: 14px;
+    padding: 18px;
     background: #fff;
     border: 1px solid #e8eee9;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(20, 60, 40, .035);
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgba(20,60,40,.035);
+    transition: transform .2s, box-shadow .2s;
+    overflow: hidden;
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(20,60,40,.07);
+}
+
+.summary-card::after {
+    content: "";
+    position: absolute;
+    right: -15px;
+    bottom: -25px;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: rgba(23,107,69,.035);
 }
 
 .summary-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 9px;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
-    background: #e9f5ed;
-    color: #168653;
+    border-radius: 11px;
+    background: #eaf5ee;
+    color: #176b45;
+    font-size: 18px;
+}
+
+.summary-icon.orange {
+    background: #fff4e2;
+    color: #c18a2d;
+}
+
+.summary-icon.blue {
+    background: #eaf1fb;
+    color: #4775b5;
 }
 
 .summary-label {
-    color: #849188;
+    color: #819087;
     font-size: 11px;
-    margin-bottom: 4px;
+    font-weight: 600;
+    margin-bottom: 5px;
 }
 
 .summary-value {
     color: #234b37;
-    font-size: 20px;
-    font-weight: 700;
+    font-size: 23px;
+    font-weight: 750;
+    line-height: 1.2;
 }
 
+/* FILTRES */
 .clotures-filter {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 15px;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
-    margin-bottom: 16px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
     background: #fff;
     border: 1px solid #e8eee9;
-    border-radius: 9px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(20,60,40,.025);
 }
 
 .filter-label {
-    font-weight: 600;
-    color: #40574a;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #344e3e;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.filter-label i {
+    color: #176b45;
 }
 
 .filter-select {
-    width: 230px;
+    width: 245px;
     max-width: 100%;
-    height: 37px;
+    height: 39px;
     border: 1px solid #dce6df;
-    border-radius: 6px;
-    padding: 0 10px;
+    border-radius: 7px;
+    padding: 0 12px;
     color: #344a3c;
     background: #fff;
     outline: none;
     font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
 }
 
 .filter-select:focus,
 .action-input:focus {
-    border-color: #168653;
-    box-shadow: 0 0 0 3px rgba(22, 134, 83, .08);
+    border-color: #176b45;
+    box-shadow: 0 0 0 3px rgba(23,107,69,.09);
 }
 
+/* TABLEAU */
 .clotures-table-card {
     background: #fff;
     border: 1px solid #e8eee9;
-    border-radius: 10px;
+    border-radius: 11px;
     overflow: hidden;
-    box-shadow: 0 2px 8px rgba(20, 60, 40, .035);
+    box-shadow: 0 3px 12px rgba(20,60,40,.035);
 }
 
 .table-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    padding: 15px 17px;
+    gap: 12px;
+    padding: 17px 19px;
     border-bottom: 1px solid #edf1ee;
+}
+
+.table-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-heading-icon {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #eaf5ee;
+    color: #176b45;
 }
 
 .table-heading h5 {
     margin: 0;
     color: #214c35;
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 750;
+}
+
+.table-heading small {
+    display: block;
+    color: #89968e;
+    font-size: 10px;
+    margin-top: 3px;
 }
 
 .table-count {
-    color: #819087;
+    padding: 6px 11px;
+    color: #176b45;
+    background: #edf7f0;
+    border-radius: 20px;
     font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 .table-responsive {
@@ -178,19 +280,19 @@
 }
 
 .clotures-table thead th {
-    padding: 13px 12px;
-    background: #f5f8f6;
-    color: #607267;
+    padding: 13px 14px;
+    background: #f7f9f7;
+    color: #65766b;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 750;
     text-transform: uppercase;
-    letter-spacing: .35px;
+    letter-spacing: .45px;
     white-space: nowrap;
     border-bottom: 1px solid #e7eee9;
 }
 
 .clotures-table tbody td {
-    padding: 13px 12px;
+    padding: 15px 14px;
     color: #43574a;
     font-size: 12px;
     vertical-align: middle;
@@ -201,135 +303,202 @@
     border-bottom: none;
 }
 
+.clotures-table tbody tr {
+    transition: background .15s;
+}
+
 .clotures-table tbody tr:hover {
-    background: #f9fcfa;
+    background: #f8fbf9;
 }
 
 .reference-text {
-    color: #168653;
-    font-weight: 700;
-}
-
-.objet-text {
-    max-width: 220px;
-    font-weight: 600;
-    color: #304b3a;
-}
-
-.motif-text {
-    max-width: 190px;
-    color: #7b8980;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
+    display: inline-block;
+    padding: 6px 9px;
+    color: #176b45;
+    background: #edf7f0;
+    border-radius: 6px;
+    font-weight: 750;
+    font-size: 11px;
     white-space: nowrap;
 }
 
-.status-waiting {
-    background: #fff4dc;
-    color: #a87513;
+.objet-text {
+    max-width: 230px;
+    font-weight: 650;
+    color: #304b3a;
+    line-height: 1.5;
+    margin-bottom: 6px;
 }
 
-.status-approved {
-    background: #e5f5eb;
-    color: #168653;
-}
-
-.status-refused {
-    background: #fdeaea;
-    color: #c34444;
-}
-
-.action-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    min-width: 175px;
-}
-
-.action-btn {
-    border: none;
-    border-radius: 5px;
-    padding: 8px 10px;
-    font-size: 11px;
+.demandeur-text {
+    color: #40574a;
     font-weight: 600;
-    cursor: pointer;
-    transition: .2s;
 }
 
-.btn-approve {
-    background: #168653;
-    color: #fff;
+.date-text {
+    color: #43574a;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.btn-approve:hover {
-    background: #116b41;
+.date-time {
+    display: block;
+    margin-top: 4px;
+    color: #99a39d;
+    font-size: 10px;
+    font-weight: 400;
 }
 
-.btn-refuse {
-    background: #fff;
-    color: #c34444;
-    border: 1px solid #e8caca;
-}
-
-.btn-refuse:hover {
-    background: #fff0f0;
+.motif-text {
+    max-width: 200px;
+    color: #7b8980;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .btn-detail {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    color: #168653;
+    gap: 6px;
+    color: #176b45;
     text-decoration: none;
     font-size: 11px;
     font-weight: 700;
+    transition: color .2s;
 }
 
 .btn-detail:hover {
-    color: #123d2b;
+    color: #104c32;
+    text-decoration: underline;
+}
+
+/* BADGES */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.status-waiting {
+    background: #fff5e4;
+    color: #a87513;
+}
+
+.status-approved {
+    background: #e8f5ec;
+    color: #168653;
+}
+
+.status-refused {
+    background: #fcecec;
+    color: #c34444;
+}
+
+/* ACTIONS */
+.action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-width: 165px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+}
+
+.btn-approve {
+    background: #176b45;
+    color: #fff;
+    border: 1px solid #176b45;
+}
+
+.btn-approve:hover {
+    background: #104c32;
+    border-color: #104c32;
+}
+
+.btn-refuse {
+    background: #fff;
+    color: #c34444;
+    border: 1px solid #efd0d0;
+}
+
+.btn-refuse:hover {
+    background: #fff0f0;
+    border-color: #e5baba;
 }
 
 .decision-done {
-    display: inline-block;
-    color: #829087;
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #87948b;
+    font-size: 10px;
     font-style: italic;
+    white-space: nowrap;
 }
 
+/* ÉTAT VIDE */
 .empty-state {
-    padding: 40px 15px !important;
+    padding: 55px 15px !important;
     text-align: center;
     color: #8b9990 !important;
 }
 
 .empty-icon {
-    display: block;
-    font-size: 28px;
-    margin-bottom: 9px;
-    color: #b6c9bc;
+    display: flex;
+    width: 55px;
+    height: 55px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 13px;
+    border-radius: 50%;
+    background: #f1f6f2;
+    color: #a4b9aa;
+    font-size: 22px;
 }
 
-/* MODALES */
+.empty-state strong {
+    display: block;
+    color: #53675a;
+    font-size: 13px;
+}
+
+.empty-state p {
+    color: #98a39c;
+    font-size: 11px;
+}
+
+/* ==========================================
+   MODALES
+========================================== */
 
 .custom-modal {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: rgba(13, 34, 23, .55);
+    background: rgba(13,34,23,.58);
     align-items: center;
     justify-content: center;
     padding: 15px;
     overflow-y: auto;
+    backdrop-filter: blur(3px);
 }
 
 .custom-modal.show {
@@ -338,10 +507,10 @@
 
 .modal-dialog-custom {
     width: 100%;
-    max-width: 520px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
+    max-width: 510px;
+    background: #fff;
+    border-radius: 13px;
+    box-shadow: 0 18px 55px rgba(0,0,0,.2);
     animation: modalAppear .2s ease;
     overflow: hidden;
     margin: auto;
@@ -350,11 +519,11 @@
 @keyframes modalAppear {
     from {
         opacity: 0;
-        transform: translateY(-12px);
+        transform: translateY(-12px) scale(.98);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
 
@@ -363,27 +532,65 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 17px 20px;
+    padding: 19px 21px;
     border-bottom: 1px solid #edf1ee;
+}
+
+.modal-title-area {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.modal-title-icon {
+    width: 37px;
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #eaf5ee;
+    color: #176b45;
+}
+
+.modal-title-icon.danger {
+    background: #fcecec;
+    color: #c34444;
 }
 
 .modal-header-custom h5 {
     color: #174b35;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 750;
     margin: 0;
 }
 
+.modal-header-custom small {
+    display: block;
+    margin-top: 3px;
+    color: #89968e;
+    font-size: 10px;
+}
+
 .modal-close {
+    width: 30px;
+    height: 30px;
     border: none;
-    background: transparent;
+    background: #f3f6f4;
     color: #829087;
-    font-size: 21px;
+    border-radius: 7px;
+    font-size: 19px;
     cursor: pointer;
+    transition: .2s;
+}
+
+.modal-close:hover {
+    background: #e9efeb;
+    color: #344a3c;
 }
 
 .modal-body-custom {
-    padding: 20px;
+    padding: 21px;
 }
 
 .modal-footer-custom {
@@ -391,13 +598,13 @@
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 9px;
-    padding: 14px 20px;
+    padding: 15px 21px;
     background: #f8faf8;
     border-top: 1px solid #edf1ee;
 }
 
 .form-group-custom {
-    margin-bottom: 16px;
+    margin-bottom: 17px;
 }
 
 .form-group-custom:last-child {
@@ -408,100 +615,167 @@
     display: block;
     color: #40574a;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 750;
     margin-bottom: 7px;
 }
 
 .action-input {
     width: 100%;
-    min-height: 39px;
-    padding: 9px 11px;
+    min-height: 40px;
+    padding: 10px 12px;
     border: 1px solid #dce6df;
-    border-radius: 6px;
+    border-radius: 7px;
     font-size: 12px;
     outline: none;
     background: #fff;
     color: #344a3c;
+    transition: .2s;
+}
+
+.action-input::placeholder {
+    color: #a6b0a9;
 }
 
 textarea.action-input {
-    min-height: 90px;
+    min-height: 95px;
     resize: vertical;
 }
 
 .modal-help {
     color: #829087;
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.6;
     margin-top: 7px;
+}
+
+.btn-cancel,
+.btn-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s;
 }
 
 .btn-cancel {
     background: #fff;
     color: #53645a;
     border: 1px solid #dce6df;
-    border-radius: 6px;
-    padding: 9px 14px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
+}
+
+.btn-cancel:hover {
+    background: #f1f5f2;
 }
 
 .btn-confirm {
-    border: none;
-    border-radius: 6px;
-    padding: 9px 14px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
+    border: 1px solid transparent;
     color: white;
 }
 
 .btn-confirm-green {
-    background: #168653;
+    background: #176b45;
+    border-color: #176b45;
+}
+
+.btn-confirm-green:hover {
+    background: #104c32;
 }
 
 .btn-confirm-red {
     background: #c34444;
+    border-color: #c34444;
+}
+
+.btn-confirm-red:hover {
+    background: #a83232;
+}
+
+.btn-confirm:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* MESSAGES D'INFORMATION */
+.modal-warning,
+.modal-danger {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 13px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 17px;
 }
 
 .modal-warning {
-    padding: 11px;
-    border-radius: 7px;
     background: #fff8e9;
     color: #8b641c;
-    font-size: 11px;
-    line-height: 1.6;
-    margin-bottom: 15px;
+    border: 1px solid #f4e7c9;
 }
 
 .modal-danger {
-    padding: 11px;
-    border-radius: 7px;
     background: #fff0ef;
     color: #a33b35;
-    font-size: 11px;
-    line-height: 1.6;
-    margin-bottom: 15px;
+    border: 1px solid #f3d9d7;
 }
 
-@media(max-width: 768px) {
-    .clotures-page {
-        padding: 7px;
-    }
+.modal-warning i,
+.modal-danger i {
+    margin-top: 2px;
+}
 
+/* PAGINATION */
+.clotures-page .pagination {
+    margin-top: 18px;
+}
+
+/* RESPONSIVE */
+@media(max-width: 900px) {
     .clotures-summary {
-        grid-template-columns: 1fr;
-        gap: 9px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 600px) {
+    .clotures-page {
+        padding: 8px;
     }
 
     .clotures-header {
         align-items: flex-start;
     }
 
+    .header-left {
+        align-items: flex-start;
+    }
+
+    .clotures-title {
+        font-size: 19px;
+    }
+
+    .btn-primary-custom {
+        width: 100%;
+    }
+
+    .clotures-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 14px;
+    }
+
     .clotures-filter {
         align-items: stretch;
         flex-direction: column;
+        padding: 14px;
     }
 
     .filter-select {
@@ -510,11 +784,18 @@ textarea.action-input {
 
     .table-heading {
         align-items: flex-start;
-        flex-direction: column;
     }
 
     .modal-dialog-custom {
         max-width: 100%;
+    }
+
+    .modal-body-custom {
+        padding: 16px;
+    }
+
+    .modal-footer-custom {
+        padding: 13px 16px;
     }
 }
 </style>
@@ -524,21 +805,24 @@ textarea.action-input {
 {% block content %}
 <div class="container-fluid clotures-page">
 
-    <!-- EN-TETE -->
+    <!-- EN-TÊTE -->
     <div class="clotures-header">
-        <div>
-            <h4 class="clotures-title">
-                <i class="fas fa-clipboard-check me-2"></i>
-                Demandes de clôture
-            </h4>
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="fas fa-clipboard-check"></i>
+            </div>
 
-            <p class="clotures-subtitle">
-                {% if user_role == "AGENT" %}
-                    Demandez la clôture des courriers que vous avez traités.
-                {% elif user_role == "TRESORIER" %}
-                    Examinez, validez ou rejetez les demandes de clôture.
-                {% endif %}
-            </p>
+            <div>
+                <h4 class="clotures-title">Demandes de clôture</h4>
+
+                <p class="clotures-subtitle">
+                    {% if user_role == "AGENT" %}
+                        Suivez vos demandes et soumettez les dossiers prêts à être clôturés.
+                    {% elif user_role == "TRESORIER" %}
+                        Examinez les demandes et prenez les décisions de clôture.
+                    {% endif %}
+                </p>
+            </div>
         </div>
 
         {% if user_role == "AGENT" %}
@@ -546,7 +830,7 @@ textarea.action-input {
                 class="btn-primary-custom"
                 onclick="ouvrirModal('modalDemande')">
             <i class="fas fa-plus"></i>
-            Demander une clôture
+            Nouvelle demande
         </button>
         {% endif %}
     </div>
@@ -568,8 +852,8 @@ textarea.action-input {
         </div>
 
         <div class="summary-card">
-            <div class="summary-icon">
-                <i class="fas fa-clock"></i>
+            <div class="summary-icon orange">
+                <i class="fas fa-list-check"></i>
             </div>
             <div>
                 <div class="summary-label">Demandes affichées</div>
@@ -578,12 +862,12 @@ textarea.action-input {
         </div>
 
         <div class="summary-card">
-            <div class="summary-icon">
+            <div class="summary-icon blue">
                 <i class="fas fa-user-shield"></i>
             </div>
             <div>
                 <div class="summary-label">Votre rôle</div>
-                <div class="summary-value" style="font-size:15px">
+                <div class="summary-value" style="font-size:16px">
                     {{ user_role }}
                 </div>
             </div>
@@ -596,8 +880,8 @@ textarea.action-input {
     <form method="get" class="clotures-filter">
 
         <div class="filter-label">
-            <i class="fas fa-filter me-2"></i>
-            Filtrer les demandes
+            <i class="fas fa-filter"></i>
+            Filtrer les demandes par décision
         </div>
 
         <select name="decision"
@@ -625,18 +909,26 @@ textarea.action-input {
     </form>
 
 
-    <!-- TABLEAU DES DEMANDES -->
+    <!-- TABLEAU -->
     <div class="clotures-table-card">
 
         <div class="table-heading">
-            <h5>
-                <i class="fas fa-list-ul me-2"></i>
-                {% if user_role == "TRESORIER" %}
-                    Toutes les demandes des agents
-                {% else %}
-                    Mes demandes de clôture
-                {% endif %}
-            </h5>
+            <div class="table-heading-left">
+                <div class="table-heading-icon">
+                    <i class="fas fa-list-ul"></i>
+                </div>
+
+                <div>
+                    <h5>
+                        {% if user_role == "TRESORIER" %}
+                            Toutes les demandes
+                        {% else %}
+                            Mes demandes de clôture
+                        {% endif %}
+                    </h5>
+                    <small>Historique et suivi des décisions</small>
+                </div>
+            </div>
 
             <span class="table-count">
                 {{ demandes.paginator.count }} résultat(s)
@@ -690,15 +982,18 @@ textarea.action-input {
 
                         {% if user_role == "TRESORIER" %}
                         <td>
-                            {{ demande.demandeur.prenom }}
-                            {{ demande.demandeur.nom }}
+                            <span class="demandeur-text">
+                                {{ demande.demandeur.prenom }}
+                                {{ demande.demandeur.nom }}
+                            </span>
                         </td>
                         {% endif %}
 
                         <td>
-                            {{ demande.date_demande|date:"d/m/Y" }}
-                            <br>
-                            <small class="text-muted">
+                            <span class="date-text">
+                                {{ demande.date_demande|date:"d/m/Y" }}
+                            </span>
+                            <small class="date-time">
                                 {{ demande.date_demande|date:"H:i" }}
                             </small>
                         </td>
@@ -706,20 +1001,24 @@ textarea.action-input {
                         <td>
                             {% if demande.decision == "EN_ATTENTE" %}
                                 <span class="status-badge status-waiting">
-                                    <i class="fas fa-clock me-1"></i>
+                                    <i class="fas fa-clock"></i>
                                     En attente
                                 </span>
 
                             {% elif demande.decision == "VALIDEE" %}
                                 <span class="status-badge status-approved">
-                                    <i class="fas fa-check-circle me-1"></i>
+                                    <i class="fas fa-check-circle"></i>
                                     Validée
                                 </span>
 
                             {% elif demande.decision == "REFUSEE" %}
                                 <span class="status-badge status-refused">
-                                    <i class="fas fa-times-circle me-1"></i>
+                                    <i class="fas fa-times-circle"></i>
                                     Refusée
+                                </span>
+                            {% else %}
+                                <span class="status-badge">
+                                    {{ demande.decision|default:"Non définie" }}
                                 </span>
                             {% endif %}
                         </td>
@@ -760,7 +1059,7 @@ textarea.action-input {
                             {% else %}
 
                             <span class="decision-done">
-                                <i class="fas fa-lock me-1"></i>
+                                <i class="fas fa-lock"></i>
                                 Décision enregistrée
                             </span>
 
@@ -777,7 +1076,9 @@ textarea.action-input {
                         <td colspan="{% if user_role == 'TRESORIER' %}7{% else %}5{% endif %}"
                             class="empty-state">
 
-                            <i class="fas fa-folder-open empty-icon"></i>
+                            <div class="empty-icon">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
 
                             <strong>Aucune demande trouvée</strong>
 
@@ -808,7 +1109,7 @@ textarea.action-input {
 
 
 <!-- =====================================
-     MODALE AGENT : DEMANDER CLOTURE
+     MODALE AGENT : DEMANDER CLÔTURE
 ===================================== -->
 {% if user_role == "AGENT" %}
 <div class="custom-modal" id="modalDemande">
@@ -822,10 +1123,15 @@ textarea.action-input {
             <input type="hidden" name="action" value="demander_cloture">
 
             <div class="modal-header-custom">
-                <h5>
-                    <i class="fas fa-paper-plane me-2"></i>
-                    Nouvelle demande de clôture
-                </h5>
+                <div class="modal-title-area">
+                    <div class="modal-title-icon">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <div>
+                        <h5>Nouvelle demande de clôture</h5>
+                        <small>Soumettre un courrier au Trésorier</small>
+                    </div>
+                </div>
 
                 <button type="button"
                         class="modal-close"
@@ -837,9 +1143,11 @@ textarea.action-input {
             <div class="modal-body-custom">
 
                 <div class="modal-warning">
-                    <i class="fas fa-info-circle me-1"></i>
-                    Sélectionnez uniquement un courrier que vous avez terminé
-                    et dont le traitement est prêt à être clôturé.
+                    <i class="fas fa-info-circle"></i>
+                    <span>
+                        Sélectionnez uniquement un courrier que vous avez terminé
+                        et dont le traitement est prêt à être clôturé.
+                    </span>
                 </div>
 
                 <div class="form-group-custom">
@@ -903,7 +1211,7 @@ textarea.action-input {
                 <button type="submit"
                         class="btn-confirm btn-confirm-green"
                         {% if not courriers_cloturables %}disabled{% endif %}>
-                    <i class="fas fa-paper-plane me-1"></i>
+                    <i class="fas fa-paper-plane"></i>
                     Envoyer la demande
                 </button>
 
@@ -932,10 +1240,15 @@ textarea.action-input {
             <input type="hidden" name="courrier_id" id="validationCourrierId">
 
             <div class="modal-header-custom">
-                <h5>
-                    <i class="fas fa-check-circle me-2"></i>
-                    Valider la clôture
-                </h5>
+                <div class="modal-title-area">
+                    <div class="modal-title-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <h5>Valider la clôture</h5>
+                        <small>Confirmation de clôture et archivage</small>
+                    </div>
+                </div>
 
                 <button type="button"
                         class="modal-close"
@@ -947,9 +1260,12 @@ textarea.action-input {
             <div class="modal-body-custom">
 
                 <div class="modal-warning">
-                    Vous êtes sur le point de valider la clôture du courrier :
-                    <strong id="validationReference"></strong>.
-                    Après validation, le dossier sera archivé.
+                    <i class="fas fa-info-circle"></i>
+                    <span>
+                        Vous êtes sur le point de valider la clôture du courrier :
+                        <strong id="validationReference"></strong>.
+                        Après validation, le dossier sera archivé.
+                    </span>
                 </div>
 
                 <div class="form-group-custom">
@@ -985,7 +1301,7 @@ textarea.action-input {
                 </button>
 
                 <button type="submit" class="btn-confirm btn-confirm-green">
-                    <i class="fas fa-check me-1"></i>
+                    <i class="fas fa-check"></i>
                     Confirmer et archiver
                 </button>
 
@@ -1012,10 +1328,15 @@ textarea.action-input {
             <input type="hidden" name="courrier_id" id="refusCourrierId">
 
             <div class="modal-header-custom">
-                <h5>
-                    <i class="fas fa-times-circle me-2"></i>
-                    Rejeter la demande
-                </h5>
+                <div class="modal-title-area">
+                    <div class="modal-title-icon danger">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div>
+                        <h5>Rejeter la demande</h5>
+                        <small>Indiquer le motif du rejet</small>
+                    </div>
+                </div>
 
                 <button type="button"
                         class="modal-close"
@@ -1027,9 +1348,12 @@ textarea.action-input {
             <div class="modal-body-custom">
 
                 <div class="modal-danger">
-                    Vous allez rejeter la demande de clôture du courrier :
-                    <strong id="refusReference"></strong>.
-                    Le motif du rejet sera communiqué à l'agent.
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>
+                        Vous allez rejeter la demande de clôture du courrier :
+                        <strong id="refusReference"></strong>.
+                        Le motif du rejet sera communiqué à l'agent.
+                    </span>
                 </div>
 
                 <div class="form-group-custom">
@@ -1054,7 +1378,7 @@ textarea.action-input {
                 </button>
 
                 <button type="submit" class="btn-confirm btn-confirm-red">
-                    <i class="fas fa-times me-1"></i>
+                    <i class="fas fa-times"></i>
                     Confirmer le rejet
                 </button>
 
@@ -1085,28 +1409,33 @@ function fermerModal(id) {
 
     if (modal) {
         modal.classList.remove("show");
-        document.body.style.overflow = "";
+
+        if (!document.querySelector(".custom-modal.show")) {
+            document.body.style.overflow = "";
+        }
     }
 }
 
 function ouvrirValidation(button) {
-    document.getElementById("validationCourrierId").value =
-        button.dataset.id;
+    const id = document.getElementById("validationCourrierId");
+    const reference = document.getElementById("validationReference");
 
-    document.getElementById("validationReference").textContent =
-        button.dataset.reference;
-
-    ouvrirModal("modalValidation");
+    if (id && reference) {
+        id.value = button.dataset.id;
+        reference.textContent = button.dataset.reference;
+        ouvrirModal("modalValidation");
+    }
 }
 
 function ouvrirRefus(button) {
-    document.getElementById("refusCourrierId").value =
-        button.dataset.id;
+    const id = document.getElementById("refusCourrierId");
+    const reference = document.getElementById("refusReference");
 
-    document.getElementById("refusReference").textContent =
-        button.dataset.reference;
-
-    ouvrirModal("modalRefus");
+    if (id && reference) {
+        id.value = button.dataset.id;
+        reference.textContent = button.dataset.reference;
+        ouvrirModal("modalRefus");
+    }
 }
 
 /* Fermeture en cliquant sur le fond */
